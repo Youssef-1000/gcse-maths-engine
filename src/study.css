@@ -137,3 +137,30 @@ progress::-webkit-progress-value { background: var(--teal); border-radius: 8px }
   .narrow .panel h2 { font-size: 20px }
   .narrow .panel .row .text-button { font-size: 14px }
 }
+
+.daily { max-width: 680px; padding-top: 12px }
+.daily-label, .daily-date { display: flex; gap: 14px; align-items: center }
+.daily-label { color: #895700; gap: 7px; font-weight: 700; margin-bottom: 10px }
+.daily-sheet { border-color: #e9cc79; background: #fffcf3 }
+.daily-header { flex-wrap: wrap; gap: 8px }
+.daily-date .badge { background: #ffedb3; color: #855200; width: 54px; height: 54px }
+.daily-date h2 { margin-top: 2px }
+.daily-header [aria-expanded=true] svg { transform: rotate(180deg) }
+.daily-filters { grid-template-columns: minmax(0, 2fr) minmax(72px, 1fr) auto; align-items: end; gap: 12px; margin-top: 16px }
+.daily-filters button { min-height: 48px }
+.daily-links { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 22px }
+.daily-links a + a { color: var(--teal); background: white; border: 1px solid var(--teal) }
+.daily-links a + a:hover { background: var(--light) }
+.daily-credit, .daily-sheet p { font-size: 14px; color: var(--body) }
+.daily-credit a { color: var(--teal); font-weight: 650; text-decoration: underline; text-underline-offset: 3px }
+.daily-sheet p { text-align: center; margin-top: 14px }
+@media (max-width: 540px) {
+  .daily { padding-top: 0 }
+  .daily-links { grid-template-columns: 1fr; margin-top: 16px }
+  .daily-filters { margin-top: 8px; gap: 8px }
+  .daily-header .text-button { min-height: 42px }
+}
+@media (max-width: 355px) {
+  .daily-filters { grid-template-columns: minmax(0, 2fr) minmax(72px, 1fr); row-gap: 0 }
+  .daily-filters button { justify-self: start }
+}

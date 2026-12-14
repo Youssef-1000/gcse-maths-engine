@@ -9,7 +9,8 @@ SpawnPoint Maths is a free, independent GCSE maths revision site and an open-sou
 - Four practice levels, from Foundation through Higher Plus. Grade ranges are approximate guides. Only Foundation and Higher are exam tiers.
 - A 12-question diagnostic with skips, reviewable solutions, suggested topics and a recommendation students can override.
 - Six topic families with four difficulty settings each. Try percentages, equations, ratio and proportion, area and length, probability, and averages and range.
-- A recommended daily warm-up, topic support with five-question drills and exam practice at every level.
+- Daily warm-ups link directly to today’s Corbettmaths 5-a-day worksheet and solutions. **Check other days** lets students choose another date at the same level.
+- Topic support with five-question drills and exam practice at every level.
 - The selected level and practice totals are saved only in the current browser. Clearing site data resets them. Questions in progress and individual responses are not saved.
 - Attributed links to external lessons, tools and official paper finders. The exam page identifies the codes to look for. Availability and access rules remain with each provider.
 
@@ -30,7 +31,7 @@ Use the address Vite prints. Choose **Find my level** to try the diagnostic, or 
 npm test
 npm run build
 npm run test:browser
-npm run check:links
+npm run check:links -- --calendar
 ```
 
 The browser tests use Chromium at `/usr/bin/chromium` when available. Otherwise run `npx playwright install --with-deps chromium` first. The suite serves the production build under `/gcse-maths-engine/` on port 4173. Stop any personal preview on that port before running it. The link check needs curl and HTTPS access to the listed providers. All other tests run offline after installation.
