@@ -1,0 +1,27 @@
+name: Check model answers and IGCSE papers
+on:
+  push:
+    paths:
+      - 'scripts/check-answer-indexes.ts'
+      - 'src/model-answers.ts'
+      - 'src/exam-papers.ts'
+      - 'src/igcse.ts'
+      - '.github/workflows/answers.yml'
+  schedule:
+    - cron: '32 7 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  answer-indexes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: node scripts/check-answer-indexes.ts

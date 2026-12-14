@@ -54,6 +54,21 @@ AQA publishes files on its Sanity CDN. Check the title and original filename aga
 
 Run `node scripts/check-papers.ts` to check HTTP status and PDF content type without downloading or redistributing exam materials. The resource workflow also checks these links weekly and when the registry changes. If a destination requires authentication or fails verification, remove the pair until both files are public and rechecked.
 
+### Model answers and Edexcel IGCSE
+
+`src/model-answers.ts` links to [Maths Genie](https://old.mathsgenie.co.uk/papers.php) for Pearson Edexcel GCSE worked answers and [Physics & Maths Tutor](https://www.physicsandmathstutor.com/past-papers/gcse-maths/) for AQA, OCR and Edexcel IGCSE. Use the provider’s exact file names, including the May session label on some Edexcel paper 1 files and the uppercase extension on AQA 2F in 2019. A mark scheme and a worked solution serve different purposes. Keep their links and credits separate.
+
+| June series | Model answers available |
+| --- | --- |
+| Pearson Edexcel GCSE and AQA | 2018, 2019, 2022, 2023, 2024 |
+| OCR | 2018, 2019 |
+| Edexcel IGCSE Maths A | 2018, 2019, 2022, 2023 |
+| Edexcel IGCSE Maths B | None listed |
+
+`src/igcse.ts` covers standard and regional papers for the six summer series listed above for GCSE. Match 4MA1 to its tier and treat 4MB1 as a separate specification without a tier choice. Match the regional suffix on all documents. Extend each coverage list only after reviewing the directory for every affected paper. A missing answer should leave the paper and mark scheme usable.
+
+Run `node scripts/check-answer-indexes.ts` with network access to both providers. It verifies directory membership and checks each unique PDF with HEAD. The dedicated workflow runs for registry changes, weekly and on demand. All documents remain on the external websites and are subject to their providers’ terms.
+
 ### Maths Genie topics
 
 `src/maths-genie.ts` records the grade codes, topic names and public links from [Maths Genie’s GCSE directory](https://old.mathsgenie.co.uk/gcse.php). The first digit identifies the grade group. Grade 8/9 is a single group. Recommended groups appear first and the search includes other grades unless a filter is set. Old `#drill/` and `#topic/` bookmarks open the nearest topic. New topic links use the provider code, for example `#topic/7.1` for Surds.
