@@ -190,6 +190,7 @@ function App() {
       <footer>
         <div class="wrap row">
           <span>© SpawnPoint Maths</span>
+          <span>Created by Youssef Bentley</span>
           <span>Free GCSE maths revision · No account needed</span>
         </div>
       </footer>
