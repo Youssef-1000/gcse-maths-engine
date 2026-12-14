@@ -15,6 +15,7 @@ function pdfLinks(cell: string) {
 export function checkTopics(html: string) {
   const seen = new Set<string>()
   const issues: string[] = []
+  const lessons = new Map<string, string>()
   for (const [row] of html.matchAll(/<tr\b[^>]*>[\s\S]*?<\/tr>/gi)) {
     const cells = Array.from(row.matchAll(/<t[dh]\b[^>]*>([\s\S]*?)<\/t[dh]>/gi), m => m[1])
     if (cells.length < 3) continue
@@ -28,7 +29,8 @@ export function checkTopics(html: string) {
     const solutions = links.slice(links.length / 2)
     if (!links.length) {
       const targets = Array.from(row.matchAll(/href\s*=\s*["']([^"']+)["']/gi), m => m[1])
-      console.log(`::notice::Review ${code} ${name} – ${targets.join(', ') || 'no destination'}`)
+      if (targets.length === 1 && /^[-a-z]+\.php$/.test(targets[0])) lessons.set(name,targets[0])
+      else issues.push(`review ${code} ${name}`)
       continue
     }
     const topic = genieTopics.find(t => t.code === code)
@@ -41,6 +43,7 @@ export function checkTopics(html: string) {
   }
   for (const {code} of genieTopics) if (!seen.has(code)) issues.push(`missing ${code}`)
   if (issues.length) throw Error('Review Maths Genie directory changes – ' + issues.join(', '))
+  return lessons
 }
 
 // Check headers only, at a limited rate. Never download a booklet.
