@@ -6,15 +6,19 @@ async function index(url: string) {
   const links = new Set<string>()
   for (const match of html.matchAll(/href\s*=\s*["']([^"'#]+)["']/gi)) {
     const href = new URL(match[1].replaceAll('&amp;', '&'),response.url)
-    if (href.protocol === 'https:' && !href.search) links.add(href.href)
+    if (href.protocol === 'https:') links.add(href.href)
   }
   return [...links]
 }
 
 const pmt = 'https://www.physicsandmathstutor.com/past-papers/gcse-maths/'
-const genie = 'https://old.mathsgenie.co.uk/gcse.php'
-for (const url of [pmt,genie]) {
+
+const directories = await index(pmt)
+for(const section of ['aqa-paper-1','ocr-paper-4','edexcel-igcse-a-paper-1','edexcel-igcse-b-paper-1','papers.php']) {
+  const url = section === 'papers.php' ? 'https://old.mathsgenie.co.uk/papers.php' : pmt + section + '/'
+  if(section!=='papers.php' && !directories.includes(url)) throw Error('Missing index '+section)
   const links = await index(url)
-  const papers = links.filter(link => link.startsWith(pmt) || (link.includes('mathsgenie.co.uk') && /papers\.php/i.test(link)))
-  console.log(`::notice::${url} – ${papers.join(' ')}`)
+  const files = links.filter(link => /\.pdf|\/download\//i.test(link))
+  const samples = files.filter(link=> /202[45]|[0-9]ans\./i.test(link))
+  console.log(`::notice::${section} – ${files.length} PDF links – ${(samples.length?samples:files).slice(0,10).join(' ').replaceAll('%','%25')}`)
 }
