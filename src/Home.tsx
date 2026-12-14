@@ -2,6 +2,7 @@ import type { Level } from '../engine/index.ts'
 import { ArrowRight, Info } from 'lucide-preact'
 import { useRef } from 'preact/hooks'
 import compass from './assets/compass.svg'
+import routes from './assets/resource-routes.svg'
 import { levels } from './levels'
 import { Modal } from './Modal'
 
@@ -31,7 +32,15 @@ export function Home({ select }: { select: (i: Level) => void }) {
               </svg>
             </span>
           </h1>
-          <p>Find your level, discover the right resources and start improving your GCSE maths.</p>
+          <p>Discover resources at the level that suits you, so you can improve in mathematics.</p>
+        </div>
+        <div class="resource-map">
+          <img src={routes} alt="" width="529" height="390" />
+          <ul aria-label="Revision resources">
+            <li>Daily questions</li>
+            <li>Topic questions</li>
+            <li>Exam papers</li>
+          </ul>
         </div>
       </div>
       <section class="wrap home">

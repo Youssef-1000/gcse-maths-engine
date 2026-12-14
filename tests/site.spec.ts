@@ -25,6 +25,19 @@ test('site title and link previews use the updated name and slogan', async ({ pa
   }
 })
 
+test('homepage resource map loads with readable resource names', async ({ page }) => {
+  await expect(page.locator('.hero p')).toHaveText(
+    'Discover resources at the level that suits you, so you can improve in mathematics.',
+  )
+  const resources = page.getByRole('list', { name: 'Revision resources' })
+  await expect(resources.getByRole('listitem')).toHaveText([
+    'Daily questions',
+    'Topic questions',
+    'Exam papers',
+  ])
+  await page.locator('.resource-map img').evaluate((img: HTMLImageElement) => img.decode())
+})
+
 test('every dashboard has three options and recommends only the daily warm-up', async ({ page }) => {
   const level = page.getByLabel('Practice level')
   await expect(page.locator('nav a')).toHaveText(['Home', 'Topics', 'Exam papers'])
