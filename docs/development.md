@@ -27,14 +27,14 @@ The diagnostic samples two questions in each of six areas. It moves through four
 | 7–9 | Higher | 6–7 |
 | 10–12 | Higher Plus | 8–9 |
 
-These thresholds are starting heuristics without formal calibration. A student can review missed questions at the relevant level or select any practice level. A single response is weak evidence of proficiency. Neither the score nor the self-assessed checklist should be used for placement or official grade predictions.
+These thresholds are starting heuristics without formal calibration. A student can review missed questions at the relevant level or select any practice level. A single response is weak evidence of proficiency. Do not use this score for placement or official grade predictions.
 
 ## Website
 
 - `src/main.tsx` handles hash routes, keyboard navigation and the level picker. Route changes end the current quiz. The Home page always offers all four levels.
-- `src/catalog.ts` holds the skill names and teaching tips. `src/Learning.tsx` provides the dashboard, topic search, worked examples, resource links and checklist.
+- `src/catalog.ts` holds the skill names and teaching tips. `src/Learning.tsx` provides the dashboard, topic search, worked examples and resource links.
 - `src/Practice.tsx` builds question sets. `src/Quiz.tsx` handles marking, solutions and results. The diagnostic withholds feedback until completion.
-- `src/state.ts` stores the selected level, per-level counters and ticked topics under `spawnpointmaths.v1`. It falls back to memory when storage is blocked. A checked practice answer counts as one attempt. Revealing a solution and taking the diagnostic do not affect totals.
+- `src/state.ts` stores the selected level and per-level counters under `spawnpointmaths.v1`. It falls back to memory when storage is blocked. A checked practice answer counts as one attempt. Revealing a solution and taking the diagnostic do not affect totals.
 - `src/Papers.tsx` maps board, tier, paper type and selected summer series to lookup instructions. Year selection changes the session to look for. It does not query board inventories. The limited year list excludes the disrupted 2020 and 2021 summer series.
 
 ## Provider review

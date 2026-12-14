@@ -1,4 +1,4 @@
-# Contributing to SpawnPointMaths
+# Contributing to SpawnPoint Maths
 
 Start with the [local setup](README.md#run-locally). Use a focused branch and include the learning goal, change summary and checks in your pull request.
 

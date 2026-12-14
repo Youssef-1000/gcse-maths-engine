@@ -12,4 +12,4 @@ Add versioned question identifiers, exact fraction formatting and accessible geo
 
 ## Longer term
 
-Use evidence from student and teacher feedback to evaluate adaptive diagnostics and recommendations. Keep checklist overrides and make the reasoning behind suggestions visible. Review safeguarding, data minimisation and consent before considering any shared or account-based features.
+Use evidence from student and teacher feedback to evaluate adaptive diagnostics and recommendations. Keep level overrides and make the reasoning behind suggestions visible. Review safeguarding, data minimisation and consent before considering any shared or account-based features.

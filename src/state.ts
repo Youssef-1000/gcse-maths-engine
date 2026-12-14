@@ -1,14 +1,14 @@
 import { useState } from 'preact/hooks'
-import { topics, type Level, type Topic } from '../engine/index.ts'
+import type { Level } from '../engine/index.ts'
 
-type Progress = { mastered: Topic[]; attempted: number; correct: number }
+type Progress = { attempted: number; correct: number }
 type State = { level: Level | null; progress: Progress[] }
 const storageKey = 'spawnpointmaths.v1'
 
 function load(): State {
   const initial: State = {
     level: null,
-    progress: Array.from({ length: 4 }, () => ({ mastered: [], attempted: 0, correct: 0 })),
+    progress: Array.from({ length: 4 }, () => ({ attempted: 0, correct: 0 })),
   }
   try {
     const saved: State = JSON.parse(localStorage.getItem(storageKey) ?? 'null')
@@ -22,9 +22,7 @@ function load(): State {
           Number.isSafeInteger(p.attempted) &&
           Number.isSafeInteger(p.correct) &&
           p.correct >= 0 &&
-          p.correct <= p.attempted &&
-          Array.isArray(p.mastered) &&
-          p.mastered.every((topic) => topics.includes(topic)),
+          p.correct <= p.attempted,
       )
     )
       return saved
@@ -59,12 +57,6 @@ export function useStudy() {
     select: (level: Level) => save({ ...state, level }),
     record: (correct: boolean) =>
       update({ attempted: progress.attempted + 1, correct: progress.correct + Number(correct) }),
-    toggle: (topic: Topic) =>
-      update({
-        mastered: progress.mastered.includes(topic)
-          ? progress.mastered.filter((item) => item !== topic)
-          : [...progress.mastered, topic],
-      }),
   }
 }
 export type Study = ReturnType<typeof useStudy>

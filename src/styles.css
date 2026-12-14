@@ -40,7 +40,7 @@ header { position: relative; z-index: 2; background: #fff; border-bottom: 1px so
 .topbar { height: 76px }
 .brand { display: inline-flex; align-items: center; font-size: 23px; font-weight: 840; letter-spacing: -.054em }
 .brand img { width: 39px; margin-right: 8px }
-.brand span { color: var(--teal) }
+.brand span { color: var(--teal); margin-left: .22em }
 nav, nav a, .search, .icon, .button, .text-button, .round { display: inline-flex; align-items: center; justify-content: center }
 nav { gap: clamp(18px, 2.55vw, 39px); height: 100% }
 nav a { position: relative; font-weight: 620; font-size: 16px; height: 100% }

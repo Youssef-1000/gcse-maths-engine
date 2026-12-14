@@ -1,16 +1,16 @@
-# SpawnPointMaths
+# SpawnPoint Maths
 
-**Don't know where to begin? It starts here.**
+**Don't know where to begin? It’s All Here.**
 
-SpawnPointMaths is a free, independent GCSE maths revision site and an open-source TypeScript question engine. Students can choose a starting level or take a short diagnostic, then go directly to a worked example, a practice set or an official exam board archive. There are no accounts, adverts, paid APIs or analytics.
+SpawnPoint Maths is a free, independent GCSE maths revision site and an open-source TypeScript question engine. Students can choose a starting level or take a short diagnostic, then go directly to a worked example, a practice set or an official exam board archive. There are no accounts, adverts, paid APIs or analytics.
 
 ## First release
 
 - Four practice levels, from Foundation through Higher Plus. Grade ranges are approximate guides. Only Foundation and Higher are exam tiers.
 - A 12-question diagnostic with skips, reviewable solutions, suggested topics and a recommendation students can override.
 - Six topic families with four difficulty settings each. Try percentages, equations, ratio and proportion, area and length, probability, and averages and range.
-- Five original questions per day and level, configurable practice sets, and three fixed challenges per level.
-- A checklist and practice totals for each level, saved only in the current browser. Clearing site data resets them. Questions in progress and individual responses are not saved.
+- A recommended daily warm-up, topic support with five-question drills and exam practice at every level.
+- The selected level and practice totals are saved only in the current browser. Clearing site data resets them. Questions in progress and individual responses are not saved.
 - Attributed links to external lessons, tools and official paper finders. The exam page identifies the codes to look for. Availability and access rules remain with each provider.
 
 ## Run locally

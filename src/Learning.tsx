@@ -3,11 +3,8 @@ import {
   ArrowUpRight,
   CalendarDays,
   ChevronRight,
-  Flag,
-  Map,
   Search,
-  SlidersHorizontal,
-  Target,
+  Star,
   ScrollText,
   BookOpen,
 } from 'lucide-preact'
@@ -18,7 +15,7 @@ import { levels } from './levels'
 import { resources, type Resource } from './resources'
 import type { Study } from './state'
 
-export function Dashboard({ level, progress }: Study) {
+export function Dashboard({ level }: { level: Level }) {
   const cards = [
     {
       title: 'Daily warm-up',
@@ -38,26 +35,7 @@ export function Dashboard({ level, progress }: Study) {
       to: 'exam',
       Icon: ScrollText,
     },
-    {
-      title: 'Challenge yourself',
-      description: 'Tackle three problems step by step.',
-      to: 'challenge',
-      Icon: Flag,
-    },
-    {
-      title: 'Find your weaknesses',
-      description: 'Use the diagnostic to plan your next step.',
-      to: 'diagnostic',
-      Icon: Target,
-    },
-    {
-      title: 'Custom practice',
-      description: 'Choose your topics and number of questions.',
-      to: 'practice',
-      Icon: SlidersHorizontal,
-    },
   ]
-  const next = topics.find((topic) => !progress.mastered.includes(topic))
   return (
     <>
       <div class={`welcome tone${level}`}>
@@ -70,9 +48,14 @@ export function Dashboard({ level, progress }: Study) {
           <p>{levels[level].focus}</p>
         </div>
       </div>
-      <div class="cards">
+      <div class="cards dashboard-cards">
         {cards.map(({ to, title, description, Icon }, i) => (
-          <a key={to} href={'#' + to} class={`panel action tone${i % 4}`}>
+          <a key={to} href={'#' + to} class={`panel action ${to === 'daily' ? 'warmup' : 'tone' + i}`}>
+            {to === 'daily' && (
+              <span class="recommended">
+                <Star size={14} fill="currentColor" aria-hidden="true" /> Recommended
+              </span>
+            )}
             <div class="row">
               <span class="badge">
                 <Icon />
@@ -84,71 +67,7 @@ export function Dashboard({ level, progress }: Study) {
           </a>
         ))}
       </div>
-      <section class="panel roadmap">
-        <div class="row">
-          <h2>
-            <Map />
-            Revision roadmap
-          </h2>
-          <a href="#roadmap" class="text-button">
-            View checklist <ArrowRight size={18} />
-          </a>
-        </div>
-        <p>
-          {progress.mastered.length} of 6 skills mastered · {progress.correct} correct from{' '}
-          {progress.attempted} practice attempts
-        </p>
-        {next ? (
-          <a class="text-button" href={'#topic/' + next}>
-            Suggested next skill · {catalog[next].skills[level]} <ChevronRight size={16} />
-          </a>
-        ) : (
-          <p>You've checked off every skill here. Try a challenge or move up a level.</p>
-        )}
-      </section>
     </>
-  )
-}
-
-export function Roadmap({ level, progress, toggle, temporary }: Study) {
-  return (
-    <div class="narrow">
-      <h1>Revision roadmap</h1>
-      <p>
-        Tick a skill when you can explain it and solve questions without help. Each level has its own
-        checklist.
-      </p>
-      <section class="panel">
-        <h2>
-          {levels[level].name} · {progress.mastered.length} of 6
-        </h2>
-        <progress value={progress.mastered.length} max="6" aria-label="Skills mastered" />
-        {topics.map((topic) => (
-          <div class="row skill" key={topic}>
-            <label class="check">
-              <input
-                type="checkbox"
-                checked={progress.mastered.includes(topic)}
-                onChange={() => toggle(topic)}
-              />
-              {catalog[topic].skills[level]}
-            </label>
-            <a
-              class="text-button"
-              href={'#topic/' + topic}
-              aria-label={'Study ' + catalog[topic].skills[level]}
-            >
-              Study <ChevronRight size={16} />
-            </a>
-          </div>
-        ))}
-      </section>
-      <p>
-        {temporary
-          ? 'Progress is available for this visit only.'
-          : 'Progress stays in this browser. Clearing site data resets it.'}
-      </p>
-    </div>
   )
 }
 

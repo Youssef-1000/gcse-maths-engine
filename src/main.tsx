@@ -6,7 +6,7 @@ import { Home } from './Home'
 import { topics, type Level } from '../engine/index.ts'
 import { levels } from './levels'
 import { useStudy, type Study } from './state'
-import { Dashboard, Topics, TopicPage, Roadmap } from './Learning'
+import { Dashboard, Topics, TopicPage } from './Learning'
 import { Papers } from './Papers'
 import { Practice } from './Practice'
 import './styles.css'
@@ -19,7 +19,6 @@ function Header({ route, chosen }: { route: string; chosen: boolean }) {
     ['home', 'Home'],
     ...(chosen ? [['dashboard', 'Dashboard']] : []),
     ['topics', 'Topics'],
-    ['practice', 'Practice'],
     ['exam', 'Exam papers'],
   ]
   return (
@@ -37,7 +36,7 @@ function Header({ route, chosen }: { route: string; chosen: boolean }) {
       <div class="wrap topbar">
         <a class="brand" href="#home">
           <img src={mark} alt="" />
-          SpawnPoint<span>Maths</span>
+          SpawnPoint <span>Maths</span>
         </a>
         <button
           class="toggle icon"
@@ -67,24 +66,20 @@ function Header({ route, chosen }: { route: string; chosen: boolean }) {
 }
 
 const pages: Record<string, string> = {
-  home: 'Free GCSE maths revision',
+  home: 'SpawnPoint Maths',
   dashboard: 'Dashboard',
   diagnostic: 'Find your level',
-  practice: 'Custom practice',
   topics: 'Topics',
   search: 'Search topics',
   topic: 'Topic support',
   drill: 'Practice',
   exam: 'Exam papers',
-  roadmap: 'Revision roadmap',
   daily: 'Daily warm-up',
-  challenge: 'Challenge yourself',
 }
 
 function StudyPage({ page, slug, study }: { page: string; slug: string; study: Study }) {
   const { level, select } = study
   const topic = topics.find((t) => t === slug)
-  const quiz = ['daily', 'drill', 'practice', 'challenge', 'diagnostic'].includes(page)
   return (
     <div class="wrap study">
       <div class="row subnav">
@@ -115,19 +110,18 @@ function StudyPage({ page, slug, study }: { page: string; slug: string; study: S
       {study.temporary && (
         <p role="status">Browser storage unavailable. Your progress will last for this visit.</p>
       )}
-      {page === 'dashboard' && <Dashboard {...study} />}
-      {page === 'roadmap' && <Roadmap {...study} />}
+      {page === 'dashboard' && <Dashboard level={level} />}
       {page === 'exam' && <Papers key={level} level={level} />}
       {(page === 'topics' || page === 'search') && (
         <Topics level={level} select={select} search={page === 'search'} />
       )}
       {page === 'topic' && topic && <TopicPage level={level} topic={topic} select={select} />}
-      {quiz && (
+      {(page === 'daily' || page === 'diagnostic' || page === 'drill') && (
         <Practice
           key={page === 'diagnostic' ? 'diagnostic' : level}
           study={study}
           mode={page}
-          topic={topic}
+          topic={page === 'drill' ? topic : undefined}
         />
       )}
     </div>
@@ -144,7 +138,7 @@ function App() {
     !Object.hasOwn(pages, page) ||
     (['topic', 'drill'].includes(page) && !topics.some((t) => t === slug))
   useEffect(() => {
-    document.title = 'SpawnPointMaths • ' + pages[home ? 'home' : page]
+    document.title = home ? pages.home : pages.home + ' • ' + pages[page]
     window.scrollTo(0, 0)
     if (mounted.current || page === 'search')
       document
@@ -199,7 +193,7 @@ function App() {
       </main>
       <footer>
         <div class="wrap row">
-          <span>© SpawnPointMaths</span>
+          <span>© SpawnPoint Maths</span>
           <span>Free GCSE maths revision · No account needed</span>
         </div>
       </footer>
