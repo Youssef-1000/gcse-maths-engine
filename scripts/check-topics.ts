@@ -1,30 +1,27 @@
-// Check the public directory only. Do not download or store educational material.
+// Only inspect directory labels and links. Educational material stays on Maths Genie.
+const root = 'https://old-asset.mathsgenie.co.uk/resources/'
+
 function label(cell: string) {
   return cell.replace(/<[^>]*>/g, ' ').replace(/&nbsp;/gi, ' ').replace(/&amp;/gi, '&')
     .replace(/\s+/g, ' ').trim()
 }
 
-export function checkTopics(html: string, directory: string, report: (pass: boolean, text: string) => void) {
+export function checkTopics(html: string, report: (pass: boolean, text: string) => void) {
   const lists = new Map<string, string[]>()
-  const links = Array.from(html.matchAll(/href\s*=\s*["']([^"']+\.pdf)["']/gi), m => m[1])
-  const rows = Array.from(html.matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/gi))
-  const headings = Array.from(html.matchAll(/<h[1-6]\b[^>]*>([\s\S]*?)<\/h[1-6]>/gi), m => label(m[1]))
-  const gradeMarkers = Array.from(html.matchAll(/(?:id|name)=["']([^"']*grade[^"']*|[1-9])["']/gi),m=>m[1])
-  report(true, `Maths Genie – ${links.length} PDF links and ${rows.length} rows. Headings ${headings.join(' / ').slice(0,300)}. Grade anchors ${gradeMarkers.join(' ')}. Sample ${links.slice(0,4).join(' ')}`)
-  let grade = ''
-  for (const [row] of html.matchAll(/<tr\b[^>]*>[\s\S]*?<\/tr>|<h[1-6]\b[^>]*>[\s\S]*?<\/h[1-6]>/gi)) {
-    const cells = Array.from(row.matchAll(/<t[dh]\b[^>]*>([\s\S]*?)<\/t[dh]>/gi), (m) => label(m[1]))
-    const heading = label(row).match(/^grade\s*([1-9])/i)
-    if (heading) grade = heading[1]
-    const paths = Array.from(row.matchAll(/href\s*=\s*["']([^"']+\.pdf)["']/gi), (m) => new URL(m[1], directory))
-    if (!paths.length) continue
+  for (const [row] of html.matchAll(/<tr\b[^>]*>[\s\S]*?<\/tr>/gi)) {
+    const cells = Array.from(row.matchAll(/<t[dh]\b[^>]*>([\s\S]*?)<\/t[dh]>/gi), m => m[1])
+    const files = Array.from(row.matchAll(/href\s*=\s*["']([^"']+\.pdf)["']/gi), m => m[1])
+    if (!files.length) continue
+    const code = label(cells[0])
+    const grade = code.slice(0,1)
+    const name = label(cells[1])
     if (!lists.has(grade)) lists.set(grade, [])
-    const name = cells.find(Boolean) ?? ''
-    const urls = paths.map((url) => url.origin === new URL(directory).origin ? url.pathname : url.href)
-    lists.get(grade)!.push([name, ...urls].join(' | '))
+    const paths = files.filter(path => !path.endsWith('-ws.pdf')).map(url => url.replace(root, '').replace(/\.pdf$/, ''))
+    const titles = paths.length === 2 ? '' : cells.map(label).join(' / ')
+    lists.get(grade)!.push([code, name, ...paths, titles].join(' | '))
   }
   for (const [key, entries] of lists) {
-    report(true, `Grade ${key} (${entries.length} entries)\n${entries.join(' ;; ')}`)
+    report(true, `Grade ${key} (${entries.length} entries) ${entries.join(' ;; ')}`)
   }
-  if (lists.size !== 9 || lists.has('')) throw Error('Review Maths Genie grade headings and booklet links')
+  if (lists.size !== 8 || !html.match(/Grade\s+8\/9/i)) throw Error('Review Maths Genie grade headings')
 }

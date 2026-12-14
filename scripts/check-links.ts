@@ -76,7 +76,7 @@ async function checkCalendar(html: string) {
 for (const resource of registry.toSorted((a,b) => Number(b.type === 'booklets') - Number(a.type === 'booklets'))) {
   try {
     const { html, title } = await checkPage(resource.url, resource.expectedTitle)
-    if (resource.type === 'booklets') checkTopics(html, resource.url, report)
+    if (resource.type === 'booklets') checkTopics(html, report)
     if (resource.type === 'daily' && process.argv.includes('--calendar')) await checkCalendar(html)
     report(true, `PASS ${resource.provider} / ${resource.title} – ${title.slice(0, 100)}`)
   } catch (error) {
