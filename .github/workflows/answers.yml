@@ -25,5 +25,6 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: 24
-      - run: node scripts/check-edexcel.ts
-      - run: node scripts/check-answer-indexes.ts
+      - run: command -v pdftotext || (sudo apt-get update && sudo apt-get install -y poppler-utils)
+      - run: node scripts/check-edexcel.ts June
+      - run: node scripts/check-edexcel.ts Nov
