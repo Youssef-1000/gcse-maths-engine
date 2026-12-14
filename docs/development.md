@@ -36,7 +36,7 @@ These thresholds are starting heuristics without formal calibration. A student c
 - `src/Daily.tsx` opens the Corbettmaths 5-a-day worksheet and solutions for the selected level. Today follows the device’s local date. **Check other days** changes both links together and includes 29 February in every year because the provider uses a repeating calendar.
 - `src/Quiz.tsx` handles the diagnostic and withholds feedback until completion. Original practice generators remain available independently in the engine.
 - `src/state.ts` stores the selected level under `spawnpointmaths.v1` and preserves counters from earlier versions. It falls back to memory when storage is blocked.
-- `src/Papers.tsx` filters the reviewed paper and mark scheme pairs in `src/exam-papers.ts`. The selected level suggests a tier. Students can change it or use the Edexcel shortcut without losing their other filters.
+- `src/Papers.tsx` filters the reviewed paper and mark scheme pairs in `src/exam-papers.ts` and `src/edexcel.ts`. The selected level suggests a tier. Students can change it or use the Edexcel shortcut without losing their other filters.
 
 ## Provider review
 
@@ -48,9 +48,9 @@ Link out only. Never scrape lesson content, host PDFs, embed providers or imply 
 
 ### Exam practice
 
-The paper registry covers June 2018, 2019 and 2022–2025. Both qualification views start on **All years** and use the registry order, newest first. The year filter stays separate for GCSE and IGCSE. Render an answer link only when the paper has a verified match. Check the public board directory for the code, tier, session and both documents before adding a pair. OCR uses papers 01–03 for Foundation and 04–06 for Higher, with 02 and 05 non-calculator. For AQA and Pearson Edexcel, paper 1 is non-calculator in both tiers.
+The shared June registry covers 2018, 2019 and 2022–2025. For Edexcel GCSE, use `edexcelPapers(session, tier)` in `src/edexcel.ts`. It adds June 2017, November 2017–2024 and the missing June 2019 Foundation paper 2. The result is 15 series, each with three papers per tier. There were no summer sittings in 2020 or 2021. November 2020 appears only once. The series picker is available when the selection includes Edexcel GCSE. Both qualification views start on **All years** and use the registry order, newest first. The year filter stays separate for GCSE and IGCSE. Render an answer link only when the paper has a verified match. Check the public board directory for the code, tier, session and both documents before adding a pair. OCR uses papers 01–03 for Foundation and 04–06 for Higher, with 02 and 05 non-calculator. For AQA and Pearson Edexcel, paper 1 is non-calculator in both tiers.
 
-AQA publishes files on its Sanity CDN. Check the title and original filename against the board index because the asset IDs are opaque. OCR has separate formula sheets alongside some question papers. Edexcel 2023–2025 files use Pearson’s official links. For earlier Edexcel sessions, use the labelled links from the [Maths Genie paper directory](https://mathsgenie.co.uk/gcse/maths/edexcel/papers). June 2019 Foundation lacks verified pairs for Edexcel 2F and AQA 3F, so both are omitted.
+AQA publishes files on its Sanity CDN. Check the title and original filename against the board index because the asset IDs are opaque. OCR has separate formula sheets alongside some question papers. For Edexcel, the June 2023–2025 files use Pearson’s official links. Other June sessions in the shared registry use the [Maths Genie paper directory](https://mathsgenie.co.uk/gcse/maths/edexcel/papers). Additional pairs use [Physics & Maths Tutor](https://www.physicsandmathstutor.com/past-papers/gcse-maths/). Where hosts differ in one series, each row identifies its source. June 2019 AQA 3F is still omitted because the pair could not be verified.
 
 Run `node scripts/check-papers.ts` to check HTTP status and PDF content type without downloading or redistributing exam materials. The resource workflow also checks these links weekly and when the registry changes. If a destination requires authentication or fails verification, remove the pair until both files are public and rechecked.
 
@@ -58,20 +58,22 @@ Run `node scripts/check-papers.ts` to check HTTP status and PDF content type wit
 
 `src/model-answers.ts` links to [Maths Genie](https://old.mathsgenie.co.uk/papers.php) for Pearson Edexcel GCSE worked answers and [Physics & Maths Tutor](https://www.physicsandmathstutor.com/past-papers/gcse-maths/) for AQA, OCR and Edexcel IGCSE. Use the provider’s exact file names, including the May session label on some Edexcel paper 1 files and the uppercase extension on AQA 2F in 2019. A mark scheme and a worked solution serve different purposes. Keep their links and credits separate.
 
-| June series | Model answers available |
+| Qualification and series | Model answers available |
 | --- | --- |
-| Pearson Edexcel GCSE and AQA | 2018, 2019, 2022, 2023, 2024 |
-| OCR | 2018, 2019 |
-| Edexcel IGCSE Maths A | 2018, 2019, 2022, 2023 |
+| Pearson Edexcel GCSE, June | 2017, 2018, 2019, 2022, 2023, 2024 |
+| Pearson Edexcel GCSE, November | 2017, 2018, 2019, 2021, 2022, 2023, 2024 |
+| AQA, June | 2018, 2019, 2022, 2023, 2024 |
+| OCR, June | 2018, 2019 |
+| Edexcel IGCSE Maths A, June | 2018, 2019, 2022, 2023 |
 | Edexcel IGCSE Maths B | None listed |
 
-`src/igcse.ts` covers standard and regional papers for the six summer series listed above for GCSE. Match 4MA1 to its tier and treat 4MB1 as a separate specification without a tier choice. Match the regional suffix on all documents. Extend each coverage list only after reviewing the directory for every affected paper. A missing answer should leave the paper and mark scheme usable.
+`src/igcse.ts` covers standard and regional papers for the six shared June series. Match 4MA1 to its tier and treat 4MB1 as a separate specification without a tier choice. Match the regional suffix on all documents. Extend each coverage list only after reviewing the directory for every affected paper. A missing answer should leave the paper and mark scheme usable.
 
-Run `node scripts/check-answer-indexes.ts` with network access to both providers. It verifies directory membership and checks each unique PDF with HEAD. The dedicated workflow runs for registry changes, weekly and on demand. All documents remain on the external websites and are subject to their providers’ terms.
+Run `node scripts/check-answer-indexes.ts` with network access to both providers. It verifies directory membership and checks each unique PDF with HEAD, including the additional Edexcel GCSE pairs. The dedicated workflow runs for registry changes, weekly and on demand. All documents remain on the external websites and are subject to their providers’ terms.
 
 ### Maths Genie topics
 
-`src/maths-genie.ts` records the grade codes, topic names and public links from [Maths Genie’s GCSE directory](https://old.mathsgenie.co.uk/gcse.php). The first digit identifies the grade group. Grade 8/9 is a single group. Recommended groups appear first and the search includes other grades unless a filter is set. Old `#drill/` and `#topic/` bookmarks open the nearest topic. New topic links use the provider code, for example `#topic/7.1` for Surds.
+`src/maths-genie.ts` records the grade codes, topic names and public links from [Maths Genie’s GCSE directory](https://old.mathsgenie.co.uk/gcse.php). The first digit identifies the grade group. Grade 8/9 is a single group. Grade groups start at the recommended level, continue upwards and wrap to Grade 1. Higher Plus students see Grade 8/9 first, then Grade 7 down to Grade 1. The search includes other grades unless a filter is set. Old `#drill/` and `#topic/` bookmarks open the nearest topic. New topic links use the provider code, for example `#topic/7.1` for Surds.
 
 Show the grade group on each row. The decimal codes identify topics within a group and remain available for search, deep links and diagnostic recommendations.
 
@@ -81,13 +83,15 @@ Use the exact **Exam Questions Booklet** and **Solutions** destinations for each
 
 ### Past series appearances
 
-Maths Genie supplies the topic names, grade groupings and booklet links. SpawnPoint Maths independently classified the 18 public Pearson Edexcel GCSE Maths 1MA1 papers from June 2023, 2024 and 2025. The paper URLs and codes are in `src/exam-papers.ts`. No third-party frequency table or question text is bundled.
+Maths Genie supplies the topic names, grade groupings and booklet links. SpawnPoint Maths estimates appearances using Pearson Edexcel GCSE Maths (1MA1) only. There are 78 papers in 13 series, with 39 papers per tier. The sample includes June 2017–2019, June 2022–2025, November 2018 and November 2020–2024. November 2017 and November 2019 remain in Exam practice only because one paper in each had insufficient readable text for classification.
 
-`src/appearances.ts` records topic IDs for each of papers 1, 2 and 3. Count a topic once per June series when at least one paper tests it. Divide by the number of reviewed series for that tier and round to the nearest whole percent. For example, both 2025 Foundation papers 1 and 2 test HCF or LCM. Together they contribute one appearance for 4.3. A zero means no matching question was identified in this sample. Topic classification involves judgement and percentages cannot predict future papers.
+`src/appearances.ts` lists topic codes in paper order for each included session and tier. The June 2023–2025 tags come from the original Edexcel review. For the other ten series, tags are based on text indicators for mathematical skills in the public question papers. This method can miss notation, diagrams and multi-step skills or match incidental wording. Treat the resulting percentages as estimates pending a question-by-question teacher review. No paper contents are bundled.
 
-Grades 1–3 use Foundation and grades 6–9 use Higher. Grades 4 and 5 use Foundation for the two Foundation practice levels and Higher for the two Higher practice levels. This is a display convention for the Maths Genie grade groupings.
+Count one hit per topic and tier in a series, even when it appears on several papers. For example, Edexcel Foundation papers 1 and 2 in June 2025 both have the prime factors, HCF and LCM tag and contribute one appearance. June and November in the same year count separately. Divide by the number of included series and round to the nearest whole percent. Adding a new session to the archive never adds it to this denominator automatically.
 
-When extending the sample, review all three papers in each tier and check ambiguous questions against the published mark scheme. Tag the skills assessed directly, avoiding incidental arithmetic. Record only topic IDs. Update the reviewed years, explanatory copy and tests together. The tests flag unknown IDs, duplicates within papers, unreviewed additions to the topic list and changes to the set of zero counts.
+The selected practice level controls every row, including topics outside the recommended grades. Foundation uses Foundation papers, Higher and Higher Plus use Higher papers, and Foundation Plus shows both rates separately. Zero means no matching question was identified in the sample. Topic classification involves judgement and the figures cannot predict future papers.
+
+When extending the sample, review all three papers on each tier for each Edexcel sitting. Tag the skills being assessed, avoiding incidental arithmetic. Check ambiguous questions against mark schemes. Update the data, copy and tests together. Tests verify unique paper destinations, topic codes, tier selection, paper order and deduplication across papers in a series.
 
 ### Corbettmaths 5-a-day
 

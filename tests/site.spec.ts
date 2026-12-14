@@ -230,7 +230,11 @@ test('every level offers the full Maths Genie list with its own recommended grou
   ].entries()) {
     await page.getByLabel('Practice level').selectOption(String(level))
     await expect(page.locator('button.topic-row')).toHaveCount(133)
-    await expect(page.locator('.grade-heading h2').first()).toHaveText(recommended[0])
+    const order = ['12345678', '45678123', '67812345', '87654321'][level]
+    await expect(page.locator('.grade-heading h2')).toHaveText(
+      [...order].map((g) => (g === '8' ? 'Grade 8/9' : 'Grade ' + g)),
+    )
+    await expect(page.locator('.topic-percent')).toHaveCount(level === 1 ? 268 : 134)
     await expect(page.locator('.grade-recommended')).toHaveCount(recommended.length)
     await filter.selectOption('recommended')
     await expect(page.locator('.grade-heading h2')).toHaveText(recommended)
@@ -338,6 +342,7 @@ test('exam filters reflect board and calculator rules', async ({ page }) => {
   )
   await expect(page.locator('.archive')).not.toContainText('J560/04')
   await page.getByLabel('Exam board').selectOption('Pearson Edexcel')
+  await page.getByLabel('Exam series').selectOption('June')
   await expect(page.locator('.archive')).toContainText('1MA1/1H')
   await page.getByLabel('Exam board').selectOption('AQA')
   await expect(page.locator('.archive')).toContainText('8300/1H')
@@ -349,14 +354,23 @@ test('the Edexcel shortcut and paired PDF links follow all the exam filters', as
   await expect(page.getByLabel('Year')).toHaveValue('All years')
   await expect(page.locator('.paper-year h2')).toHaveText([
     'June 2025',
+    'November 2024',
     'June 2024',
+    'November 2023',
     'June 2023',
+    'November 2022',
     'June 2022',
+    'November 2021',
+    'November 2020',
+    'November 2019',
     'June 2019',
+    'November 2018',
     'June 2018',
+    'November 2017',
+    'June 2017',
   ])
-  await expect(page.locator('.archive')).toHaveCount(18)
-  await expect(page.locator('.paper-link')).toHaveCount(52)
+  await expect(page.locator('.archive')).toHaveCount(27)
+  await expect(page.locator('.paper-link')).toHaveCount(80)
   await expect(page.locator('.board-archive')).toHaveCount(3)
   await page.getByLabel('Year').selectOption('2025')
   await expect(page.locator('.archive')).toHaveCount(3)
@@ -373,6 +387,7 @@ test('the Edexcel shortcut and paired PDF links follow all the exam filters', as
     await expect(link).toHaveAttribute('rel', /noreferrer/)
   }
   await page.getByLabel('Exam tier').selectOption('Higher')
+  await page.getByLabel('Exam series').selectOption('June')
   await page.getByLabel('Year').selectOption('2024')
   await expect(paper).toHaveAttribute('href', /1ma1-1h-que-20240517\.pdf$/)
   await expect(scheme).toHaveAttribute('href', /1ma1-1h-rms-20240822\.pdf$/)
@@ -383,9 +398,35 @@ test('the Edexcel shortcut and paired PDF links follow all the exam filters', as
   await page.getByLabel('Year').selectOption('2019')
   await page.getByLabel('Exam tier').selectOption('Foundation')
   await expect(page.locator('.archive')).toContainText('via Maths Genie')
+  await expect(page.locator('.paper-link')).toContainText([
+    '1MA1/2F · via Physics & Maths Tutor',
+    '1MA1/3F · via Maths Genie',
+  ])
+  await expect(page.locator('.archive')).not.toContainText('couldn’t verify both files')
+})
+
+test('November papers have matching mark schemes and optional Maths Genie answers', async ({ page }) => {
+  await page.goto('./#exam')
+  await page.getByLabel('Exam series').selectOption('November')
+  await expect(page.locator('.archive')).toHaveCount(8)
+  await expect(page.locator('.archive h3')).toHaveText(Array(8).fill('Pearson Edexcel'))
+  await page.getByLabel('Year').selectOption('2017')
+  await page.getByLabel('Paper type').selectOption('Non-calculator')
+  await expect(page.locator('.paper-link')).toHaveAttribute('href', /Paper-1F\/QP\/Nov%202017%20QP.pdf$/)
+  await expect(page.locator('.scheme-link')).toHaveAttribute(
+    'href',
+    /Paper-1F\/MS\/Nov%202017%20MS.pdf$/,
+  )
+  await expect(page.locator('.answer-link')).toHaveAttribute('href', /1fnov2017ans.pdf$/)
+  await page.getByLabel('Year').selectOption('2020')
+  await expect(page.locator('.answer-link')).toHaveCount(0)
   await expect(page.locator('.paper-link')).toHaveCount(1)
-  await expect(page.locator('.paper-link')).toContainText('1MA1/3F')
-  await expect(page.locator('.archive')).toContainText('couldn’t verify both files')
+  await page.getByLabel('Exam series').selectOption('June')
+  await expect(page.getByLabel('Year')).toHaveValue('All years')
+  await expect(page.locator('.paper-year')).toHaveCount(7)
+  await page.getByLabel('Exam board').selectOption('OCR')
+  await expect(page.getByLabel('Exam series')).toHaveCount(0)
+  await expect(page.locator('.archive')).toHaveCount(6)
 })
 
 test('navigation works even if browser storage is blocked', async ({ page }) => {
@@ -460,12 +501,13 @@ test('search can open a skill beyond the current level', async ({ page }) => {
 
 test('worked answers display the source and follow GCSE filters', async ({ page }) => {
   await page.goto('./#exam')
-  await expect(page.locator('.answer-link')).toHaveCount(34)
+  await expect(page.locator('.answer-link')).toHaveCount(59)
   await expect(page.getByRole('button', { name: /model answers/i })).toHaveCount(0)
   await expect(page.locator('.paper-year').first()).not.toContainText(/model answers/i)
   await page.getByLabel('Exam tier').selectOption('Higher')
   await page.getByLabel('Paper type').selectOption('Non-calculator')
   const group = (name: string) => page.locator('.archive').filter({ hasText: name })
+  await page.getByLabel('Exam series').selectOption('June')
   await page.getByLabel('Year').selectOption('2024')
   await expect(page.getByLabel('Year')).toHaveValue('2024')
   const answer = group('Pearson Edexcel').locator('.answer-link')
@@ -538,7 +580,7 @@ test('Edexcel IGCSE has separate filters, regional papers and credited model ans
   await expect(page.getByLabel('Paper version')).toHaveCount(0)
 })
 
-test('whole grade labels and Edexcel frequencies follow Maths Genie topic searches and levels', async ({
+test('whole grade labels and tier-specific frequencies follow Maths Genie topic searches and levels', async ({
   page,
 }) => {
   await page.goto('./#topics')
@@ -550,23 +592,61 @@ test('whole grade labels and Edexcel frequencies follow Maths Genie topic search
     ),
   ).toBe(true)
   await page.getByText('How we counted').click()
-  await expect(page.locator('.appearance-note')).toContainText('67% means two')
+  await expect(page.locator('.appearance-note')).toContainText('13 Edexcel GCSE Maths series')
   await page.getByRole('searchbox').fill('4.1')
   const row = page.getByRole('button', { name: /Grade 4 Compound Interest/ })
-  await expect(row.locator('.topic-percent')).toHaveText('67%')
+  await expect(row.locator('.topic-percent')).toHaveText('62%')
   await row.click()
   const dialog = page.getByRole('dialog')
-  await expect(dialog).toContainText('2 of 3 Pearson Edexcel Foundation')
-  await expect(dialog.locator('.series-links strong')).toHaveText(['June 2024', 'June 2023'])
-  await expect(dialog.locator('.series-links a').first()).toHaveAttribute(
+  await expect(dialog).toContainText('8 of 13 series')
+  await expect(dialog.locator('.series-links strong')).toHaveText([
+    'November 2024',
+    'June 2024',
+    'November 2023',
+    'June 2023',
+    'November 2022',
+    'June 2019',
+    'November 2018',
+    'June 2017',
+  ])
+  await expect(dialog.locator('.series-links a').nth(1)).toHaveAttribute(
     'href',
     /1ma1-3f-que-20240611.pdf$/,
   )
   await page.keyboard.press('Escape')
   await page.getByLabel('Practice level').selectOption('2')
   await page.getByRole('searchbox').fill('Spheres and Cones')
-  await expect(page.locator('.series-tier')).toHaveText('Edexcel Higher')
-  await expect(page.locator('.topic-percent')).toHaveText('67%')
+  await expect(page.locator('.series-tier')).toHaveText('Higher papers')
+  await expect(page.locator('.topic-percent')).toHaveText('92%')
   await page.getByLabel('Practice level').selectOption('0')
-  await expect(page.locator('.topic-percent')).toHaveText('0%')
+  await expect(page.locator('.topic-percent')).toHaveText('15%')
+})
+
+test('Foundation Plus compares both tiers and opens matching Edexcel Higher papers', async ({
+  page,
+}) => {
+  await page.goto('./#topics')
+  await page.getByLabel('Practice level').selectOption('1')
+  await page.getByRole('searchbox').fill('4.1')
+  const badges = page.locator('.topic-percent')
+  await expect(badges).toHaveText(['F62%', 'H85%'])
+  await expect(badges.first()).toHaveAccessibleName(/Foundation.*8 of 13/)
+  await expect(badges.last()).toHaveAccessibleName(/Higher.*11 of 13/)
+  const colors = await badges.evaluateAll((nodes) =>
+    nodes.map((el) => getComputedStyle(el).backgroundColor),
+  )
+  expect(colors[0]).not.toBe(colors[1])
+  await expect(page.locator('main')).not.toContainText('OCR')
+  await page.getByRole('button', { name: /Compound Interest/ }).click()
+  const dialog = page.getByRole('dialog')
+  await dialog.locator('summary').filter({ hasText: 'Higher' }).click()
+  await expect(
+    dialog.getByRole('link', { name: /Paper 3, Pearson Edexcel November 2024 Higher/ }),
+  ).toHaveAttribute('href', /Paper-3H\/QP\/Nov%202024%20QP.pdf$/)
+  await expect(dialog.locator('a[href*="ocr.org.uk"]')).toHaveCount(0)
+  await page.keyboard.press('Escape')
+  await page.getByRole('searchbox').fill('Histograms')
+  await expect(badges).toHaveText(['F0%', 'H100%'])
+  await page.getByLabel('Practice level').selectOption('0')
+  await expect(badges).toHaveText('0%')
 })

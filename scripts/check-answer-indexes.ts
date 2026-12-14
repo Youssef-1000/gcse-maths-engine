@@ -1,7 +1,8 @@
 import { setTimeout as delay } from 'node:timers/promises'
 import { boards, examPapers, years } from '../src/exam-papers.ts'
 import { courses, internationalPapers, internationalYears } from '../src/igcse.ts'
-import { genieIndex, pmtIndex } from '../src/model-answers.ts'
+import { edexcelSessions, edexcelPapers } from '../src/edexcel.ts'
+import { genieIndex, pmtIndex, pmt } from '../src/model-answers.ts'
 
 // Check link metadata only. No exam materials are downloaded or stored.
 async function index(url: string) {
@@ -27,6 +28,17 @@ for (const board of boards) {
     }
   }
 }
+for (const session of edexcelSessions) {
+  for (const tier of tiers) {
+    for (const item of edexcelPapers(session, tier)) {
+      // The regular paper checker already covers the original June pairs.
+      if (item.source !== pmt) continue
+      files.add(item.paper)
+      files.add(item.scheme)
+      if (item.answer) files.add(item.answer.url)
+    }
+  }
+}
 for (const course of courses) {
   for (const year of internationalYears) {
     for (const tier of tiers) {
@@ -43,7 +55,7 @@ for (const course of courses) {
 
 const listed = await index(genieIndex)
 for (const url of await index(pmtIndex)) {
-  if (url.startsWith(pmtIndex) && /\/(aqa|ocr|edexcel-igcse-[ab])-paper-\d\/$/.test(url)) {
+  if (url.startsWith(pmtIndex) && /\/(aqa|ocr|edexcel|edexcel-igcse-[ab])-paper-\d\/$/.test(url)) {
     for (const link of await index(url)) listed.add(link)
     await delay(300)
   }
@@ -85,4 +97,6 @@ for (const url of files) {
   }
   await delay(300)
 }
-console.log(`::notice::Verified ${checked} of ${files.size} model answer and IGCSE PDF links`)
+console.log(
+  `::notice::Verified ${checked} of ${files.size} model answer, Edexcel archive and IGCSE PDF links`,
+)

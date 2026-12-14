@@ -1,9 +1,9 @@
 import { useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { ArrowLeft, ArrowUpRight, ChevronRight, Search, Star } from 'lucide-preact'
 import type { Level } from '../engine/index.ts'
-import { gradeLabel, gradeLevel, grades, genieTopics, type GenieTopic } from './maths-genie'
-import { appearances, seriesTier } from './appearances'
-import { examPapers } from './exam-papers'
+import { gradeLabel, gradeLevel, orderedGrades, genieTopics, type GenieTopic } from './maths-genie'
+import { appearances, seriesTiers, reviewedSeries } from './appearances'
+import { edexcelPapers } from './edexcel'
 import { catalog } from './catalog'
 import { Modal } from './Modal'
 import { levels } from './levels'
@@ -22,41 +22,91 @@ function Provider() {
 
 type TopicProps = { topic: GenieTopic; level: Level }
 
+function frequencyTone(percentage: number) {
+  if (percentage >= 75) return 'teal'
+  if (percentage >= 50) return 'blue'
+  if (percentage >= 25) return 'amber'
+  if (percentage > 0) return 'rose'
+  return 'slate'
+}
+
+function Frequency({
+  result,
+  dual = false,
+}: {
+  result: ReturnType<typeof appearances>
+  dual?: boolean
+}) {
+  const { percentage, matches, total, tier } = result
+  const description = `${tier} · ${percentage}% (${matches.length} of ${total} series)`
+  return (
+    <span
+      class={'topic-percent ' + frequencyTone(percentage)}
+      title={description}
+      role="img"
+      aria-label={description}
+    >
+      {dual && <span>{tier[0]}</span>}
+      {percentage}%
+    </span>
+  )
+}
+
 function SeriesDetail({ topic, level }: TopicProps) {
-  const { tier, matches, total } = appearances(topic, level)
+  const tiers = seriesTiers(level)
   return (
     <div class="series-detail">
       <h3>Past series appearances</h3>
-      <p>
-        We found this topic in {matches.length} of {total} Pearson Edexcel {tier} June series
-        (2023–2025).
-      </p>
-      {matches.map(({ year, papers }) => (
-        <div class="series-links" key={year}>
-          <strong>June {year}</strong>
-          {examPapers('Pearson Edexcel', year, tier)
-            .filter(({ number }) => papers.includes(number))
-            .map(({ number, paper, code }) => (
-              <a
-                key={code}
-                href={paper}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`Paper ${number}, Pearson Edexcel June ${year} ${tier}, ${code}`}
-              >
-                Paper {number}
-                <ArrowUpRight size={14} aria-hidden="true" />
-              </a>
-            ))}
-        </div>
-      ))}
+      <p>Estimates for Pearson Edexcel GCSE Maths · 1MA1</p>
+      {tiers.map((tier) => {
+        const result = appearances(topic, tier)
+        const { matches, total } = result
+        const heading = (
+          <span class="frequency-summary">
+            <strong>{tier}</strong> {matches.length} of {total} series <Frequency result={result} />
+          </span>
+        )
+        if (!matches.length)
+          return (
+            <div key={tier} class="tier-detail">
+              {heading}
+            </div>
+          )
+        return (
+          <details class="tier-detail" key={tier} open={tiers.length === 1}>
+            <summary>{heading}</summary>
+            {matches.map(({ session, indices }) => {
+              const papers = edexcelPapers(session, tier)
+              return (
+                <div class="series-links" key={session}>
+                  <strong>{session}</strong>
+                  {indices.map((i) => {
+                    const { number, paper, code } = papers[i]
+                    return (
+                      <a
+                        key={code}
+                        href={paper}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`Paper ${number}, Pearson Edexcel ${session} ${tier}, ${code}`}
+                      >
+                        Paper {number}
+                        <ArrowUpRight size={14} aria-hidden="true" />
+                      </a>
+                    )
+                  })}
+                </div>
+              )
+            })}
+          </details>
+        )
+      })}
     </div>
   )
 }
 
 function TopicLabel({ topic, level }: TopicProps) {
-  const { percentage, matches, total, tier } = appearances(topic, level)
-  const description = `${percentage}% of past Edexcel ${tier} series (${matches.length} of ${total})`
+  const tiers = seriesTiers(level)
   return (
     <>
       <span class="topic-grade">{gradeLabel(topic.grade)}</span>
@@ -64,8 +114,10 @@ function TopicLabel({ topic, level }: TopicProps) {
         {topic.title}
         {topic.lesson && <small>Lesson only</small>}
       </span>
-      <span class="topic-percent" title={description} aria-label={description} role="img">
-        {percentage}%
+      <span class="frequency-pair">
+        {tiers.map((tier) => (
+          <Frequency key={tier} result={appearances(topic, tier)} dual={tiers.length === 2} />
+        ))}
       </span>
     </>
   )
@@ -162,12 +214,11 @@ export function Topics({ level, search }: { level: Level; search: boolean }) {
   const words = normalise(value).split(' ')
   const matches = (text: string) => words.every((word) => normalise(text).includes(word))
   const recommended = (grade: number) => gradeLevel(grade) === level
-  const groups = grades
+  const groups = orderedGrades(level)
     .filter(
       (grade) =>
         filter === 'all' || (filter === 'recommended' ? recommended(grade) : String(grade) === filter),
     )
-    .sort((a, b) => Number(recommended(b)) - Number(recommended(a)))
     .map((grade) => ({
       grade,
       topics: genieTopics.filter(
@@ -188,20 +239,24 @@ export function Topics({ level, search }: { level: Level; search: boolean }) {
       <div class="appearance-note">
         <strong>Past series appearances</strong>
         <p>
-          We checked the June 2023, 2024 and 2025 Edexcel GCSE Maths papers. The percentage shows how
-          often each topic came up.
+          We estimated how often each topic appeared in {reviewedSeries.length} Edexcel GCSE Maths series
+          across summer and November exams from 2017 to 2025.
         </p>
         <details>
           <summary>How we counted</summary>
           <p>
-            SpawnPoint Maths reviewed all three papers per tier each June. We count a topic once per
-            year, even if it appears on several papers. For example, 67% means two of the three years. We
-            grouped questions by the skills they test. A 0% means we didn’t spot the topic in this
-            sample. It could still come up next time.
+            We count June and November separately. If a topic appears on two or three papers in the same
+            series, it counts once for that tier. Each percentage uses Edexcel papers only.
           </p>
           <p>
-            Grades 1–3 use Foundation papers and grades 6–9 use Higher. Grades 4–5 follow your selected
-            practice level.
+            <strong>Included series</strong>
+            <br />
+            {reviewedSeries.join(', ')}.
+          </p>
+          <p>
+            SpawnPoint Maths matches questions to Maths Genie topics. We used text analysis to help
+            identify skills in older papers, so we may miss some matches, especially in diagrams. Seeing
+            0% means we found no matches. Any topic on your syllabus could still come up.
           </p>
         </details>
       </div>
@@ -223,7 +278,7 @@ export function Topics({ level, search }: { level: Level; search: boolean }) {
         >
           <option value="all">All grades</option>
           <option value="recommended">Recommended</option>
-          {grades.map((grade) => (
+          {orderedGrades(level).map((grade) => (
             <option key={grade} value={grade}>
               {gradeLabel(grade)}
             </option>
@@ -260,7 +315,9 @@ export function Topics({ level, search }: { level: Level; search: boolean }) {
                 Recommended for {levels[level].name}
               </span>
             )}
-            <span class="series-tier">Edexcel {seriesTier(grade, level)}</span>
+            <span class="series-tier">
+              {level === 1 ? 'F = Foundation · H = Higher' : seriesTiers(level)[0] + ' papers'}
+            </span>
           </div>
           <ul>
             {topics.map((topic) => (
