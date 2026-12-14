@@ -11,6 +11,7 @@ test.beforeEach(async ({ page }) => {
 test('site title and link previews use the updated name and slogan', async ({ page }) => {
   await expect(page).toHaveTitle('SpawnPoint Maths')
   await expect(page.locator('.brand')).toHaveText('SpawnPoint Maths')
+  await expect(page.getByRole('contentinfo').getByText('Created by Youssef Bentley')).toBeVisible()
   await expect(page.locator('h1')).toContainText('Start here.')
   await expect(page.locator('meta[property="og:site_name"]')).toHaveAttribute(
     'content',
