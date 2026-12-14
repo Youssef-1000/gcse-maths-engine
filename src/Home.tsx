@@ -26,7 +26,7 @@ export function Home({ select }: { select: (i: Level) => void }) {
             Don't know where to begin?
             <br />
             <span>
-              It’s All Here.
+              Start here.
               <svg aria-hidden="true" viewBox="0 0 356 20">
                 <path d="M4 16 Q145 -9 350 9Q359 11 350 14Q169 5 5 20Q0 20 4 16Z" fill="#ff9148" />
               </svg>
@@ -103,13 +103,13 @@ export function Home({ select }: { select: (i: Level) => void }) {
       </section>
       <section class="wrap home-purpose" aria-labelledby="purpose-title">
         <h2 id="purpose-title">
-          Free GCSE maths resources, <span>all in one place</span>
+          Free GCSE maths resources, <span>it’s all here</span>
         </h2>
         <p>
-          SpawnPoint Maths brings together daily practice, topic questions and past papers.
-          If a topic feels tricky, start with simpler questions and build your confidence step by step.
-          Aiming for a grade&nbsp;8&nbsp;or&nbsp;9? Jump straight to the harder problems that put several skills to
-          the test.
+          SpawnPoint Maths brings together daily practice, topic questions, past papers and more.
+          Choose your level to find questions that suit you. If the questions you’re working on feel
+          too difficult, start with simpler ones and build your confidence. If you’re aiming for a
+          higher grade, you’ll find the challenging questions you’ve been looking for.
         </p>
       </section>
     </>

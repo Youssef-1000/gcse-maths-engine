@@ -11,21 +11,22 @@ test.beforeEach(async ({ page }) => {
 test('site title and link previews use the updated name and slogan', async ({ page }) => {
   await expect(page).toHaveTitle('SpawnPoint Maths')
   await expect(page.locator('.brand')).toHaveText('SpawnPoint Maths')
-  await expect(page.locator('h1')).toContainText('It’s All Here.')
+  await expect(page.locator('h1')).toContainText('Start here.')
   await expect(page.locator('meta[property="og:site_name"]')).toHaveAttribute(
     'content',
     'SpawnPoint Maths',
   )
   await expect(page.locator('meta[name="description"]')).toHaveAttribute(
     'content',
-    "Don't know where to begin? It’s All Here.",
+    "Don't know where to begin? Start here.",
   )
   for (const selector of ['property="og:description"', 'name="twitter:description"']) {
-    await expect(page.locator(`meta[${selector}]`)).toHaveAttribute('content', 'It’s All Here.')
+    await expect(page.locator(`meta[${selector}]`)).toHaveAttribute('content', 'Start here.')
   }
 })
 
 test('homepage resource map loads with readable resource names', async ({ page }) => {
+  await expect(page.locator('#purpose-title')).toHaveText('Free GCSE maths resources, it’s all here')
   await expect(page.locator('.hero p')).toHaveText(
     'Discover the right resources for your level, so you can improve in Mathematics',
   )
