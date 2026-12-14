@@ -1,7 +1,6 @@
-import { ArrowRight, ArrowUpRight, CalendarDays, Star, ScrollText, BookOpen } from 'lucide-preact'
+import { ArrowRight, CalendarDays, Star, ScrollText, BookOpen } from 'lucide-preact'
 import type { Level, Question } from '../engine/index.ts'
 import { levels } from './levels'
-import type { Resource } from './resources'
 
 export function Dashboard({ level }: { level: Level }) {
   const cards = [
@@ -56,18 +55,6 @@ export function Dashboard({ level }: { level: Level }) {
         ))}
       </div>
     </>
-  )
-}
-
-export function External({ resource }: { resource: Resource }) {
-  return (
-    <a class="external" href={resource.url} target="_blank" rel="noopener noreferrer">
-      <div>
-        <strong>{resource.title}</strong>
-        <p>{resource.attribution} · Opens in a new tab</p>
-      </div>
-      <ArrowUpRight size={20} />
-    </a>
   )
 }
 

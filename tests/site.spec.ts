@@ -327,11 +327,51 @@ test('exam filters reflect board and calculator rules', async ({ page }) => {
   await expect(page.locator('.archive')).toHaveCount(1)
   await expect(page.locator('.archive')).toContainText('June 2023 · Higher')
   await expect(page.locator('.archive')).toContainText('J560/05')
+  await expect(page.locator('.paper-link')).toHaveAttribute(
+    'href',
+    'https://www.ocr.org.uk/Images/705054-question-paper-paper-5.pdf',
+  )
+  await expect(page.locator('.scheme-link')).toHaveAttribute(
+    'href',
+    'https://www.ocr.org.uk/Images/705061-mark-scheme-paper-5.pdf',
+  )
   await expect(page.locator('.archive')).not.toContainText('J560/04')
   await page.getByLabel('Exam board').selectOption('Pearson Edexcel')
   await expect(page.locator('.archive')).toContainText('1MA1/1H')
   await page.getByLabel('Exam board').selectOption('AQA')
   await expect(page.locator('.archive')).toContainText('8300/1H')
+})
+
+test('the Edexcel shortcut and paired PDF links follow all the exam filters', async ({ page }) => {
+  await page.goto('./#exam')
+  await expect(page.getByText(/Not sure which exam board/)).toBeVisible()
+  await expect(page.locator('.archive')).toHaveCount(3)
+  await page.getByRole('button', { name: 'start with Edexcel' }).click()
+  await expect(page.getByLabel('Exam board')).toBeFocused()
+  await expect(page.getByLabel('Exam board')).toHaveValue('Pearson Edexcel')
+  await expect(page.locator('.archive')).toHaveCount(1)
+  const paper = page.getByRole('link', { name: /^Paper 1 / })
+  const scheme = page.getByRole('link', { name: /^Mark scheme for Paper 1,/ })
+  await expect(paper).toHaveAttribute('href', /1ma1-1f-que-20250516\.pdf$/)
+  await expect(scheme).toHaveAttribute('href', /1ma1-1f-rms-20250821\.pdf$/)
+  for (const link of [paper, scheme]) {
+    await expect(link).toHaveAttribute('target', '_blank')
+    await expect(link).toHaveAttribute('rel', /noreferrer/)
+  }
+  await page.getByLabel('Exam tier').selectOption('Higher')
+  await page.getByLabel('Year').selectOption('2024')
+  await expect(paper).toHaveAttribute('href', /1ma1-1h-que-20240517\.pdf$/)
+  await expect(scheme).toHaveAttribute('href', /1ma1-1h-rms-20240822\.pdf$/)
+  await page.getByLabel('Paper type').selectOption('Calculator')
+  await expect(page.locator('.paper-link')).toHaveCount(2)
+  await expect(page.locator('.scheme-link')).toHaveCount(2)
+  await expect(paper).toHaveCount(0)
+  await page.getByLabel('Year').selectOption('2019')
+  await page.getByLabel('Exam tier').selectOption('Foundation')
+  await expect(page.locator('.archive')).toContainText('via Maths Genie')
+  await expect(page.locator('.paper-link')).toHaveCount(1)
+  await expect(page.locator('.paper-link')).toContainText('1MA1/3F')
+  await expect(page.locator('.archive')).toContainText('couldn’t verify both files')
 })
 
 test('navigation works even if browser storage is blocked', async ({ page }) => {

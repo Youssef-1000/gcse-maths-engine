@@ -15,7 +15,7 @@ export type Resource = {
 
 const corbett = 'Free, non-commercial signposting only. No copying, hosting or embedding.'
 const linkOnly = 'Link to the provider only. Their own terms apply.'
-const papers = 'Use public materials on the board site only. Some sessions require school access.'
+const papers = 'Link to public papers only. No hosting or embedding. Some sessions require school access.'
 
 export const registry: Resource[] = [
   {
