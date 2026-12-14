@@ -9,9 +9,10 @@ SpawnPoint Maths is a free, independent GCSE maths revision site and an open-sou
 - Four practice levels, from Foundation through Higher Plus. Grade ranges are approximate guides. Only Foundation and Higher are exam tiers.
 - A 12-question diagnostic with skips, reviewable solutions, suggested topics and a recommendation students can override.
 - Search the [Maths Genie GCSE directory](https://old.mathsgenie.co.uk/gcse.php) by topic or grade. Recommended grades appear first. Choose **Questions** or **Solutions** to open the corresponding exam booklet on Maths Genie.
+- Check past series appearances next to each grade-labelled topic. SpawnPoint Maths calculated the percentages from three Pearson Edexcel GCSE June series (2023–2025). Open a topic booklet choice to see the matching years and papers.
 - Daily warm-ups link directly to today’s Corbettmaths 5-a-day worksheet and solutions. **Check other days** lets students choose another date at the same level.
 - Only the selected level is saved for new visitors. Earlier practice totals stay in the browser. The site does not track work on external sites or save diagnostic responses.
-- Filter summer papers by board, tier, year and calculator use. Open a question paper or the matching mark scheme directly. Older Edexcel papers hosted by Maths Genie are labelled. Official board archives remain available. Worked answers credit Maths Genie for Edexcel GCSE and Physics & Maths Tutor for AQA and OCR.
+- Browse all GCSE and Edexcel IGCSE summer series from newest to oldest, or select a single year. Filter GCSE papers by board, tier and calculator use. Open a question paper or the matching mark scheme directly. Older Edexcel papers hosted by Maths Genie are labelled. Official board archives remain available. Where published, worked answers appear beside the paper and credit Maths Genie for Edexcel GCSE and Physics & Maths Tutor for AQA and OCR.
 - Switch to Edexcel IGCSE for Maths A and Maths B papers and mark schemes from Physics & Maths Tutor. Select standard or regional papers and open matching Maths A model answers where available.
 
 ## Run locally

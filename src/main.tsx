@@ -120,7 +120,7 @@ function StudyPage({ page, slug, study }: { page: string; slug: string; study: S
       {page === 'exam' && <Papers key={level} level={level} />}
       {(page === 'topics' || page === 'search') && <Topics level={level} search={page === 'search'} />}
       {(page === 'topic' || page === 'drill') &&
-        (topic ? <TopicPage key={topic.code} topic={topic} /> : <Topics level={level} search={false} />)}
+        (topic ? <TopicPage key={topic.code} level={level} topic={topic} /> : <Topics level={level} search={false} />)}
       {page === 'daily' && <Daily level={level} />}
       {page === 'diagnostic' && <Diagnostic study={study} />}
     </div>

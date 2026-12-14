@@ -26,13 +26,22 @@
   width: 100%; height: 100%; min-height: 57px; padding: 11px 6px;
   font-weight: 610; line-height: 1.35; border-radius: 7px
 }
-.topic-code {
+.topic-grade {
   display: inline-grid; place-items: center; background: var(--pale); font-size: 14px;
-  flex: 0 0 46px; height: 30px; font-weight: 700; color: var(--ink); border-radius: 8px
+  flex: 0 0 78px; height: 30px; font-weight: 700; color: var(--ink); border-radius: 8px
 }
-.topic-row svg { margin-left: auto; color: var(--teal) }
-.topic-row small { margin-left: auto; font-size: 13px; text-align: right }
-.topic-row small + svg { margin-left: 0 }
+.topic-row svg { color: var(--teal) }
+.topic-name { flex: 1; min-width: 0; overflow-wrap: anywhere }
+.topic-name small { display: block; font-size: 13px }
+.topic-percent { font-size: 15px; color: var(--teal); font-weight: 750; font-variant-numeric: tabular-nums }
+.series-tier { margin-left: auto; color: var(--body); font-size: 14px; font-weight: 600 }
+.appearance-note { border-radius: 12px; background: var(--light); padding: 14px 18px; margin-top: 18px; font-size: 15px }
+.appearance-note p, .series-detail p { margin-top: 4px; font-size: 15px }
+.appearance-note summary { color: var(--teal); font-weight: 680; width: fit-content; margin-top: 5px }
+.series-detail { margin-top: 18px; padding-top: 15px; border-top: 1px solid var(--line) }
+.series-detail h3 { font-size: 17px; margin: 0 }
+.series-links { display: flex; flex-wrap: wrap; align-items: center; column-gap: 12px; font-size: 14px; margin-top: 5px }
+.series-links a { display: inline-flex; align-items: center; gap: 2px; min-height: 36px; font-weight: 650; color: var(--teal); text-decoration: underline; text-underline-offset: 3px }
 .topic-row:hover { background: var(--light); color: var(--teal) }
 .booklets label { display: block; margin-top: 14px; font-weight: 660 }
 .booklets select { display: block; margin-top: 5px; font-weight: 470 }
@@ -52,8 +61,11 @@
   .grade-heading { gap: 8px; padding-bottom: 10px }
   .grade-heading h2 { font-size: 20px; gap: 7px }
   .grade-recommended { font-size: 12px; gap: 4px; padding: 4px 8px }
-  .topic-row { gap: 10px; min-height: 54px }
-  .topic-code { flex-basis: 42px }
+  .appearance-note { padding: 12px 14px }
+  .series-tier { width: 100%; font-size: 13px }
+  .topic-percent { font-size: 14px }
+  .topic-row { gap: 8px; min-height: 54px }
+  .topic-grade { flex-basis: 68px; font-size: 12px }
   .topic-library .modal-body { padding: 20px }
   .topic-library .modal-body h2 { font-size: 23px }
   .booklet-links { gap: 8px }

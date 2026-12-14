@@ -2,6 +2,8 @@ import { useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { ArrowLeft, ArrowUpRight, ChevronRight, Search, Star } from 'lucide-preact'
 import type { Level } from '../engine/index.ts'
 import { gradeLabel, gradeLevel, grades, genieTopics, type GenieTopic } from './maths-genie'
+import { appearances, seriesTier } from './appearances'
+import { examPapers } from './exam-papers'
 import { catalog } from './catalog'
 import { Modal } from './Modal'
 import { levels } from './levels'
@@ -18,7 +20,58 @@ function Provider() {
   )
 }
 
-function BookletLinks({ topic, initial = 0 }: { topic: GenieTopic; initial?: number }) {
+type TopicProps = { topic: GenieTopic; level: Level }
+
+function SeriesDetail({ topic, level }: TopicProps) {
+  const { tier, matches, total } = appearances(topic, level)
+  return (
+    <div class="series-detail">
+      <h3>Past series appearances</h3>
+      <p>
+        We found this topic in {matches.length} of {total} Pearson Edexcel {tier} June series
+        (2023–2025).
+      </p>
+      {matches.map(({ year, papers }) => (
+        <div class="series-links" key={year}>
+          <strong>June {year}</strong>
+          {examPapers('Pearson Edexcel', year, tier)
+            .filter(({ number }) => papers.includes(number))
+            .map(({ number, paper, code }) => (
+              <a
+                key={code}
+                href={paper}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`Paper ${number}, Pearson Edexcel June ${year} ${tier}, ${code}`}
+              >
+                Paper {number}
+                <ArrowUpRight size={14} aria-hidden="true" />
+              </a>
+            ))}
+        </div>
+      ))}
+    </div>
+  )
+}
+
+function TopicLabel({ topic, level }: TopicProps) {
+  const { percentage, matches, total, tier } = appearances(topic, level)
+  const description = `${percentage}% of past Edexcel ${tier} series (${matches.length} of ${total})`
+  return (
+    <>
+      <span class="topic-grade">{gradeLabel(topic.grade)}</span>
+      <span class="topic-name">
+        {topic.title}
+        {topic.lesson && <small>Lesson only</small>}
+      </span>
+      <span class="topic-percent" title={description} aria-label={description} role="img">
+        {percentage}%
+      </span>
+    </>
+  )
+}
+
+function BookletLinks({ topic, level, initial = 0 }: TopicProps & { initial?: number }) {
   const [index, setIndex] = useState(initial)
   if (topic.lesson)
     return (
@@ -56,6 +109,7 @@ function BookletLinks({ topic, initial = 0 }: { topic: GenieTopic; initial?: num
         </a>
       </div>
       <p>The exam questions booklet and solutions open as PDFs on Maths Genie in a new tab.</p>
+      <SeriesDetail topic={topic} level={level} />
     </div>
   )
 }
@@ -64,14 +118,16 @@ function Unavailable() {
   return <p>Maths Genie links are currently under review. Please check back later.</p>
 }
 
-export function TopicPage({ topic }: { topic: GenieTopic }) {
+export function TopicPage({ topic, level }: TopicProps) {
   return (
     <div class="narrow">
       <a href="#topics" class="text-button">
         <ArrowLeft size={16} /> All topics
       </a>
       <h1>{topic.title}</h1>
-      <div class="panel">{directory ? <BookletLinks topic={topic} /> : <Unavailable />}</div>
+      <div class="panel">
+        {directory ? <BookletLinks topic={topic} level={level} /> : <Unavailable />}
+      </div>
     </div>
   )
 }
@@ -126,9 +182,29 @@ export function Topics({ level, search }: { level: Level; search: boolean }) {
     <div class="topic-library">
       <h1>{search ? 'Search topics' : 'Topic support'}</h1>
       <p>
-        <Provider /> has a great selection of topic questions. Choose a topic to open the exam questions
-        booklet or its solutions.
+        <Provider /> has a great selection of topic questions and solutions. We’ve grouped them by Maths
+        Genie’s suggested grades.
       </p>
+      <div class="appearance-note">
+        <strong>Past series appearances</strong>
+        <p>
+          We checked the June 2023, 2024 and 2025 Edexcel GCSE Maths papers. The percentage shows how
+          often each topic came up.
+        </p>
+        <details>
+          <summary>How we counted</summary>
+          <p>
+            SpawnPoint Maths reviewed all three papers per tier each June. We count a topic once per
+            year, even if it appears on several papers. For example, 67% means two of the three years. We
+            grouped questions by the skills they test. A 0% means we didn’t spot the topic in this
+            sample. It could still come up next time.
+          </p>
+          <p>
+            Grades 1–3 use Foundation papers and grades 6–9 use Higher. Grades 4–5 follow your selected
+            practice level.
+          </p>
+        </details>
+      </div>
       <div class="topic-filters">
         <label class="find">
           <Search size={20} aria-hidden="true" />
@@ -184,21 +260,19 @@ export function Topics({ level, search }: { level: Level; search: boolean }) {
                 Recommended for {levels[level].name}
               </span>
             )}
+            <span class="series-tier">Edexcel {seriesTier(grade, level)}</span>
           </div>
           <ul>
             {topics.map((topic) => (
               <li key={topic.code}>
                 {topic.lesson ? (
                   <a class="topic-row" href={topic.lesson} target="_blank" rel="noopener noreferrer">
-                    <span class="topic-code">{topic.code}</span>
-                    {topic.title}
-                    <small>Lesson only</small>
+                    <TopicLabel topic={topic} level={level} />
                     <ArrowUpRight size={17} aria-hidden="true" />
                   </a>
                 ) : (
                   <button class="topic-row" aria-haspopup="dialog" onClick={() => setSelected(topic)}>
-                    <span class="topic-code">{topic.code}</span>
-                    {topic.title}
+                    <TopicLabel topic={topic} level={level} />
                     <ChevronRight size={17} aria-hidden="true" />
                   </button>
                 )}
@@ -216,6 +290,7 @@ export function Topics({ level, search }: { level: Level; search: boolean }) {
           <BookletLinks
             key={selected.code + '-' + initial}
             topic={selected}
+            level={level}
             initial={Math.max(0, initial)}
           />
         )}
