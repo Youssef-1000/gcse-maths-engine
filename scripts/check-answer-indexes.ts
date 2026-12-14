@@ -1,30 +1,76 @@
+import { setTimeout as delay } from 'node:timers/promises'
+import { boards, examPapers, years } from '../src/exam-papers.ts'
+import { courses, internationalPapers, internationalYears } from '../src/igcse.ts'
+import { genieIndex, pmtIndex } from '../src/model-answers.ts'
+
 // Check link metadata only. No exam materials are downloaded or stored.
 async function index(url: string) {
-  const response = await fetch(url, {signal: AbortSignal.timeout(25000)})
+  const response = await fetch(url, { signal: AbortSignal.timeout(25000) })
   if (!response.ok) throw Error(`HTTP ${response.status} at ${url}`)
   const html = await response.text()
   const links = new Set<string>()
   for (const match of html.matchAll(/href\s*=\s*["']([^"'#]+)["']/gi)) {
-    const href = new URL(match[1].replaceAll('&amp;', '&'),response.url)
+    const href = new URL(match[1].replaceAll('&amp;', '&'), response.url)
     if (href.protocol === 'https:') links.add(href.href)
   }
-  return [...links]
+  return links
 }
 
-const pmt = 'https://www.physicsandmathstutor.com/past-papers/gcse-maths/'
-
-const directories = await index(pmt)
-const reports = new Map<string, string[]>()
-for (const url of directories.filter(url=> /\/(aqa|ocr|edexcel-igcse-[ab])-paper-\d\/$/.test(url) && url.startsWith(pmt))) {
-  const links = await index(url)
-  const group = url.split('/').at(-2)!.split('-paper-')[0]
-  if(!reports.has(group))reports.set(group,[])
-  const items=reports.get(group)!
-  const relevant=links.filter(x=> /\/MA\/|model.answers|solution|worked/i.test(x))
-  const june=links.map(x=>decodeURIComponent(x)).filter(x=>x.includes('/June ') && /201[89]|202[2-5]/.test(x))
-  const files=june.map(x=>x.split('/Past-Papers/').at(-1)!)
-  items.push(url.split('/').at(-2)!+' '+relevant.length+' answers '+(relevant[0]||'-')+' '+files.map(f=>f.replace(/^.*?Paper-/,'').replace(/\/(\w+)\/June 20(\d\d)(.*?) \1.pdf/,'-$1$2$3')).join(' '))
+const tiers = ['Foundation', 'Higher'] as const
+const files = new Set<string>()
+for (const board of boards) {
+  for (const year of years) {
+    for (const tier of tiers) {
+      for (const { answer } of examPapers(board, year, tier)) {
+        if (answer) files.add(answer.url)
+      }
+    }
+  }
 }
-for (const [k,values] of reports) console.log('::notice::'+k+' '+values.join(' | ').replaceAll('%','%25'))
-const links=await index('https://old.mathsgenie.co.uk/papers.php')
-console.log('::notice::Genie '+links.filter(x=>/ans\.pdf/i.test(x)&&!/nov|jan|2020|2021/i.test(x)).map(x=>x.replace('https://old-asset.mathsgenie.co.uk/papers/','')).join(' '))
+for (const course of courses) {
+  for (const year of internationalYears) {
+    for (const tier of tiers) {
+      for (const regional of [false, true]) {
+        for (const { paper, scheme, answer } of internationalPapers(course, year, tier, regional)) {
+          files.add(paper)
+          files.add(scheme)
+          if (answer) files.add(answer.url)
+        }
+      }
+    }
+  }
+}
+
+const listed = await index(genieIndex)
+for (const url of await index(pmtIndex)) {
+  if (url.startsWith(pmtIndex) && /\/(aqa|ocr|edexcel-igcse-[ab])-paper-\d\/$/.test(url)) {
+    for (const link of await index(url)) listed.add(link)
+    await delay(300)
+  }
+}
+
+let checked = 0
+let failures = 0
+for (const url of files) {
+  try {
+    if (!listed.has(url)) throw Error('Missing from provider index')
+    const response = await fetch(url, {
+      method: 'HEAD',
+      redirect: 'manual',
+      signal: AbortSignal.timeout(20000),
+    })
+    const type = response.headers.get('content-type')
+    if (response.status === 429) throw Error('Rate limited')
+    if (response.status !== 200 || !type?.toLowerCase().startsWith('application/pdf')) {
+      throw Error(`HTTP ${response.status} ${type}`)
+    }
+    checked++
+  } catch (error) {
+    const message = (error as Error).message
+    console.error(`::error::${message} – ${decodeURIComponent(url)}`)
+    process.exitCode = 1
+    if (++failures >= 8 || message === 'Rate limited') break
+  }
+  await delay(300)
+}
+console.log(`::notice::Verified ${checked} of ${files.size} model answer and IGCSE PDF links`)

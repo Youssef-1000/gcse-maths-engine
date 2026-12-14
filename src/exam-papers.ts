@@ -1,3 +1,4 @@
+import { gcseAnswer } from './model-answers.ts'
 import type { Board } from './resources.ts'
 
 // June GCSE Mathematics. Link metadata reviewed 14 December 2026.
@@ -273,6 +274,7 @@ export function examPapers(board: Board, year: ExamYear, tier: Tier) {
       source: series.host === 'Genie' ? 'Maths Genie' : board,
       paper: base + paper,
       scheme: base + scheme,
+      answer: gcseAnswer(board, year, code),
     }
   })
 }
