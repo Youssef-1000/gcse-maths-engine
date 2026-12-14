@@ -1,47 +1,64 @@
-import { useState } from 'preact/hooks'
+import { useRef, useState } from 'preact/hooks'
+import { ArrowUpRight, Info } from 'lucide-preact'
 import type { Level } from '../engine/index.ts'
-import { External } from './Learning'
-import { resources, type Board } from './resources'
+import { boards, examPapers, years, type ExamYear, type Tier } from './exam-papers'
+import { resources } from './resources'
 
-const boards = {
-  AQA: { code: '8300', calculator: [2, 3], nonCalculator: [1] },
-  'Pearson Edexcel': { code: '1MA1', calculator: [2, 3], nonCalculator: [1] },
-  OCR: { code: 'J560', calculator: [1, 3], nonCalculator: [2] },
-}
-const years = ['2024', '2023', '2022', '2019', '2018']
+const available = boards.flatMap((name) => {
+  const resource = resources.find((r) => r.type === 'papers' && r.provider === name)
+  return resource ? [{ name, archive: resource.url }] : []
+})
 
 export function Papers({ level }: { level: Level }) {
+  const boardPicker = useRef<HTMLSelectElement>(null)
   const [board, setBoard] = useState('All boards')
-  const [higher, setHigher] = useState(level >= 2)
-  const [year, setYear] = useState(years[0])
+  const [tier, setTier] = useState<Tier>(level >= 2 ? 'Higher' : 'Foundation')
+  const [year, setYear] = useState<ExamYear>(years[0])
   const [type, setType] = useState('All papers')
-  const tier = higher ? 'Higher' : 'Foundation'
-  const papers = resources.filter(
-    (r) => r.type === 'papers' && (board === 'All boards' || board === r.provider),
-  )
+  const visible = available.filter(({ name }) => board === 'All boards' || board === name)
+
   return (
     <>
       <h1>Exam practice</h1>
-      <p>Choose a summer series to see which paper codes to look for in the official archives.</p>
-      <div class="filters">
+      <p>Choose a past paper or its mark scheme. Each PDF opens in a new tab.</p>
+      <p class="board-tip">
+        <Info size={19} aria-hidden="true" />
+        <span>
+          <strong>Not sure which exam board?</strong> Try asking your teacher or{' '}
+          {available.some(({ name }) => name === 'Pearson Edexcel') && board !== 'Pearson Edexcel' ? (
+            <button
+              onClick={() => {
+                setBoard('Pearson Edexcel')
+                boardPicker.current?.focus()
+              }}
+            >
+              start with Edexcel
+            </button>
+          ) : (
+            'start with Edexcel'
+          )}
+          .
+        </span>
+      </p>
+      <div class="filters exam-filters">
         <label>
           Exam board
-          <select value={board} onChange={(e) => setBoard(e.currentTarget.value)}>
-            {['All boards', ...Object.keys(boards)].map((name) => (
+          <select ref={boardPicker} value={board} onChange={(e) => setBoard(e.currentTarget.value)}>
+            {['All boards', ...available.map((b) => b.name)].map((name) => (
               <option key={name}>{name}</option>
             ))}
           </select>
         </label>
         <label>
           Exam tier
-          <select value={tier} onChange={(e) => setHigher(e.currentTarget.value === 'Higher')}>
+          <select value={tier} onChange={(e) => setTier(e.currentTarget.value as Tier)}>
             <option>Foundation</option>
             <option>Higher</option>
           </select>
         </label>
         <label>
           Year
-          <select value={year} onChange={(e) => setYear(e.currentTarget.value)}>
+          <select value={year} onChange={(e) => setYear(e.currentTarget.value as ExamYear)}>
             {years.map((y) => (
               <option key={y}>{y}</option>
             ))}
@@ -56,50 +73,61 @@ export function Papers({ level }: { level: Level }) {
           </select>
         </label>
       </div>
-      <div class="cards" aria-live="polite">
-        {papers.map((resource) => {
-          const name = resource.provider as Board
-          const spec = boards[name]
+      <div class="paper-groups" aria-live="polite">
+        {visible.map(({ name, archive }) => {
+          const series = examPapers(name, year, tier)
+          const matches = series.filter((p) => type === 'All papers' || type === p.type)
           return (
-            <section key={name} class="panel archive">
+            <section key={name} class="archive">
               <h2>{name}</h2>
               <p>
-                June {year} · {tier} · {spec.code}
+                June {year} · {tier}
+                {series[0]?.source === 'Maths Genie' && ' · via Maths Genie'}
               </p>
-              {['Non-calculator', 'Calculator']
-                .filter((label) => type === 'All papers' || type === label)
-                .map((label) => (
-                  <div key={label}>
-                    <strong>{label}</strong>
-                    <p>
-                      {(label === 'Calculator' ? spec.calculator : spec.nonCalculator)
-                        .map((n) => {
-                          if (name === 'OCR') return 'J560/0' + (n + (higher ? 3 : 0))
-                          const suffix = n + (higher ? 'H' : 'F')
-                          return name === 'AQA' ? '8300/' + suffix : '1MA1/' + suffix
-                        })
-                        .join(' and ')}
-                    </p>
-                  </div>
-                ))}
-              <External resource={resource} />
+              <ul>
+                {matches.map(({ number, code, type, paper, scheme }) => {
+                  const context = `${name} June ${year} ${tier}`
+                  return (
+                    <li key={code}>
+                      <a
+                        class="paper-link"
+                        href={paper}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`Paper ${number} ${type} · ${code}, ${context}`}
+                      >
+                        <strong>
+                          Paper {number} <ArrowUpRight size={17} aria-hidden="true" />
+                        </strong>
+                        <span>
+                          {type} · {code}
+                        </span>
+                      </a>
+                      <a
+                        class="scheme-link"
+                        href={scheme}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`Mark scheme for Paper ${number}, ${context} ${code}`}
+                      >
+                        Mark scheme <ArrowUpRight size={15} aria-hidden="true" />
+                      </a>
+                    </li>
+                  )
+                })}
+              </ul>
+              {!matches.length && <p>No verified pair for this selection.</p>}
+              {series.length < 3 && type !== 'Non-calculator' && (
+                <p class="series-note">Some papers are missing because we couldn’t verify both files.</p>
+              )}
+              <a class="board-archive" href={archive} target="_blank" rel="noopener noreferrer">
+                {name} archive <ArrowUpRight size={15} aria-hidden="true" />
+              </a>
             </section>
           )
         })}
-        {!papers.length && <p>No verified archive available for this board.</p>}
+        {!visible.length && <p>No verified papers available for this board.</p>}
       </div>
-      <section class="panel notes">
-        <h2>How to use these codes</h2>
-        <p>
-          Open the board’s website, choose GCSE Mathematics and look for the June {year} question paper
-          and mark scheme with the same code. Set the filters again on the board’s site. Archives change
-          and some papers need school access.
-        </p>
-        <p>
-          The tier here is a suggestion. Check with your teacher if you’re unsure which exam you’re
-          taking.
-        </p>
-      </section>
     </>
   )
 }

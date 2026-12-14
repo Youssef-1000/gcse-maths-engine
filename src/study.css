@@ -52,15 +52,12 @@
 .narrow > .panel { margin: 24px 0 }
 .narrow > p { font-size: 17px }
 .narrow > .text-button { margin-bottom: 16px }
-.review details, .external { padding: 14px 0; border-top: 1px solid var(--line) }
+.review details { padding: 14px 0; border-top: 1px solid var(--line) }
 .review details:last-child { padding-bottom: 0 }
 .find { margin-top: 24px; display: flex; align-items: center; position: relative; width: min(100%, 620px) }
 .find svg { position: absolute; left: 16px; color: var(--teal) }
 input, .filters select { background: white; border: 1px solid #899ca8; border-radius: 10px; line-height: 1.5; padding: 11px 14px; width: 100%; min-height: 48px; min-width: 0; font-weight: 460 }
 .find input[type=search] { padding-left: 48px }
-.external { display: flex; align-items: center; justify-content: space-between; color: var(--teal); margin-top: 18px; gap: 14px; padding-bottom: 0 }
-.external p { font-size: 14px; margin: 3px 0 0 }
-.external:hover strong { text-decoration: underline }
 .study .question { font-size: 21px; font-weight: 660; color: var(--ink); margin: 16px 0 22px; line-height: 1.5; letter-spacing: -.017em }
 .solution { background: #f3f8fb; padding: 20px; border-radius: 13px; margin: 15px 0 20px }
 .solution ol { margin: 0; padding-left: 22px }
@@ -69,10 +66,6 @@ input, .filters select { background: white; border: 1px solid #899ca8; border-ra
 .filters { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-top: 24px }
 .filters label, form label { font-weight: 650; display: block; min-width: 0 }
 .filters select, input[type=date] { display: block; margin-top: 6px }
-.archive { display: flex; flex-direction: column; gap: 14px }
-.archive p { margin-top: 2px }
-.archive .external { margin-top: auto }
-.notes { background: #f3f8fb }
 form > .button { margin-top: 22px }
 progress { display: block; width: 100%; margin: 16px 0 24px; border-radius: 8px; border: 0; background: #e8f1f3; height: 9px; overflow: hidden; accent-color: var(--teal) }
 progress::-webkit-progress-bar { background: #e8f1f3 }
@@ -154,4 +147,45 @@ progress::-webkit-progress-value { background: var(--teal); border-radius: 8px }
 @media (max-width: 355px) {
   .daily-filters { grid-template-columns: minmax(0, 2fr) minmax(72px, 1fr); row-gap: 0 }
   .daily-filters button { justify-self: start }
+}
+
+.study .board-tip { display: flex; align-items: center; gap: 10px; margin-top: 17px; padding: 13px 16px; background: var(--light); border-radius: 12px; color: var(--ink) }
+.board-tip svg, .board-tip button, .board-archive { color: var(--teal) }
+.board-tip button, .board-archive { font-weight: 670; text-decoration: underline; text-underline-offset: 3px }
+.paper-groups { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-top: 30px }
+.archive { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 17px; padding: 20px 18px 10px }
+.archive:only-child { grid-column: 1/-1 }
+.archive > p { font-size: 15px; margin-top: 3px }
+.archive ul { list-style: none; margin: 14px 0 0; padding: 0 }
+.archive li { display: flex; align-items: center; justify-content: space-between; gap: 6px; border-top: 1px solid var(--line) }
+.paper-link { flex: 1; display: grid; gap: 3px; padding: 14px 0 }
+.paper-link strong, .scheme-link, .board-archive { display: inline-flex; gap: 4px; align-items: center; color: var(--teal) }
+.paper-link strong { font-size: 18px }
+.paper-link span, .archive .series-note { color: var(--body); font-size: 13px }
+.paper-link:hover strong { text-decoration: underline; text-underline-offset: 3px }
+.scheme-link { padding: 8px 10px; font-size: 14px; font-weight: 680; border-radius: 10px; background: var(--light); min-height: 44px }
+.scheme-link:hover { background: #d6f4ec }
+.board-archive { align-self: start; font-size: 14px; min-height: 44px; margin-top: auto }
+.archive .series-note { margin-bottom: 10px }
+@media (max-width: 1200px) {
+  .paper-groups { grid-template-columns: 1fr }
+}
+@media (min-width: 761px) {
+  .archive:only-child ul { display: grid; grid-template-columns: repeat(auto-fit,minmax(280px,1fr)); column-gap: 30px }
+}
+@media (max-width: 1200px) and (min-width: 1000px) {
+  .archive ul { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); column-gap: 22px }
+}
+@media (max-width: 700px) {
+  .study .board-tip { align-items: start; font-size: 15px; padding: 12px }
+  .board-tip svg { margin-top: 3px }
+  .paper-groups { margin-top: 20px }
+  .archive { padding: 17px 14px 8px }
+  .archive h2 { font-size: 21px }
+}
+@media (max-width: 375px) {
+  .scheme-link { font-size: 13px; padding: 8px 6px }
+}
+@media (max-width: 365px) {
+  .exam-filters label:first-child, .exam-filters label:last-child { grid-column: 1/-1 }
 }

@@ -3,6 +3,8 @@ on:
   push:
     paths:
       - 'src/resources.ts'
+      - 'src/exam-papers.ts'
+      - 'scripts/check-papers.ts'
       - 'src/corbett-calendar.ts'
       - 'src/maths-genie.ts'
       - 'scripts/check-links.ts'
@@ -25,5 +27,7 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: 24
+      - name: Verify public exam papers and mark schemes
+        run: node scripts/check-papers.ts
       - name: Check resource indexes and scheduled PDF headers
         run: npm run check:links -- --calendar ${{ github.event_name != 'push' && '--booklets' || '' }}

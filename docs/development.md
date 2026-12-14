@@ -36,7 +36,7 @@ These thresholds are starting heuristics without formal calibration. A student c
 - `src/Daily.tsx` opens the Corbettmaths 5-a-day worksheet and solutions for the selected level. Today follows the device’s local date. **Check other days** changes both links together and includes 29 February in every year because the provider uses a repeating calendar.
 - `src/Quiz.tsx` handles the diagnostic and withholds feedback until completion. Original practice generators remain available independently in the engine.
 - `src/state.ts` stores the selected level under `spawnpointmaths.v1` and preserves counters from earlier versions. It falls back to memory when storage is blocked.
-- `src/Papers.tsx` maps board, tier, paper type and selected summer series to lookup instructions. Year selection changes the session to look for. It does not query board inventories. The limited year list excludes the disrupted 2020 and 2021 summer series.
+- `src/Papers.tsx` filters the reviewed paper and mark scheme pairs in `src/exam-papers.ts`. The selected level suggests a tier. Students can change it or use the Edexcel shortcut without losing their other filters.
 
 ## Provider review
 
@@ -45,6 +45,14 @@ Keep external destinations in `src/resources.ts`. Set `verified` to null while a
 Run `npm run check:links` and review the result before entering the verification date. The check requests each landing page, requires HTTP 200 at the exact URL, checks HTML and the title, and retains no third-party materials. A successful check does not grant reproduction rights or guarantee the availability of individual papers. The link workflow checks registry changes and runs weekly on the default branch. Disable a changed or unsuitable link until reviewed again.
 
 Link out only. Never scrape lesson content, host PDFs, embed providers or imply a partnership. Keep Corbettmaths signposting free and non-commercial.
+
+### Exam practice
+
+The paper registry covers June 2018, 2019 and 2022–2025. Check the public board directory for the code, tier, session and both documents before adding a pair. OCR uses papers 01–03 for Foundation and 04–06 for Higher, with 02 and 05 non-calculator. For AQA and Pearson Edexcel, paper 1 is non-calculator in both tiers.
+
+AQA publishes files on its Sanity CDN. Check the title and original filename against the board index because the asset IDs are opaque. OCR has separate formula sheets alongside some question papers. Edexcel 2023–2025 files use Pearson’s official links. For earlier Edexcel sessions, use the labelled links from the [Maths Genie paper directory](https://mathsgenie.co.uk/gcse/maths/edexcel/papers). June 2019 Foundation lacks verified pairs for Edexcel 2F and AQA 3F, so both are omitted.
+
+Run `node scripts/check-papers.ts` to check HTTP status and PDF content type without downloading or redistributing exam materials. The resource workflow also checks these links weekly and when the registry changes. If a destination requires authentication or fails verification, remove the pair until both files are public and rechecked.
 
 ### Maths Genie topics
 
