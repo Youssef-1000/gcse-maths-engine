@@ -149,6 +149,10 @@ progress::-webkit-progress-value { background: var(--teal); border-radius: 8px }
   .daily-filters button { justify-self: start }
 }
 
+.qualification { display: inline-flex; background: #edf3f6; border-radius: 13px; padding: 4px; margin-top: 18px; gap: 4px }
+.qualification button { font-size: 16px; font-weight: 680; border-radius: 10px; padding: 8px 20px; min-height: 44px }
+.qualification button:hover { background: white }
+.qualification [aria-pressed=true], .qualification [aria-pressed=true]:hover { color: white; background: var(--teal) }
 .study .board-tip { display: flex; align-items: center; gap: 10px; margin-top: 17px; padding: 13px 16px; background: var(--light); border-radius: 12px; color: var(--ink) }
 .board-tip svg, .board-tip button, .board-archive { color: var(--teal) }
 .board-tip button, .board-archive { font-weight: 670; text-decoration: underline; text-underline-offset: 3px }
@@ -157,14 +161,19 @@ progress::-webkit-progress-value { background: var(--teal); border-radius: 8px }
 .archive:only-child { grid-column: 1/-1 }
 .archive > p { font-size: 15px; margin-top: 3px }
 .archive ul { list-style: none; margin: 14px 0 0; padding: 0 }
-.archive li { display: flex; align-items: center; justify-content: space-between; gap: 6px; border-top: 1px solid var(--line) }
-.paper-link { flex: 1; display: grid; gap: 3px; padding: 14px 0 }
+.archive li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 6px; border-top: 1px solid var(--line) }
+.paper-link { display: grid; gap: 3px; padding: 14px 0 }
 .paper-link strong, .scheme-link, .board-archive { display: inline-flex; gap: 4px; align-items: center; color: var(--teal) }
 .paper-link strong { font-size: 18px }
 .paper-link span, .archive .series-note { color: var(--body); font-size: 13px }
 .paper-link:hover strong { text-decoration: underline; text-underline-offset: 3px }
 .scheme-link { padding: 8px 10px; font-size: 14px; font-weight: 680; border-radius: 10px; background: var(--light); min-height: 44px }
 .scheme-link:hover { background: #d6f4ec }
+.answer-shortcut { align-self: start; color: var(--teal); text-decoration: underline; text-underline-offset: 3px; font-weight: 650; font-size: 14px; min-height: 44px; text-align: left; margin-bottom: -10px }
+.answer-link { grid-column: 1/-1; display: flex; gap: 9px; align-items: center; color: #224e83; background: #eff6ff; border-radius: 10px; padding: 9px 12px; font-weight: 680; font-size: 15px; line-height: 1.35; min-height: 44px; margin-bottom: 15px }
+.answer-link span span { display: block; font-size: 13px; font-weight: 520 }
+.answer-link svg:last-child { margin-left: auto }
+.answer-link:hover { background: #deecff }
 .board-archive { align-self: start; font-size: 14px; min-height: 44px; margin-top: auto }
 .archive .series-note { margin-bottom: 10px }
 @media (max-width: 1200px) {

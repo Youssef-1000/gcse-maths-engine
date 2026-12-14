@@ -443,3 +443,77 @@ test('search can open a skill beyond the current level', async ({ page }) => {
     /similarshapes2ans\.pdf$/,
   )
 })
+
+test('worked answers display the source and follow GCSE filters', async ({ page }) => {
+  await page.goto('./#exam')
+  await expect(page.locator('.answer-link')).toHaveCount(0)
+  await page.getByLabel('Exam tier').selectOption('Higher')
+  await page.getByLabel('Paper type').selectOption('Non-calculator')
+  const group = (name: string) => page.locator('.archive').filter({ hasText: name })
+  await group('Pearson Edexcel')
+    .getByRole('button', { name: /June 2024/ })
+    .click()
+  await expect(page.getByLabel('Year')).toHaveValue('2024')
+  const answer = group('Pearson Edexcel').locator('.answer-link')
+  await expect(answer).toHaveText(/by Maths Genie/)
+  await expect(answer).toHaveAttribute('href', /\/1hmay2024ans.pdf$/)
+  await expect(answer).toHaveAttribute('target', '_blank')
+  await expect(answer).toHaveAttribute('rel', /noreferrer/)
+  await expect(group('AQA').locator('.answer-link')).toHaveText(/by Physics & Maths Tutor/)
+  await expect(group('AQA').locator('.answer-link')).toHaveAttribute(
+    'href',
+    /AQA\/Paper-1H\/MA\/June%202024%20MA.pdf$/,
+  )
+  await expect(group('OCR').locator('.answer-link')).toHaveCount(0)
+  await group('OCR')
+    .getByRole('button', { name: /June 2019/ })
+    .click()
+  await expect(group('OCR').getByRole('heading')).toBeFocused()
+  await expect(group('OCR').locator('.answer-link')).toHaveAttribute(
+    'href',
+    /OCR\/Paper-5\/MA\/June%202019%20MA.pdf$/,
+  )
+  await expect(group('OCR').locator('.answer-link')).toHaveText(/by Physics & Maths Tutor/)
+})
+
+test('Edexcel IGCSE has separate filters, regional papers and credited model answers', async ({
+  page,
+}) => {
+  await page.goto('./#exam')
+  await page.getByLabel('Exam board').selectOption('OCR')
+  await page.getByRole('button', { name: 'Edexcel IGCSE' }).click()
+  await expect(page.getByLabel('Exam board')).toHaveCount(0)
+  await expect(page.locator('.archive')).toHaveCount(1)
+  await expect(page.locator('.archive')).toContainText('via Physics & Maths Tutor')
+  await expect(page.locator('.answer-link')).toHaveCount(0)
+  await page.getByLabel('Exam tier').selectOption('Higher')
+  await page.getByLabel('Paper version').selectOption('Regional (R)')
+  await page.getByRole('button', { name: /June 2023/ }).click()
+  await expect(page.locator('.answer-link')).toHaveCount(2)
+  const paper = page.locator('.archive li').last()
+  await expect(paper).toContainText('4MA1/2HR')
+  for (const [link, kind] of [
+    ['paper', 'QP'],
+    ['scheme', 'MS'],
+    ['answer', 'MA'],
+  ]) {
+    await expect(paper.locator('.' + link + '-link')).toHaveAttribute(
+      'href',
+      `https://pmt.physicsandmathstutor.com/download/Maths/GCSE/Past-Papers/Edexcel-IGCSE-A/Paper-2H/${kind}/June%202023%20(R)%20${kind}.pdf`,
+    )
+  }
+  const { violations } = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+    .analyze()
+  expect(violations.map((v) => v.id)).toEqual([])
+  await page.getByLabel('Specification').selectOption('Maths B')
+  await expect(page.getByLabel('Exam tier')).toHaveCount(0)
+  await expect(page.locator('.answer-link')).toHaveCount(0)
+  await expect(paper).toContainText('4MB1/02R')
+  await expect(paper.locator('.paper-link')).toHaveAttribute('href', /Edexcel-IGCSE-B\/Paper-2\/QP\//)
+  await page.getByRole('button', { name: 'GCSE', exact: true }).click()
+  await expect(page.getByLabel('Exam board')).toHaveValue('OCR')
+  await expect(page.getByLabel('Year')).toHaveValue('2025')
+  await expect(page.getByLabel('Exam tier')).toHaveValue('Foundation')
+  await expect(page.getByLabel('Paper version')).toHaveCount(0)
+})
