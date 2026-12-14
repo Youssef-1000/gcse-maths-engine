@@ -55,7 +55,7 @@ const entries: Entry[] = [
   ['3.14', 'Solving Equations', ['resources/3-solving-equations.pdf', 'resources/3-solving-equationsans.pdf']],
   ['3.15', 'Drawing Linear Graphs', ['resources/3-linear-graphs.pdf', 'resources/3-linear-graphsans.pdf']],
   ['3.16', 'Area and Circumference of Circles', ['resources/3-circles-area-and-circumference.pdf', 'resources/3-circles-area-and-circumferenceans.pdf']],
-  ['3.17', 'Transformations', 
+  ['3.17', 'Transformations',
     ['resources/3-rotations.pdf', 'resources/3-rotationsans.pdf', 'Rotations'],
     ['resources/3-reflections.pdf', 'resources/3-reflectionsans.pdf', 'Reflections'],
     ['resources/3-enlargements.pdf', 'resources/3-enlargementsans.pdf', 'Enlargements'],
@@ -87,7 +87,7 @@ const entries: Entry[] = [
   ['4.19', 'Probability', ['resources/4-probability-and-relative-frequency.pdf', 'resources/4-probability-and-relative-frequencyans.pdf']],
   ['4.20', 'Scatter Graphs', ['resources/4-scatter-graphs.pdf', 'resources/4-scatter-graphsans.pdf']],
   // Grade 5
-  ['5.1', 'Writing a Ratio as a Fraction or Linear Function', 
+  ['5.1', 'Writing a Ratio as a Fraction or Linear Function',
     ['resources/5-ratio-fraction-problems.pdf', 'resources/5-ratio-fraction-problemsans.pdf', 'Ratio Fraction Problems'],
     ['resources/5-ratio-problems2.pdf', 'resources/5-ratio-problems2ans.pdf', 'Ratio Problems 2'],
   ],

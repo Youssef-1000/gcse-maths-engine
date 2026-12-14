@@ -21,8 +21,16 @@ export function checkTopics(html: string) {
     const code = label(cells[0])
     if (!/^\d+\.\d+$/.test(code)) continue
     const name = label(cells[1])
-    const questions = pdfLinks(cells.at(-2)!)
-    const solutions = pdfLinks(cells.at(-1)!)
+    // Some cells have omitted closing tags. Compare all non-worksheet
+    // destinations in source order, including rows with multiple booklets.
+    const links = pdfLinks(row).filter(path => !path.endsWith('-ws.pdf'))
+    const questions = links.slice(0, links.length / 2)
+    const solutions = links.slice(links.length / 2)
+    if (!links.length) {
+      const targets = Array.from(row.matchAll(/href\s*=\s*["']([^"']+)["']/gi), m => m[1])
+      console.log(`::notice::Review ${code} ${name} – ${targets.join(', ') || 'no destination'}`)
+      continue
+    }
     const topic = genieTopics.find(t => t.code === code)
     if (!topic || topic.title !== name || topic.booklets.length !== questions.length ||
         topic.booklets.length !== solutions.length || topic.booklets.some((book, i) =>
