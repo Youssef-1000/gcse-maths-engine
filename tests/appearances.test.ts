@@ -1,61 +1,79 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { appearances, reviewedYears, seriesTags } from '../src/appearances.ts'
-import { genieTopics } from '../src/maths-genie.ts'
+import {
+  appearances,
+  reviewedBoards,
+  reviewedYears,
+  seriesTags,
+  seriesTiers,
+} from '../src/appearances.ts'
+import { genieTopics, orderedGrades } from '../src/maths-genie.ts'
 import { examPapers } from '../src/exam-papers.ts'
 
 const topic = (code: string) => genieTopics.find((t) => t.code === code)!
 
-test('every tagged paper is a published Pearson paper for the same tier and year', () => {
-  assert.deepEqual(reviewedYears, ['2025', '2024', '2023'])
-  for (const year of reviewedYears) {
-    for (const tier of ['Foundation', 'Higher'] as const) {
-      const papers = examPapers('Pearson Edexcel', year, tier)
-      assert.equal(papers.length, 3)
-      assert.equal(seriesTags[year][tier].length, 3)
-      seriesTags[year][tier].forEach((row, i) => {
-        assert.equal(papers[i].code, '1MA1/' + (i + 1) + tier[0])
-        assert.equal(new URL(papers[i].paper).hostname, 'qualifications.pearson.com')
-        const codes = row.split(' ')
-        assert.equal(new Set(codes).size, codes.length)
-        for (const code of codes) {
-          const entry = topic(code)
-          assert.ok(entry, code)
-          assert.ok(tier === 'Foundation' ? entry.grade <= 5 : entry.grade >= 4)
-        }
-      })
+test('all 36 reviews match unique papers and use valid topic codes', () => {
+  const urls = new Set<string>()
+  for (const board of reviewedBoards) {
+    for (const year of reviewedYears) {
+      for (const tier of ['Foundation', 'Higher'] as const) {
+        const papers = examPapers(board, year, tier)
+        const tags = seriesTags[board][year][tier]
+        assert.equal(papers.length, 3)
+        assert.equal(tags.length, 3)
+        tags.forEach((row, i) => {
+          const paper = papers[i]
+          const number = i + (board === 'OCR' && tier === 'Higher' ? 4 : 1)
+          assert.equal(paper.code, board === 'OCR' ? 'J560/0' + number : '1MA1/' + number + tier[0])
+          assert.equal(
+            new URL(paper.paper).hostname,
+            board === 'OCR' ? 'www.ocr.org.uk' : 'qualifications.pearson.com',
+          )
+          urls.add(paper.paper)
+          const codes = row.split(' ')
+          assert.equal(new Set(codes).size, codes.length)
+          for (const code of codes) assert.ok(topic(code), code)
+        })
+      }
     }
   }
+  assert.equal(urls.size, 36)
 })
 
-test('the same topic on several papers counts once per series', () => {
-  const result = appearances(topic('4.3'), 1)
-  assert.equal(result.tier, 'Foundation')
+test('the same topic on several papers counts once per board, tier and year', () => {
+  const result = appearances(topic('4.3'), 'Foundation')
+  assert.equal(result.total, 6)
   assert.equal(result.percentage, 100)
-  assert.deepEqual(result.matches, [
-    { year: '2025', papers: [1, 2] },
-    { year: '2024', papers: [2, 3] },
-    { year: '2023', papers: [2, 3] },
-  ])
-  assert.equal(appearances(topic('7.1'), 3).percentage, 100)
-  assert.equal(appearances(topic('7.10'), 2).percentage, 33)
-  assert.equal(appearances(topic('6.13'), 2).percentage, 0)
+  assert.deepEqual(result.matches[0], { board: 'Pearson Edexcel', year: '2025', indices: [0, 1] })
+  assert.deepEqual(result.matches[1], { board: 'OCR', year: '2025', indices: [0] })
+  assert.equal(appearances(topic('7.10'), 'Higher').percentage, 17)
+  assert.equal(appearances(topic('7.10'), 'Higher', 'Pearson Edexcel').percentage, 33)
+  assert.equal(appearances(topic('7.10'), 'Higher', 'OCR').percentage, 0)
+  for (const entry of genieTopics) {
+    for (const tier of ['Foundation', 'Higher'] as const) {
+      const both = appearances(entry, tier)
+      const counts = reviewedBoards.map((board) => appearances(entry, tier, board))
+      assert.ok(counts.every((r) => r.total === 3))
+      assert.equal(both.matches.length, counts[0].matches.length + counts[1].matches.length)
+    }
+  }
 })
 
-test('only crossover grades change tier and reviewed zeroes are explicit', () => {
-  for (const level of [0, 1, 2, 3] as const) {
-    const zeroes = []
-    for (const item of genieTopics) {
-      const result = appearances(item, level)
-      const foundation = item.grade <= 3 || (item.grade <= 5 && level < 2)
-      assert.equal(result.tier, foundation ? 'Foundation' : 'Higher')
-      if (!result.matches.length) zeroes.push(item.code)
-    }
-    assert.deepEqual(
-      zeroes,
-      level < 2
-        ? ['5.8', '5.16', '5.17', '6.13', '7.4']
-        : ['4.16', '4.18', '5.13', '5.20', '6.13', '7.4'],
-    )
-  }
+test('the selected level sets tiers for every grade, including topics outside the recommended range', () => {
+  assert.deepEqual(seriesTiers(0), ['Foundation'])
+  assert.deepEqual(seriesTiers(1), ['Foundation', 'Higher'])
+  assert.deepEqual(seriesTiers(2), ['Higher'])
+  assert.deepEqual(seriesTiers(3), ['Higher'])
+  assert.equal(appearances(topic('7.1'), 'Foundation').percentage, 0)
+  assert.equal(appearances(topic('7.1'), 'Higher').percentage, 100)
+  assert.equal(appearances(topic('3.5'), 'Higher').percentage, 100)
+  assert.equal(appearances(topic('1.12'), 'Higher').percentage, 0)
+  assert.equal(appearances(topic('1.12'), 'Foundation').percentage, 100)
+})
+
+test('grade groups start at the chosen level then wrap, except Higher Plus descends', () => {
+  assert.deepEqual(orderedGrades(0), [1, 2, 3, 4, 5, 6, 7, 8])
+  assert.deepEqual(orderedGrades(1), [4, 5, 6, 7, 8, 1, 2, 3])
+  assert.deepEqual(orderedGrades(2), [6, 7, 8, 1, 2, 3, 4, 5])
+  assert.deepEqual(orderedGrades(3), [8, 7, 6, 5, 4, 3, 2, 1])
 })

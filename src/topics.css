@@ -3,7 +3,7 @@
 .genie-credit { color: var(--teal); font-weight: 730; text-decoration: underline; text-underline-offset: 3px }
 .topic-filters { display: grid; grid-template-columns: 1fr 195px; gap: 12px; margin-top: 22px }
 .topic-filters .find { width: 100%; margin: 0 }
-.topic-filters select, .booklets select {
+.topic-filters select, .booklets select, .appearance-overview select {
   width: 100%; min-width: 0; min-height: 48px; padding: 10px 14px;
   border: 1px solid #899ca8; border-radius: 10px; background: white; font-weight: 600
 }
@@ -33,7 +33,25 @@
 .topic-row svg { color: var(--teal) }
 .topic-name { flex: 1; min-width: 0; overflow-wrap: anywhere }
 .topic-name small { display: block; font-size: 13px }
-.topic-percent { font-size: 15px; color: var(--teal); font-weight: 750; font-variant-numeric: tabular-nums }
+.frequency-pair { display: flex; gap: 5px }
+.topic-percent {
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  min-width: 53px; padding: 5px 8px; font-size: 14px; line-height: 1.25;
+  border-radius: 8px; font-weight: 730; font-variant-numeric: tabular-nums
+}
+.topic-percent:has(span) { min-width: 67px }
+.topic-percent span { font-size: 12px; font-weight: 650; border-right: 1px solid currentColor; padding-right: 5px }
+.topic-percent.teal { background: #d5f6e8; color: #075e48 }
+.topic-percent.blue { background: #e1eeff; color: #1d5093 }
+.topic-percent.amber { background: #fff1cc; color: #804900 }
+.topic-percent.rose { background: #ffe6e9; color: #943555 }
+.topic-percent.slate { background: #edf1f5; color: #506175 }
+.appearance-overview { display: flex; align-items: center; gap: 12px; justify-content: space-between }
+.appearance-overview select { width: auto; min-height: 44px; padding: 8px; flex: none }
+.tier-detail { margin-top: 10px; border-top: 1px solid var(--line); padding-top: 8px; font-size: 15px }
+.tier-detail summary { color: var(--teal); cursor: pointer }
+.frequency-summary { display: inline-flex; gap: 8px; align-items: center; color: var(--body); flex-wrap: wrap }
+.frequency-summary strong { color: var(--ink) }
 .series-tier { margin-left: auto; color: var(--body); font-size: 14px; font-weight: 600 }
 .appearance-note { border-radius: 12px; background: var(--light); padding: 14px 18px; margin-top: 18px; font-size: 15px }
 .appearance-note p, .series-detail p { margin-top: 4px; font-size: 15px }
@@ -51,6 +69,13 @@
 .booklet-links .button + .button { color: var(--teal); background: white; border: 1px solid var(--teal) }
 .booklet-links .button + .button:hover { background: var(--light) }
 .booklets p:last-child { font-size: 14px }
+@media (min-width: 801px) and (max-width: 1010px), (max-width: 550px) {
+  .frequency-pair { flex-direction: column; gap: 4px }
+  .topic-percent:has(span) { font-size: 13px; padding: 3px 6px; min-width: 63px }
+}
+@media (max-width: 660px) {
+  .appearance-overview { flex-direction: column; align-items: stretch; gap: 8px }
+}
 @media (max-width: 800px) {
   .grade-group ul { grid-template-columns: 1fr }
   .topic-row { padding-inline: 0 }
@@ -63,7 +88,7 @@
   .grade-recommended { font-size: 12px; gap: 4px; padding: 4px 8px }
   .appearance-note { padding: 12px 14px }
   .series-tier { width: 100%; font-size: 13px }
-  .topic-percent { font-size: 14px }
+  .series-links strong { width: 100% }
   .topic-row { gap: 8px; min-height: 54px }
   .topic-grade { flex-basis: 68px; font-size: 12px }
   .topic-library .modal-body { padding: 20px }
@@ -73,4 +98,5 @@
 }
 @media (max-width: 355px) {
   .booklet-links { grid-template-columns: 1fr }
+  .frequency-summary { gap: 5px; font-size: 14px }
 }

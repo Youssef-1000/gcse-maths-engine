@@ -71,7 +71,7 @@ Run `node scripts/check-answer-indexes.ts` with network access to both providers
 
 ### Maths Genie topics
 
-`src/maths-genie.ts` records the grade codes, topic names and public links from [Maths Genie’s GCSE directory](https://old.mathsgenie.co.uk/gcse.php). The first digit identifies the grade group. Grade 8/9 is a single group. Recommended groups appear first and the search includes other grades unless a filter is set. Old `#drill/` and `#topic/` bookmarks open the nearest topic. New topic links use the provider code, for example `#topic/7.1` for Surds.
+`src/maths-genie.ts` records the grade codes, topic names and public links from [Maths Genie’s GCSE directory](https://old.mathsgenie.co.uk/gcse.php). The first digit identifies the grade group. Grade 8/9 is a single group. Grade groups start at the recommended level, continue upwards and wrap to Grade 1. Higher Plus students see Grade 8/9 first, then Grade 7 down to Grade 1. The search includes other grades unless a filter is set. Old `#drill/` and `#topic/` bookmarks open the nearest topic. New topic links use the provider code, for example `#topic/7.1` for Surds.
 
 Show the grade group on each row. The decimal codes identify topics within a group and remain available for search, deep links and diagnostic recommendations.
 
@@ -81,13 +81,13 @@ Use the exact **Exam Questions Booklet** and **Solutions** destinations for each
 
 ### Past series appearances
 
-Maths Genie supplies the topic names, grade groupings and booklet links. SpawnPoint Maths independently classified the 18 public Pearson Edexcel GCSE Maths 1MA1 papers from June 2023, 2024 and 2025. The paper URLs and codes are in `src/exam-papers.ts`. No third-party frequency table or question text is bundled.
+Maths Genie supplies the topic names, grade groupings and booklet links. SpawnPoint Maths independently reviewed 36 public GCSE Maths papers from Pearson Edexcel (1MA1) and OCR (J560) for June 2023, 2024 and 2025. The paper URLs and codes are in `src/exam-papers.ts`. No question text is bundled.
 
-`src/appearances.ts` records topic IDs for each of papers 1, 2 and 3. Count a topic once per June series when at least one paper tests it. Divide by the number of reviewed series for that tier and round to the nearest whole percent. For example, both 2025 Foundation papers 1 and 2 test HCF or LCM. Together they contribute one appearance for 4.3. A zero means no matching question was identified in this sample. Topic classification involves judgement and percentages cannot predict future papers.
+`src/appearances.ts` records topic IDs in paper order for each board, year and tier. OCR Higher uses papers 4–6. The other sets use papers 1–3. Count a topic once per board and June series on the selected tier, even when it appears in more than one paper. For example, the two 2025 Edexcel Foundation papers testing HCF and LCM contribute one appearance. OCR Foundation paper 1 that June adds another. Divide by six for the combined view or three for one board and round to the nearest whole percent.
 
-Grades 1–3 use Foundation and grades 6–9 use Higher. Grades 4 and 5 use Foundation for the two Foundation practice levels and Higher for the two Higher practice levels. This is a display convention for the Maths Genie grade groupings.
+The selected practice level controls every row, including topics outside the recommended grades. Foundation uses Foundation papers, Higher and Higher Plus use Higher papers, and Foundation Plus shows both rates separately. Zero means no matching question was identified in the sample. Topic classification involves judgement and the figures cannot predict future papers.
 
-When extending the sample, review all three papers in each tier and check ambiguous questions against the published mark scheme. Tag the skills assessed directly, avoiding incidental arithmetic. Record only topic IDs. Update the reviewed years, explanatory copy and tests together. The tests flag unknown IDs, duplicates within papers, unreviewed additions to the topic list and changes to the set of zero counts.
+When extending the sample, review all three papers on each tier for every included board and year. Tag the skills being assessed, avoiding incidental arithmetic. Check ambiguous questions against mark schemes. Update the data, copy and tests together. Tests verify unique paper destinations, topic codes, tier selection, paper order and deduplication across papers in a series.
 
 ### Corbettmaths 5-a-day
 

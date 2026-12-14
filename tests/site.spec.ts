@@ -230,7 +230,11 @@ test('every level offers the full Maths Genie list with its own recommended grou
   ].entries()) {
     await page.getByLabel('Practice level').selectOption(String(level))
     await expect(page.locator('button.topic-row')).toHaveCount(133)
-    await expect(page.locator('.grade-heading h2').first()).toHaveText(recommended[0])
+    const order = ['12345678', '45678123', '67812345', '87654321'][level]
+    await expect(page.locator('.grade-heading h2')).toHaveText(
+      [...order].map((g) => (g === '8' ? 'Grade 8/9' : 'Grade ' + g)),
+    )
+    await expect(page.locator('.topic-percent')).toHaveCount(level === 1 ? 268 : 134)
     await expect(page.locator('.grade-recommended')).toHaveCount(recommended.length)
     await filter.selectOption('recommended')
     await expect(page.locator('.grade-heading h2')).toHaveText(recommended)
@@ -538,7 +542,7 @@ test('Edexcel IGCSE has separate filters, regional papers and credited model ans
   await expect(page.getByLabel('Paper version')).toHaveCount(0)
 })
 
-test('whole grade labels and Edexcel frequencies follow Maths Genie topic searches and levels', async ({
+test('whole grade labels and tier-specific frequencies follow Maths Genie topic searches and levels', async ({
   page,
 }) => {
   await page.goto('./#topics')
@@ -550,14 +554,19 @@ test('whole grade labels and Edexcel frequencies follow Maths Genie topic search
     ),
   ).toBe(true)
   await page.getByText('How we counted').click()
-  await expect(page.locator('.appearance-note')).toContainText('67% means two')
+  await expect(page.locator('.appearance-note')).toContainText('50% means three')
   await page.getByRole('searchbox').fill('4.1')
   const row = page.getByRole('button', { name: /Grade 4 Compound Interest/ })
   await expect(row.locator('.topic-percent')).toHaveText('67%')
   await row.click()
   const dialog = page.getByRole('dialog')
-  await expect(dialog).toContainText('2 of 3 Pearson Edexcel Foundation')
-  await expect(dialog.locator('.series-links strong')).toHaveText(['June 2024', 'June 2023'])
+  await expect(dialog).toContainText('4 of 6 series')
+  await expect(dialog.locator('.series-links strong')).toHaveText([
+    'Edexcel · June 2024',
+    'OCR · June 2024',
+    'Edexcel · June 2023',
+    'OCR · June 2023',
+  ])
   await expect(dialog.locator('.series-links a').first()).toHaveAttribute(
     'href',
     /1ma1-3f-que-20240611.pdf$/,
@@ -565,8 +574,38 @@ test('whole grade labels and Edexcel frequencies follow Maths Genie topic search
   await page.keyboard.press('Escape')
   await page.getByLabel('Practice level').selectOption('2')
   await page.getByRole('searchbox').fill('Spheres and Cones')
-  await expect(page.locator('.series-tier')).toHaveText('Edexcel Higher')
+  await expect(page.locator('.series-tier')).toHaveText('Higher papers')
   await expect(page.locator('.topic-percent')).toHaveText('67%')
   await page.getByLabel('Practice level').selectOption('0')
-  await expect(page.locator('.topic-percent')).toHaveText('0%')
+  await expect(page.locator('.topic-percent')).toHaveText('33%')
+})
+
+test('Foundation Plus compares both tiers and opens matching OCR Higher papers', async ({ page }) => {
+  await page.goto('./#topics')
+  await page.getByLabel('Practice level').selectOption('1')
+  await page.getByRole('searchbox').fill('4.1')
+  const badges = page.locator('.topic-percent')
+  await expect(badges).toHaveText(['F67%', 'H83%'])
+  await expect(badges.first()).toHaveAccessibleName(/Foundation.*4 of 6/)
+  await expect(badges.last()).toHaveAccessibleName(/Higher.*5 of 6/)
+  const colors = await badges.evaluateAll((nodes) =>
+    nodes.map((el) => getComputedStyle(el).backgroundColor),
+  )
+  expect(colors[0]).not.toBe(colors[1])
+  await page.getByLabel('Exam board for topic percentages').selectOption('OCR')
+  await expect(badges).toHaveText(['F67%', 'H100%'])
+  await page.getByRole('button', { name: /Compound Interest/ }).click()
+  const dialog = page.getByRole('dialog')
+  await dialog.locator('summary').filter({ hasText: 'Higher' }).click()
+  await expect(dialog.getByRole('link', { name: /Paper 6, OCR June 2025 Higher/ })).toHaveAttribute(
+    'href',
+    /753556-question-paper-paper-6.pdf$/,
+  )
+  await page.keyboard.press('Escape')
+  await page.getByLabel('Exam board for topic percentages').selectOption('Pearson Edexcel')
+  await expect(badges).toHaveText(['F67%', 'H67%'])
+  await page.getByRole('searchbox').fill('surds')
+  await expect(badges).toHaveText(['F0%', 'H100%'])
+  await page.getByLabel('Practice level').selectOption('0')
+  await expect(badges).toHaveText('0%')
 })

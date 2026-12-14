@@ -179,3 +179,11 @@ export const gradeLabel = (grade: number) => grade === 8 ? 'Grade 8/9' : 'Grade 
 export function gradeLevel(grade: number): Level {
   return grade <= 3 ? 0 : grade <= 5 ? 1 : grade <= 7 ? 2 : 3
 }
+
+// Start at the recommended grades and continue upwards before wrapping.
+// At the top level the next nearest grades are all below the student.
+export function orderedGrades(level: Level) {
+  if (level === 3) return [...grades].reverse()
+  const start = grades.findIndex(grade => gradeLevel(grade) === level)
+  return [...grades.slice(start), ...grades.slice(0, start)]
+}
