@@ -1,7 +1,8 @@
 import { useRef, useState } from 'preact/hooks'
 import { ArrowUpRight, Info, BookOpen } from 'lucide-preact'
 import type { Level } from '../engine/index.ts'
-import { boards, examPapers, years, type ExamYear, type Tier } from './exam-papers'
+import { edexcelPapers, edexcelSessions, sharedJuneYear } from './edexcel'
+import { boards, examPapers, type Tier } from './exam-papers'
 import { courses, internationalPapers, internationalYears, type Course } from './igcse'
 import { pmt, pmtIndex, type ModelAnswer } from './model-answers'
 import { resources } from './resources'
@@ -20,9 +21,9 @@ type Paper = {
   answer?: ModelAnswer
 }
 
-function PaperRow({ item, context }: { item: Paper; context: string }) {
+function PaperRow({ item, context, via }: { item: Paper; context: string; via?: string }) {
   const { number, code, type, paper, scheme, answer } = item
-  const details = type ? `${type} · ${code}` : code
+  const details = (type ? `${type} · ${code}` : code) + (via ? ` · via ${via}` : '')
   const description = `for Paper ${number}, ${context} ${code}`
   return (
     <li>
@@ -66,7 +67,7 @@ function PaperRow({ item, context }: { item: Paper; context: string }) {
   )
 }
 
-type YearFilter = 'All years' | ExamYear
+const allYears = 'All years'
 
 export function Papers({ level }: { level: Level }) {
   const boardPicker = useRef<HTMLSelectElement>(null)
@@ -79,16 +80,27 @@ export function Papers({ level }: { level: Level }) {
   const [igcseTier, setIgcseTier] = useState<Tier>(initialTier)
   const tier = international ? igcseTier : gcseTier
   const setTier = international ? setIgcseTier : setGcseTier
-  const [gcseYear, setGcseYear] = useState<YearFilter>('All years')
-  const [igcseYear, setIgcseYear] = useState<YearFilter>('All years')
+  const [gcseYear, setGcseYear] = useState<string>(allYears)
+  const [igcseYear, setIgcseYear] = useState<string>(allYears)
+  const [season, setSeason] = useState('All series')
   const [type, setType] = useState('All papers')
   const visible = available.filter(({ name }) => board === 'All boards' || board === name)
-  const yearFilter = international ? igcseYear : gcseYear
+  const requestedYear = international ? igcseYear : gcseYear
   const setYear = international ? setIgcseYear : setGcseYear
   const mathsB = international && course === 'Maths B'
   const variant = regional ? 'Regional (R)' : 'Standard'
-  const options = international ? internationalYears : years
-  const selectedYears = options.filter((year) => yearFilter === 'All years' || year === yearFilter)
+  const showEdexcel = !international && visible.some(({ name }) => name === 'Pearson Edexcel')
+  const sessions = edexcelSessions.filter((session) => {
+    const june = sharedJuneYear(session)
+    if (international) return june && internationalYears.includes(june)
+    if (!showEdexcel) return !!june
+    return season === 'All series' || session.startsWith(season)
+  })
+  const options = [...new Set(sessions.map((session) => session.slice(-4)))]
+  const yearFilter = options.includes(requestedYear) ? requestedYear : allYears
+  const selectedSessions = sessions.filter(
+    (session) => yearFilter === allYears || session.endsWith(yearFilter),
+  )
   const archives = international ? [{ name: pmt, archive: pmtIndex }] : visible
 
   return (
@@ -129,7 +141,7 @@ export function Papers({ level }: { level: Level }) {
           </span>
         )}
       </p>
-      <div class="filters exam-filters">
+      <div class={'filters exam-filters' + (showEdexcel ? ' with-series' : '')}>
         {international ? (
           <label>
             Specification
@@ -160,13 +172,23 @@ export function Papers({ level }: { level: Level }) {
         )}
         <label>
           Year
-          <select value={yearFilter} onChange={(e) => setYear(e.currentTarget.value as YearFilter)}>
+          <select value={yearFilter} onChange={(e) => setYear(e.currentTarget.value)}>
             <option>All years</option>
             {options.map((y) => (
               <option key={y}>{y}</option>
             ))}
           </select>
         </label>
+        {showEdexcel && (
+          <label>
+            Exam series
+            <select value={season} onChange={(e) => setSeason(e.currentTarget.value)}>
+              <option>All series</option>
+              <option value="June">Summer (June)</option>
+              <option>November</option>
+            </select>
+          </label>
+        )}
         {international ? (
           <label>
             Paper version
@@ -190,60 +212,72 @@ export function Papers({ level }: { level: Level }) {
         )}
       </div>
       <div aria-live="polite">
-        {selectedYears.map((year) => (
-          <section class="paper-year" key={year}>
-            <h2>June {year}</h2>
-            <div class="paper-groups">
-              {international ? (
-                <section class="archive">
-                  <h3>Edexcel IGCSE {course}</h3>
-                  <p>
-                    {!mathsB && tier + ' · '}
-                    {variant} · via {pmt}
-                  </p>
-                  <ul>
-                    {internationalPapers(course, year, tier, regional).map((item) => (
-                      <PaperRow
-                        key={item.code}
-                        item={item}
-                        context={`Edexcel IGCSE ${course} June ${year} ${mathsB ? '' : tier} ${variant}`}
-                      />
-                    ))}
-                  </ul>
-                </section>
-              ) : (
-                visible.map(({ name }) => {
-                  const series = examPapers(name, year, tier)
-                  const matches = series.filter((p) => type === 'All papers' || type === p.type)
-                  return (
-                    <section key={name} class="archive">
-                      <h3>{name}</h3>
-                      <p>
-                        {tier}
-                        {series[0]?.source === 'Maths Genie' && ' · via Maths Genie'}
-                      </p>
-                      <ul>
-                        {matches.map((item) => (
-                          <PaperRow
-                            key={item.code}
-                            item={item}
-                            context={`${name} June ${year} ${tier}`}
-                          />
-                        ))}
-                      </ul>
-                      {!matches.length && <p>No verified pair for this selection.</p>}
-                      {series.length < 3 && type !== 'Non-calculator' && (
-                        <p class="series-note">
-                          Some papers are missing because we couldn’t verify both files.
+        {selectedSessions.map((session) => {
+          const year = sharedJuneYear(session)
+          return (
+            <section class="paper-year" key={session}>
+              <h2>{session}</h2>
+              <div class="paper-groups">
+                {international && year ? (
+                  <section class="archive">
+                    <h3>Edexcel IGCSE {course}</h3>
+                    <p>
+                      {!mathsB && tier + ' · '}
+                      {variant} · via {pmt}
+                    </p>
+                    <ul>
+                      {internationalPapers(course, year, tier, regional).map((item) => (
+                        <PaperRow
+                          key={item.code}
+                          item={item}
+                          context={`Edexcel IGCSE ${course} June ${year} ${mathsB ? '' : tier} ${variant}`}
+                        />
+                      ))}
+                    </ul>
+                  </section>
+                ) : (
+                  visible.map(({ name }) => {
+                    if (!year && name !== 'Pearson Edexcel') return null
+                    const series =
+                      name === 'Pearson Edexcel'
+                        ? edexcelPapers(session, tier)
+                        : year
+                          ? examPapers(name, year, tier)
+                          : []
+                    const providers = [...new Set(series.map((item) => item.source))]
+
+                    const matches = series.filter((p) => type === 'All papers' || type === p.type)
+                    return (
+                      <section key={name} class="archive">
+                        <h3>{name}</h3>
+                        <p>
+                          {tier}
+                          {providers.length === 1 && providers[0] !== name && ' · via ' + providers[0]}
                         </p>
-                      )}
-                    </section>
-                  )
-                })
-              )}
-            </div>
-          </section>
-        ))}
+                        <ul>
+                          {matches.map((item) => (
+                            <PaperRow
+                              key={item.code}
+                              item={item}
+                              context={`${name} ${session} ${tier}`}
+                              via={providers.length > 1 ? item.source : undefined}
+                            />
+                          ))}
+                        </ul>
+                        {!matches.length && <p>No verified pair for this selection.</p>}
+                        {series.length < 3 && type !== 'Non-calculator' && (
+                          <p class="series-note">
+                            Some papers are missing because we couldn’t verify both files.
+                          </p>
+                        )}
+                      </section>
+                    )
+                  })
+                )}
+              </div>
+            </section>
+          )
+        })}
         {!archives.length && <p>No verified papers available for this board.</p>}
       </div>
       <div class="board-archives">

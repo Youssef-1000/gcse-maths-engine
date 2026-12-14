@@ -2,14 +2,8 @@ import { useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { ArrowLeft, ArrowUpRight, ChevronRight, Search, Star } from 'lucide-preact'
 import type { Level } from '../engine/index.ts'
 import { gradeLabel, gradeLevel, orderedGrades, genieTopics, type GenieTopic } from './maths-genie'
-import {
-  appearances,
-  seriesTiers,
-  reviewedBoards,
-  reviewedSeries,
-  type BoardFilter,
-} from './appearances'
-import { examPapers } from './exam-papers'
+import { appearances, seriesTiers, reviewedSeries } from './appearances'
+import { edexcelPapers } from './edexcel'
 import { catalog } from './catalog'
 import { Modal } from './Modal'
 import { levels } from './levels'
@@ -26,7 +20,7 @@ function Provider() {
   )
 }
 
-type TopicProps = { topic: GenieTopic; level: Level; board?: BoardFilter }
+type TopicProps = { topic: GenieTopic; level: Level }
 
 function frequencyTone(percentage: number) {
   if (percentage >= 75) return 'teal'
@@ -58,14 +52,14 @@ function Frequency({
   )
 }
 
-function SeriesDetail({ topic, level, board = 'Both' }: TopicProps) {
+function SeriesDetail({ topic, level }: TopicProps) {
   const tiers = seriesTiers(level)
   return (
     <div class="series-detail">
       <h3>Past series appearances</h3>
-      <p>{board === 'Both' ? 'Pearson Edexcel and OCR' : board} · June 2023–2025</p>
+      <p>Estimates for Pearson Edexcel GCSE Maths · 1MA1</p>
       {tiers.map((tier) => {
-        const result = appearances(topic, tier, board)
+        const result = appearances(topic, tier)
         const { matches, total } = result
         const heading = (
           <span class="frequency-summary">
@@ -81,13 +75,11 @@ function SeriesDetail({ topic, level, board = 'Both' }: TopicProps) {
         return (
           <details class="tier-detail" key={tier} open={tiers.length === 1}>
             <summary>{heading}</summary>
-            {matches.map(({ board: source, year, indices }) => {
-              const papers = examPapers(source, year, tier)
+            {matches.map(({ session, indices }) => {
+              const papers = edexcelPapers(session, tier)
               return (
-                <div class="series-links" key={source + year}>
-                  <strong>
-                    {source === 'OCR' ? 'OCR' : 'Edexcel'} · June {year}
-                  </strong>
+                <div class="series-links" key={session}>
+                  <strong>{session}</strong>
                   {indices.map((i) => {
                     const { number, paper, code } = papers[i]
                     return (
@@ -96,7 +88,7 @@ function SeriesDetail({ topic, level, board = 'Both' }: TopicProps) {
                         href={paper}
                         target="_blank"
                         rel="noopener noreferrer"
-                        aria-label={`Paper ${number}, ${source} June ${year} ${tier}, ${code}`}
+                        aria-label={`Paper ${number}, Pearson Edexcel ${session} ${tier}, ${code}`}
                       >
                         Paper {number}
                         <ArrowUpRight size={14} aria-hidden="true" />
@@ -113,7 +105,7 @@ function SeriesDetail({ topic, level, board = 'Both' }: TopicProps) {
   )
 }
 
-function TopicLabel({ topic, level, board }: TopicProps) {
+function TopicLabel({ topic, level }: TopicProps) {
   const tiers = seriesTiers(level)
   return (
     <>
@@ -124,14 +116,14 @@ function TopicLabel({ topic, level, board }: TopicProps) {
       </span>
       <span class="frequency-pair">
         {tiers.map((tier) => (
-          <Frequency key={tier} result={appearances(topic, tier, board)} dual={tiers.length === 2} />
+          <Frequency key={tier} result={appearances(topic, tier)} dual={tiers.length === 2} />
         ))}
       </span>
     </>
   )
 }
 
-function BookletLinks({ topic, level, board, initial = 0 }: TopicProps & { initial?: number }) {
+function BookletLinks({ topic, level, initial = 0 }: TopicProps & { initial?: number }) {
   const [index, setIndex] = useState(initial)
   if (topic.lesson)
     return (
@@ -169,7 +161,7 @@ function BookletLinks({ topic, level, board, initial = 0 }: TopicProps & { initi
         </a>
       </div>
       <p>The exam questions booklet and solutions open as PDFs on Maths Genie in a new tab.</p>
-      <SeriesDetail topic={topic} level={level} board={board} />
+      <SeriesDetail topic={topic} level={level} />
     </div>
   )
 }
@@ -212,7 +204,6 @@ function searchText(topic: GenieTopic) {
 
 export function Topics({ level, search }: { level: Level; search: boolean }) {
   const [value, setValue] = useState('')
-  const [board, setBoard] = useState<BoardFilter>('Both')
   const [filter, setFilter] = useState('all')
   const [selected, setSelected] = useState<GenieTopic>()
   const dialog = useRef<HTMLDialogElement>(null)
@@ -246,37 +237,26 @@ export function Topics({ level, search }: { level: Level; search: boolean }) {
         Genie’s suggested grades.
       </p>
       <div class="appearance-note">
-        <div class="appearance-overview">
-          <div>
-            <strong>Past series appearances</strong>
-            <p>
-              How often each topic came up across {reviewedSeries(board).length} GCSE exam series, June
-              2023–2025.
-            </p>
-          </div>
-          <select
-            aria-label="Exam board for topic percentages"
-            value={board}
-            onChange={(e) => setBoard(e.currentTarget.value as BoardFilter)}
-          >
-            <option value="Both">Edexcel + OCR</option>
-            {reviewedBoards.map((name) => (
-              <option key={name}>{name}</option>
-            ))}
-          </select>
-        </div>
+        <strong>Past series appearances</strong>
+        <p>
+          We estimated how often each topic appeared in {reviewedSeries.length} Edexcel GCSE Maths series
+          across summer and November exams from 2017 to 2025.
+        </p>
         <details>
           <summary>How we counted</summary>
           <p>
-            SpawnPoint Maths reviewed all three papers for each board and tier every June. A topic counts
-            once per board and year, even if it appears on several papers.{' '}
-            {board === 'Both'
-              ? 'For example, 50% means three of the six series across both boards.'
-              : 'For example, 67% means two of the three series for this board.'}
+            We count June and November separately. If a topic appears on two or three papers in the same
+            series, it counts once for that tier. Each percentage uses Edexcel papers only.
           </p>
           <p>
-            We group questions by the skills they test. A topic with 0% in our sample could still come up
-            if it’s on your syllabus.
+            <strong>Included series</strong>
+            <br />
+            {reviewedSeries.join(', ')}.
+          </p>
+          <p>
+            SpawnPoint Maths matches questions to Maths Genie topics. We used text analysis to help
+            identify skills in older papers, so we may miss some matches, especially in diagrams. Seeing
+            0% means we found no matches. Any topic on your syllabus could still come up.
           </p>
         </details>
       </div>
@@ -344,12 +324,12 @@ export function Topics({ level, search }: { level: Level; search: boolean }) {
               <li key={topic.code}>
                 {topic.lesson ? (
                   <a class="topic-row" href={topic.lesson} target="_blank" rel="noopener noreferrer">
-                    <TopicLabel topic={topic} level={level} board={board} />
+                    <TopicLabel topic={topic} level={level} />
                     <ArrowUpRight size={17} aria-hidden="true" />
                   </a>
                 ) : (
                   <button class="topic-row" aria-haspopup="dialog" onClick={() => setSelected(topic)}>
-                    <TopicLabel topic={topic} level={level} board={board} />
+                    <TopicLabel topic={topic} level={level} />
                     <ChevronRight size={17} aria-hidden="true" />
                   </button>
                 )}
@@ -367,7 +347,6 @@ export function Topics({ level, search }: { level: Level; search: boolean }) {
           <BookletLinks
             key={selected.code + '-' + initial}
             topic={selected}
-            board={board}
             level={level}
             initial={Math.max(0, initial)}
           />

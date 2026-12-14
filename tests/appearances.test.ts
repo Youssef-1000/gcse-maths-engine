@@ -1,60 +1,102 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {
-  appearances,
-  reviewedBoards,
-  reviewedYears,
-  seriesTags,
-  seriesTiers,
-} from '../src/appearances.ts'
+import { appearances, reviewedSeries, seriesTags, seriesTiers } from '../src/appearances.ts'
 import { genieTopics, orderedGrades } from '../src/maths-genie.ts'
-import { examPapers } from '../src/exam-papers.ts'
+import { edexcelSessions, edexcelPapers } from '../src/edexcel.ts'
 
 const topic = (code: string) => genieTopics.find((t) => t.code === code)!
 
-test('all 36 reviews match unique papers and use valid topic codes', () => {
+test('15 Edexcel GCSE series have unique 1MA1 papers and mark schemes in chronological order, newest first', () => {
   const urls = new Set<string>()
-  for (const board of reviewedBoards) {
-    for (const year of reviewedYears) {
-      for (const tier of ['Foundation', 'Higher'] as const) {
-        const papers = examPapers(board, year, tier)
-        const tags = seriesTags[board][year][tier]
-        assert.equal(papers.length, 3)
-        assert.equal(tags.length, 3)
-        tags.forEach((row, i) => {
-          const paper = papers[i]
-          const number = i + (board === 'OCR' && tier === 'Higher' ? 4 : 1)
-          assert.equal(paper.code, board === 'OCR' ? 'J560/0' + number : '1MA1/' + number + tier[0])
-          assert.equal(
-            new URL(paper.paper).hostname,
-            board === 'OCR' ? 'www.ocr.org.uk' : 'qualifications.pearson.com',
-          )
-          urls.add(paper.paper)
-          const codes = row.split(' ')
-          assert.equal(new Set(codes).size, codes.length)
-          for (const code of codes) assert.ok(topic(code), code)
-        })
+  const schemes = new Set<string>()
+  const answers = new Set<string>()
+  const sessions = []
+  for (let year = 2025; year >= 2017; year--) {
+    if (year < 2025) sessions.push('November ' + year)
+    if (year !== 2020 && year !== 2021) sessions.push('June ' + year)
+  }
+  assert.deepEqual(edexcelSessions, sessions)
+  for (const session of edexcelSessions) {
+    for (const tier of ['Foundation', 'Higher'] as const) {
+      const papers = edexcelPapers(session, tier)
+      assert.equal(papers.length, 3)
+      papers.forEach(({ paper, scheme, source, code, number, type, answer }, i) => {
+        const id = String(i + 1) + tier[0]
+        assert.equal(code, '1MA1/' + id)
+        assert.equal(number, i + 1)
+        assert.equal(type, i === 0 ? 'Non-calculator' : 'Calculator')
+        urls.add(paper)
+        schemes.add(scheme)
+        if (source === 'Physics & Maths Tutor') {
+          const date = session.replace('November', 'Nov').replace(' ', '%20')
+          for (const [file, kind] of [
+            [paper, 'QP'],
+            [scheme, 'MS'],
+          ]) {
+            assert.equal(
+              file,
+              'https://pmt.physicsandmathstutor.com/download/Maths/GCSE/Past-Papers/Edexcel/Paper-' +
+                id +
+                '/' +
+                kind +
+                '/' +
+                date +
+                '%20' +
+                kind +
+                '.pdf',
+            )
+          }
+        } else {
+          assert.ok(session.startsWith('June'))
+          assert.ok(['Maths Genie', 'Pearson Edexcel'].includes(source))
+        }
+        if (session === 'November 2020' || session === 'June 2025') assert.equal(answer, undefined)
+        else {
+          assert.equal(answer?.provider, 'Maths Genie')
+          answers.add(answer!.url)
+        }
+      })
+    }
+  }
+  assert.equal(urls.size, 90)
+  assert.equal(schemes.size, 90)
+  assert.equal(answers.size, 78)
+})
+
+test('the sample contains only the 78 tagged Edexcel papers, in paper order', () => {
+  assert.deepEqual(
+    reviewedSeries,
+    edexcelSessions.filter((s) => s !== 'November 2017' && s !== 'November 2019'),
+  )
+  for (const session of reviewedSeries) {
+    for (const tier of ['Foundation', 'Higher'] as const) {
+      const rows = seriesTags[session][tier]
+      assert.equal(rows.length, 3)
+      for (const row of rows) {
+        const codes = row.split(' ')
+        assert.equal(new Set(codes).size, codes.length)
+        for (const code of codes) assert.ok(topic(code), code)
       }
     }
   }
-  assert.equal(urls.size, 36)
 })
 
-test('the same topic on several papers counts once per board, tier and year', () => {
+test('each series counts once per tier, including separate June and November sittings', () => {
   const result = appearances(topic('4.3'), 'Foundation')
-  assert.equal(result.total, 6)
-  assert.equal(result.percentage, 100)
-  assert.deepEqual(result.matches[0], { board: 'Pearson Edexcel', year: '2025', indices: [0, 1] })
-  assert.deepEqual(result.matches[1], { board: 'OCR', year: '2025', indices: [0] })
-  assert.equal(appearances(topic('7.10'), 'Higher').percentage, 17)
-  assert.equal(appearances(topic('7.10'), 'Higher', 'Pearson Edexcel').percentage, 33)
-  assert.equal(appearances(topic('7.10'), 'Higher', 'OCR').percentage, 0)
+  assert.equal(result.total, 13)
+  assert.equal(result.percentage, 92)
+  assert.deepEqual(result.matches.slice(0, 3), [
+    { session: 'June 2025', indices: [0, 1] },
+    { session: 'November 2024', indices: [2] },
+    { session: 'June 2024', indices: [1, 2] },
+  ])
+  assert.equal(appearances(topic('7.10'), 'Higher').percentage, 31)
   for (const entry of genieTopics) {
     for (const tier of ['Foundation', 'Higher'] as const) {
-      const both = appearances(entry, tier)
-      const counts = reviewedBoards.map((board) => appearances(entry, tier, board))
-      assert.ok(counts.every((r) => r.total === 3))
-      assert.equal(both.matches.length, counts[0].matches.length + counts[1].matches.length)
+      const { matches, total, percentage } = appearances(entry, tier)
+      assert.equal(total, 13)
+      assert.equal(new Set(matches.map((m) => m.session)).size, matches.length)
+      assert.equal(percentage, Math.round((matches.length * 100) / total))
     }
   }
 })
@@ -65,10 +107,10 @@ test('the selected level sets tiers for every grade, including topics outside th
   assert.deepEqual(seriesTiers(2), ['Higher'])
   assert.deepEqual(seriesTiers(3), ['Higher'])
   assert.equal(appearances(topic('7.1'), 'Foundation').percentage, 0)
-  assert.equal(appearances(topic('7.1'), 'Higher').percentage, 100)
+  assert.equal(appearances(topic('7.16'), 'Higher').percentage, 100)
   assert.equal(appearances(topic('3.5'), 'Higher').percentage, 100)
   assert.equal(appearances(topic('1.12'), 'Higher').percentage, 0)
-  assert.equal(appearances(topic('1.12'), 'Foundation').percentage, 100)
+  assert.equal(appearances(topic('1.12'), 'Foundation').percentage, 62)
 })
 
 test('grade groups start at the chosen level then wrap, except Higher Plus descends', () => {

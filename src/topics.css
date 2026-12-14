@@ -3,7 +3,7 @@
 .genie-credit { color: var(--teal); font-weight: 730; text-decoration: underline; text-underline-offset: 3px }
 .topic-filters { display: grid; grid-template-columns: 1fr 195px; gap: 12px; margin-top: 22px }
 .topic-filters .find { width: 100%; margin: 0 }
-.topic-filters select, .booklets select, .appearance-overview select {
+.topic-filters select, .booklets select {
   width: 100%; min-width: 0; min-height: 48px; padding: 10px 14px;
   border: 1px solid #899ca8; border-radius: 10px; background: white; font-weight: 600
 }
@@ -46,8 +46,6 @@
 .topic-percent.amber { background: #fff1cc; color: #804900 }
 .topic-percent.rose { background: #ffe6e9; color: #943555 }
 .topic-percent.slate { background: #edf1f5; color: #506175 }
-.appearance-overview { display: flex; align-items: center; gap: 12px; justify-content: space-between }
-.appearance-overview select { width: auto; min-height: 44px; padding: 8px; flex: none }
 .tier-detail { margin-top: 10px; border-top: 1px solid var(--line); padding-top: 8px; font-size: 15px }
 .tier-detail summary { color: var(--teal); cursor: pointer }
 .frequency-summary { display: inline-flex; gap: 8px; align-items: center; color: var(--body); flex-wrap: wrap }
@@ -72,9 +70,6 @@
 @media (min-width: 801px) and (max-width: 1010px), (max-width: 550px) {
   .frequency-pair { flex-direction: column; gap: 4px }
   .topic-percent:has(span) { font-size: 13px; padding: 3px 6px; min-width: 63px }
-}
-@media (max-width: 660px) {
-  .appearance-overview { flex-direction: column; align-items: stretch; gap: 8px }
 }
 @media (max-width: 800px) {
   .grade-group ul { grid-template-columns: 1fr }

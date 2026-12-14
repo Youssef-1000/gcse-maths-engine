@@ -9,10 +9,10 @@ SpawnPoint Maths is a free, independent GCSE maths revision site and an open-sou
 - Four practice levels, from Foundation through Higher Plus. Grade ranges are approximate guides. Only Foundation and Higher are exam tiers.
 - A 12-question diagnostic with skips, reviewable solutions, suggested topics and a recommendation students can override.
 - Search the [Maths Genie GCSE directory](https://old.mathsgenie.co.uk/gcse.php) by topic or grade. Recommended grades appear first. Choose **Questions** or **Solutions** to open the corresponding exam booklet on Maths Genie.
-- Check past series appearances next to each grade-labelled topic. See how often a topic appeared in the June 2023–2025 Edexcel and OCR exams. Compare both tiers on Foundation Plus or filter by board. Open a topic to see the matching series and papers.
+- Check past series appearances next to each grade-labelled topic. Explore estimated topic frequencies from 13 Edexcel GCSE summer and November series spanning 2017–2025. Compare both tiers on Foundation Plus. Open a topic to see the matching series and papers.
 - Daily warm-ups link directly to today’s Corbettmaths 5-a-day worksheet and solutions. **Check other days** lets students choose another date at the same level.
 - Only the selected level is saved for new visitors. Earlier practice totals stay in the browser. The site does not track work on external sites or save diagnostic responses.
-- Browse all GCSE and Edexcel IGCSE summer series from newest to oldest, or select a single year. Filter GCSE papers by board, tier and calculator use. Open a question paper or the matching mark scheme directly. Older Edexcel papers hosted by Maths Genie are labelled. Official board archives remain available. Where published, worked answers appear beside the paper and credit Maths Genie for Edexcel GCSE and Physics & Maths Tutor for AQA and OCR.
+- Browse the paper archive from newest to oldest or select a single year. Edexcel GCSE includes 15 series from June 2017 to June 2025 with summer and November filters. Filter GCSE papers by board, tier and calculator use. Open a question paper or the matching mark scheme directly. Older Edexcel papers credit Maths Genie or Physics & Maths Tutor where applicable. Official board archives remain available. Where published, worked answers appear beside the paper and credit Maths Genie for Edexcel GCSE and Physics & Maths Tutor for AQA and OCR.
 - Switch to Edexcel IGCSE for Maths A and Maths B papers and mark schemes from Physics & Maths Tutor. Select standard or regional papers and open matching Maths A model answers where available.
 
 ## Run locally
@@ -35,7 +35,7 @@ npm run test:browser
 npm run check:links -- --calendar
 ```
 
-The browser tests use Chromium at `/usr/bin/chromium` when available. Otherwise run `npx playwright install --with-deps chromium` first. The suite serves the production build under `/gcse-maths-engine/` on port 4173. Stop any personal preview on that port before running it. The link check needs curl and HTTPS access to the listed providers. Add `--booklets` after `--calendar` to verify each Maths Genie PDF by checking its response headers. Run `node scripts/check-papers.ts` to verify the GCSE paper and mark scheme headers. Run `node scripts/check-answer-indexes.ts` to verify model answers and IGCSE documents against their provider directories and PDF headers. All other tests run offline after installation.
+The browser tests use Chromium at `/usr/bin/chromium` when available. Otherwise run `npx playwright install --with-deps chromium` first. The suite serves the production build under `/gcse-maths-engine/` on port 4173. Stop any personal preview on that port before running it. The link check needs curl and HTTPS access to the listed providers. Add `--booklets` after `--calendar` to verify each Maths Genie PDF by checking its response headers. Run `node scripts/check-papers.ts` to verify the GCSE paper and mark scheme headers. Run `node scripts/check-answer-indexes.ts` to verify model answers, additional Edexcel GCSE archive pairs and IGCSE documents against their provider directories and PDF headers. All other tests run offline after installation.
 
 For a manual production preview, run `npm run build` followed by `npm run preview`.
 
