@@ -25,7 +25,5 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: 24
-      - run: npm run check:links -- --calendar
-      - name: Check Maths Genie PDF headers
-        if: github.event_name != 'push'
-        run: npm run check:links -- --booklets
+      - name: Check resource indexes and scheduled PDF headers
+        run: npm run check:links -- --calendar ${{ github.event_name != 'push' && '--booklets' || '' }}

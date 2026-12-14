@@ -3,7 +3,7 @@ import type { Level } from '../engine/index.ts'
 // Public link metadata only. Codes and grade groups follow Maths Genie's GCSE
 // directory. The first two values in each booklet are the exact PDF paths.
 type Booklet = [questions: string, solutions: string, name?: string]
-type Entry = [code: string, title: string, ...booklets: Booklet[]]
+type Entry = [code: string, title: string, first: Booklet | string, ...additional: Booklet[]]
 
 const entries: Entry[] = [
   // Grade 1
@@ -102,6 +102,7 @@ const entries: Entry[] = [
   ['5.10', 'Drawing Other Graphs: Cubic/Reciprocal', ['resources/5-cubic-and-reciprocal-graphs.pdf', 'resources/5-cubic-and-reciprocal-graphsans.pdf']],
   ['5.11', 'Simultaneous Equations', ['resources/5-simultaneous-equations.pdf', 'resources/5-simultaneous-equationsans.pdf']],
   ['5.12', 'Solving Simultaneous Equations Graphically', ['resources/5-solving-simultaneous-equations-graphically.pdf', 'resources/5-solving-simultaneous-equations-graphicallyans.pdf']],
+  ['5.13', 'Midpoint of a Line Segment', 'https://old.mathsgenie.co.uk/mid-point.php'],
   ['5.14', 'Gradient of a Line', ['resources/5-gradient-of-a-line.pdf', 'resources/5-gradient-of-a-lineans.pdf']],
   ['5.15', 'Equation of a Line', ['resources/5-equation-of-a-line.pdf', 'resources/5-equation-of-a-lineans.pdf']],
   ['5.16', 'Spheres and Cones', ['resources/5-spheres-and-cones.pdf', 'resources/5-spheres-and-conesans.pdf']],
@@ -160,11 +161,12 @@ const entries: Entry[] = [
 
 const base = 'https://old-asset.mathsgenie.co.uk/'
 
-export const genieTopics = entries.map(([code, title, ...books]) => ({
+export const genieTopics = entries.map(([code, title, first, ...more]) => ({
   code,
   grade: Number(code.split('.')[0]),
   title,
-  booklets: books.map(([questions, solutions, name]) => ({
+  lesson: typeof first === 'string' ? first : undefined,
+  booklets: (typeof first === 'string' ? [] : [first, ...more]).map(([questions, solutions, name]) => ({
     name,
     questions: base + questions,
     solutions: base + solutions,

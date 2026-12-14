@@ -1,0 +1,64 @@
+.topic-library { max-width: 1000px; margin: auto }
+.topic-library > p { max-width: 700px; font-size: 17px }
+.genie-credit { color: var(--teal); font-weight: 730; text-decoration: underline; text-underline-offset: 3px }
+.topic-filters { display: grid; grid-template-columns: 1fr 195px; gap: 12px; margin-top: 22px }
+.topic-filters .find { width: 100%; margin: 0 }
+.topic-filters select, .booklets select {
+  width: 100%; min-width: 0; min-height: 48px; padding: 10px 14px;
+  border: 1px solid #899ca8; border-radius: 10px; background: white; font-weight: 600
+}
+.topic-summary { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; min-height: 46px; color: var(--body); font-size: 15px }
+.grade-group { margin: 4px 0 32px }
+.grade-heading { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding-bottom: 12px }
+.grade-heading h2 { display: flex; gap: 10px; align-items: center }
+.grade-heading h2::before { content: ''; height: 21px; width: 5px; border-radius: 6px; background: var(--color) }
+.grade-recommended {
+  display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: #744700;
+  background: #fff3ce; border-radius: 20px; font-weight: 700; padding: 4px 11px
+}
+.grade-group ul {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px;
+  list-style: none; padding: 0; margin: 0
+}
+.grade-group li { border-top: 1px solid var(--line) }
+.topic-row {
+  display: flex; gap: 12px; align-items: center; text-align: left;
+  width: 100%; height: 100%; min-height: 57px; padding: 11px 6px;
+  font-weight: 610; line-height: 1.35; border-radius: 7px
+}
+.topic-code {
+  display: inline-grid; place-items: center; background: var(--pale); font-size: 14px;
+  flex: 0 0 46px; height: 30px; font-weight: 700; color: var(--ink); border-radius: 8px
+}
+.topic-row svg { margin-left: auto; color: var(--teal) }
+.topic-row small { margin-left: auto; font-size: 13px; text-align: right }
+.topic-row small + svg { margin-left: 0 }
+.topic-row:hover { background: var(--light); color: var(--teal) }
+.booklets label { display: block; margin-top: 14px; font-weight: 660 }
+.booklets select { display: block; margin-top: 5px; font-weight: 470 }
+.booklets p:first-child { margin-top: 8px }
+.booklet-links { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 22px 0 14px }
+.booklet-links .button { gap: 8px; padding: 11px 14px }
+.booklet-links .button + .button { color: var(--teal); background: white; border: 1px solid var(--teal) }
+.booklet-links .button + .button:hover { background: var(--light) }
+.booklets p:last-child { font-size: 14px }
+@media (max-width: 800px) {
+  .grade-group ul { grid-template-columns: 1fr }
+  .topic-row { padding-inline: 0 }
+}
+@media (max-width: 550px) {
+  .topic-library > p { font-size: 16px }
+  .topic-filters { grid-template-columns: 1fr; gap: 9px; margin-top: 16px }
+  .grade-heading { gap: 8px; padding-bottom: 10px }
+  .grade-heading h2 { font-size: 20px; gap: 7px }
+  .grade-recommended { font-size: 12px; gap: 4px; padding: 4px 8px }
+  .topic-row { gap: 10px; min-height: 54px }
+  .topic-code { flex-basis: 42px }
+  .topic-library .modal-body { padding: 20px }
+  .topic-library .modal-body h2 { font-size: 23px }
+  .booklet-links { gap: 8px }
+  .booklet-links .button { padding: 10px 6px; font-size: 15px; gap: 5px }
+}
+@media (max-width: 355px) {
+  .booklet-links { grid-template-columns: 1fr }
+}

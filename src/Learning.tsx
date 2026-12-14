@@ -1,19 +1,7 @@
-import {
-  ArrowRight,
-  ArrowUpRight,
-  CalendarDays,
-  ChevronRight,
-  Search,
-  Star,
-  ScrollText,
-  BookOpen,
-} from 'lucide-preact'
-import { useState } from 'preact/hooks'
-import { generate, topics, type Level, type Question, type Topic } from '../engine/index.ts'
-import { catalog } from './catalog'
+import { ArrowRight, ArrowUpRight, CalendarDays, Star, ScrollText, BookOpen } from 'lucide-preact'
+import type { Level, Question } from '../engine/index.ts'
 import { levels } from './levels'
-import { resources, type Resource } from './resources'
-import type { Study } from './state'
+import type { Resource } from './resources'
 
 export function Dashboard({ level }: { level: Level }) {
   const cards = [
@@ -25,7 +13,7 @@ export function Dashboard({ level }: { level: Level }) {
     },
     {
       title: 'Topic support',
-      description: 'Struggling with a particular topic?',
+      description: 'Find topic questions and solutions from Maths Genie.',
       to: 'topics',
       Icon: BookOpen,
     },
@@ -71,82 +59,6 @@ export function Dashboard({ level }: { level: Level }) {
   )
 }
 
-export function Topics({
-  level,
-  search,
-  select,
-}: {
-  level: Level
-  search: boolean
-  select: Study['select']
-}) {
-  const [value, setValue] = useState('')
-  const matches = topics.filter((t) => {
-    const { title, category, skills } = catalog[t]
-    return [title, category, ...skills].join(' ').toLowerCase().includes(value.trim().toLowerCase())
-  })
-  return (
-    <>
-      <h1>{search ? 'Search topics' : 'Topic support'}</h1>
-      <p>Explore six topic areas. Each has a worked example and practice at your level.</p>
-      <label class="find">
-        <Search size={20} />
-        <input
-          type="search"
-          placeholder="Try percentages or algebra"
-          aria-label="Search topics"
-          value={value}
-          onInput={(e) => setValue(e.currentTarget.value)}
-        />
-      </label>
-      <div role="status">
-        {!matches.length && (
-          <p>
-            No matching topics yet.{' '}
-            <button class="text-button" onClick={() => setValue('')}>
-              Show all topics
-            </button>
-          </p>
-        )}
-      </div>
-      <div class="cards">
-        {matches.map((topic) => {
-          const { title, category, Icon, skills } = catalog[topic]
-          const match = skills.findIndex((skill) =>
-            skill.toLowerCase().includes(value.trim().toLowerCase()),
-          )
-          const target =
-            value.trim() &&
-            match !== -1 &&
-            !skills[level].toLowerCase().includes(value.trim().toLowerCase())
-              ? match
-              : level
-          return (
-            <a
-              key={topic}
-              class={`panel action tone${topics.indexOf(topic) % 4}`}
-              href={'#topic/' + topic}
-              onClick={() => select(target as Level)}
-            >
-              <div class="row">
-                <span class="badge">
-                  <Icon />
-                </span>
-                <ChevronRight size={20} />
-              </div>
-              <small>{category}</small>
-              <h2>{title}</h2>
-              <p>
-                {skills[target]} {target !== level && '· ' + levels[target].name}
-              </p>
-            </a>
-          )
-        })}
-      </div>
-    </>
-  )
-}
-
 export function External({ resource }: { resource: Resource }) {
   return (
     <a class="external" href={resource.url} target="_blank" rel="noopener noreferrer">
@@ -172,66 +84,6 @@ export function Solution({ q }: { q: Question }) {
         {q.answer}
         {q.unit !== '£' && q.unit && ' ' + q.unit}
       </strong>
-    </div>
-  )
-}
-
-export function TopicPage({
-  level,
-  topic,
-  select,
-}: {
-  level: Level
-  topic: Topic
-  select: Study['select']
-}) {
-  const { category, title, skills, tips } = catalog[topic]
-  const [seed, setSeed] = useState(123)
-  const [example] = generate([topic], level, 1, seed)
-  const links = resources.filter(
-    (r) => r.type === 'lessons' || (r.type === 'tool' && r.topic === category),
-  )
-  return (
-    <div class="narrow">
-      <a class="text-button" href="#topics">
-        All topics <ChevronRight size={16} /> {category}
-      </a>
-      <h1>{title}</h1>
-      <div class="skill-tabs">
-        {skills.map((skill, i) => (
-          <button key={skill} aria-pressed={level === i} onClick={() => select(i as Level)}>
-            <small>{levels[i].name}</small>
-            {skill}
-          </button>
-        ))}
-      </div>
-      <h2>{skills[level]}</h2>
-      <p>{tips[level]}</p>
-      <section class="panel">
-        <div class="row">
-          <h2>Worked example</h2>
-          <button class="text-button" onClick={() => setSeed(seed + 1)}>
-            New example
-          </button>
-        </div>
-        <p class="question">{example.prompt}</p>
-        <Solution q={example} />
-        <a class="button" href={'#drill/' + topic}>
-          Practise this skill <ArrowRight size={18} />
-        </a>
-      </section>
-      {!!links.length && (
-        <section class="panel">
-          <h2>More help</h2>
-          <p>
-            Look for “{skills[level]}” in the revision lists. Choose materials around grades{' '}
-            {levels[level].grades}.
-          </p>
-          {links.map((resource) => (
-            <External key={resource.url} resource={resource} />
-          ))}
-        </section>
-      )}
     </div>
   )
 }

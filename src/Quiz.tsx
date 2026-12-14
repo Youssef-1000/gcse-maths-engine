@@ -1,28 +1,25 @@
 import { useRef, useState, useEffect } from 'preact/hooks'
-import { ArrowRight, CheckCircle, ChevronRight, Lightbulb, RotateCcw } from 'lucide-preact'
-import { bands, isCorrect, isNumberAnswer, recommend, type Question } from '../engine/index.ts'
+import { ArrowRight, ChevronRight, RotateCcw } from 'lucide-preact'
+import {
+  diagnostic as questions,
+  bands,
+  isCorrect,
+  isNumberAnswer,
+  recommend,
+  type Question,
+} from '../engine/index.ts'
 import { catalog } from './catalog'
 import { levels } from './levels'
 import { Solution } from './Learning'
 import type { Study } from './state'
 
 type Response = { value: string; correct: boolean }
-type Props = {
-  study: Study
-  questions: Question[]
-  diagnostic?: boolean
-  title: string
-  retry: () => void
-}
 
-export function Quiz(props: Props) {
-  const { study, questions, diagnostic, title } = props
+export function Diagnostic({ study }: { study: Study }) {
   const [answers, setAnswers] = useState<Response[]>([])
   const [value, setValue] = useState('')
   const [invalid, setInvalid] = useState(false)
-  const [checked, setChecked] = useState<Response>()
   const answer = useRef<HTMLInputElement>(null)
-  const next = useRef<HTMLButtonElement>(null)
   const result = useRef<HTMLHeadingElement>(null)
   const index = answers.length
   const q = questions[index]
@@ -30,44 +27,32 @@ export function Quiz(props: Props) {
     if (!q) {
       result.current?.focus()
       window.scrollTo(0, 0)
-    } else if (checked) next.current?.focus()
-    else if (index > 0) answer.current?.focus()
-  }, [index, checked, q])
+    } else if (index > 0) answer.current?.focus()
+  }, [index, q])
 
-  function advance(response: Response) {
-    setInvalid(false)
-    setAnswers([...answers, response])
-    setValue('')
-    setChecked(undefined)
-  }
   function submit(value: string) {
-    if (checked) return
-    const response = { value, correct: isCorrect(q.answer, value) }
-    if (diagnostic) return advance(response)
     setInvalid(false)
-    setChecked(response)
-    if (value) study.record(response.correct)
+    setAnswers([...answers, { value, correct: isCorrect(q.answer, value) }])
+    setValue('')
   }
 
   if (!q)
     return (
       <div class="narrow">
         <h1 ref={result} tabIndex={-1}>
-          {diagnostic ? 'Your starting point' : 'Practice complete'}
+          Your starting point
         </h1>
-        <Results {...props} answers={answers} />
+        <Results study={study} answers={answers} retry={() => setAnswers([])} />
       </div>
     )
 
   return (
     <div class="narrow quiz">
-      <h1>{title}</h1>
-      {diagnostic && (
-        <p>
-          Start with the questions you know. Skip any you’re unsure about. This is a guide, not a GCSE
-          grade prediction.
-        </p>
-      )}
+      <h1>Find your level</h1>
+      <p>
+        Start with the questions you know. Skip any you’re unsure about. This short check suggests a
+        starting point and cannot predict your GCSE grade.
+      </p>
       <section class="panel">
         <div class="row">
           <strong>
@@ -75,11 +60,7 @@ export function Quiz(props: Props) {
           </strong>
           <span>{catalog[q.topic].category}</span>
         </div>
-        <progress
-          aria-label="Questions complete"
-          value={index + Number(!!checked)}
-          max={questions.length}
-        />
+        <progress aria-label="Questions complete" value={index} max={questions.length} />
         <h2 id="prompt" class="question" aria-live="polite">
           {q.prompt}
         </h2>
@@ -110,61 +91,30 @@ export function Quiz(props: Props) {
                 setValue(e.currentTarget.value)
                 setInvalid(false)
               }}
-              disabled={!!checked}
               aria-describedby="prompt hint"
             />
-            {!checked && (
-              <>
-                <button class="button" type="submit">
-                  {diagnostic
-                    ? index + 1 === questions.length
-                      ? 'See results'
-                      : 'Next question'
-                    : 'Check answer'}
-                </button>
-                <button type="button" class="text-button" onClick={() => submit('')}>
-                  {diagnostic ? 'Skip' : 'Show solution'}
-                </button>
-              </>
-            )}
+            <button class="button" type="submit">
+              {index + 1 === questions.length ? 'See results' : 'Next question'}
+            </button>
+            <button type="button" class="text-button" onClick={() => submit('')}>
+              Skip
+            </button>
           </div>
-          {invalid && !checked && (
+          {invalid && (
             <p role="alert">
               Use a number like 12, −1.5 or 2/3. The bottom of a fraction cannot be zero.
             </p>
           )}
         </form>
-        {checked && (
-          <div class="feedback">
-            <h3 aria-live="polite">
-              {checked.correct ? (
-                <>
-                  <CheckCircle />
-                  That’s right!
-                </>
-              ) : (
-                <>
-                  <Lightbulb />
-                  {checked.value ? 'Not quite. Here’s how.' : 'Worked solution'}
-                </>
-              )}
-            </h3>
-            <Solution q={q} />
-            <button class="button" ref={next} onClick={() => advance(checked)}>
-              {index + 1 === questions.length ? 'See results' : 'Next question'}
-              <ArrowRight size={19} />
-            </button>
-          </div>
-        )}
       </section>
     </div>
   )
 }
 
-function Results({ study, questions, diagnostic, retry, answers }: Props & { answers: Response[] }) {
+function Results({ study, retry, answers }: { study: Study; retry: () => void; answers: Response[] }) {
   const score = answers.filter((r) => r.correct).length
   const skipped = answers.filter((r) => !r.value).length
-  const suggested = diagnostic ? recommend(score) : study.level
+  const suggested = recommend(score)
   const first = questions.find((_, i) => !answers[i].correct)
   const skillName = (q: Question) => catalog[q.topic].skills[q.level]
   const skills = (correct: boolean) =>
@@ -174,35 +124,27 @@ function Results({ study, questions, diagnostic, retry, answers }: Props & { ans
       <p>
         {score} correct · {questions.length - skipped - score} incorrect · {skipped} skipped
       </p>
-      {!diagnostic && study.progress.attempted > 0 && (
+      <div class={`panel recommendation tone${suggested}`}>
+        <h2>Try {levels[suggested].name}</h2>
         <p>
-          {levels[study.level].name} total · {study.progress.correct} correct from{' '}
-          {study.progress.attempted} attempts
+          {skipped === questions.length
+            ? 'With no answers yet, start with the basics and see how they feel.'
+            : `You answered ${score} of 12 correctly. The ${levels[suggested].name} starting range is ${bands[suggested]} correct.`}{' '}
+          {levels[suggested].focus}
         </p>
-      )}
-      {diagnostic && (
-        <div class={`panel recommendation tone${suggested}`}>
-          <h2>Try {levels[suggested].name}</h2>
-          <p>
-            {skipped === questions.length
-              ? 'With no answers yet, start with the basics and see how they feel.'
-              : `You answered ${score} of 12 correctly. The ${levels[suggested].name} starting range is ${bands[suggested]} correct.`}{' '}
-            {levels[suggested].focus}
-          </p>
-          <p>
-            Each correct answer earns one point. Skips earn no points. This short check can’t predict
-            your GCSE grade.
-          </p>
-          <div class="buttons">
-            <a class="button" href="#dashboard" onClick={() => study.select(suggested)}>
-              Start {levels[suggested].name} <ArrowRight size={18} />
-            </a>
-            <a class="text-button" href="#home">
-              Choose another level
-            </a>
-          </div>
+        <p>
+          Each correct answer earns one point. Skips earn no points. This short check can’t predict your
+          GCSE grade.
+        </p>
+        <div class="buttons">
+          <a class="button" href="#dashboard" onClick={() => study.select(suggested)}>
+            Start {levels[suggested].name} <ArrowRight size={18} />
+          </a>
+          <a class="text-button" href="#home">
+            Choose another level
+          </a>
         </div>
-      )}
+      </div>
       <section class="panel">
         <h2>What to try next</h2>
         {score > 0 && (
@@ -218,10 +160,10 @@ function Results({ study, questions, diagnostic, retry, answers }: Props & { ans
         {first ? (
           <a
             class="text-button"
-            href={'#topic/' + first.topic}
+            href={'#topic/' + catalog[first.topic].codes[first.level]}
             onClick={() => study.select(first.level)}
           >
-            Review {skillName(first)} at {levels[first.level].name} <ChevronRight size={17} />
+            Review {skillName(first)} on Maths Genie <ChevronRight size={17} />
           </a>
         ) : (
           <a class="text-button" href="#topics" onClick={() => study.select(suggested)}>
@@ -240,8 +182,12 @@ function Results({ study, questions, diagnostic, retry, answers }: Props & { ans
             <p class="question">{q.prompt}</p>
             {answers[i].value && <p>Your answer: {answers[i].value}</p>}
             <Solution q={q} />
-            <a class="text-button" href={'#topic/' + q.topic} onClick={() => study.select(q.level)}>
-              Revise at {levels[q.level].name} <ChevronRight size={17} />
+            <a
+              class="text-button"
+              href={'#topic/' + catalog[q.topic].codes[q.level]}
+              onClick={() => study.select(q.level)}
+            >
+              Practise on Maths Genie <ChevronRight size={17} />
             </a>
           </details>
         ))}
@@ -249,7 +195,7 @@ function Results({ study, questions, diagnostic, retry, answers }: Props & { ans
       <div class="buttons">
         <button class="button" onClick={retry}>
           <RotateCcw size={18} />
-          {diagnostic ? 'Retake diagnostic' : 'Practise again'}
+          Retake diagnostic
         </button>
         <a class="text-button" href="#dashboard">
           Back to dashboard
