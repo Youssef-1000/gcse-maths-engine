@@ -6,7 +6,7 @@ export type Resource = {
   url: string
   topic: string
   difficulty: string
-  type: 'daily' | 'lessons' | 'tool' | 'papers'
+  type: 'daily' | 'lessons' | 'tool' | 'papers' | 'terms'
   attribution: string
   terms: string
   expectedTitle: RegExp
@@ -28,6 +28,18 @@ export const registry: Resource[] = [
     attribution: 'Corbettmaths',
     terms: corbett,
     expectedTitle: /5-a-day.*GCSE/i,
+    verified: '2026-12-14',
+  },
+  {
+    title: 'Terms and Conditions',
+    provider: 'Corbettmaths',
+    url: 'https://corbettmaths.com/2018/05/17/terms-and-conditions/',
+    topic: 'Resource use',
+    difficulty: 'All levels',
+    type: 'terms',
+    attribution: 'Corbettmaths',
+    terms: corbett,
+    expectedTitle: /Terms and Conditions.*Corbettmaths/i,
     verified: '2026-12-14',
   },
   {

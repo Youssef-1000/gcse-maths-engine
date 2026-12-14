@@ -8,6 +8,7 @@ import { levels } from './levels'
 import { useStudy, type Study } from './state'
 import { Dashboard, Topics, TopicPage } from './Learning'
 import { Papers } from './Papers'
+import { Daily } from './Daily'
 import { Practice } from './Practice'
 import './styles.css'
 import './study.css'
@@ -116,14 +117,9 @@ function StudyPage({ page, slug, study }: { page: string; slug: string; study: S
         <Topics level={level} select={select} search={page === 'search'} />
       )}
       {page === 'topic' && topic && <TopicPage level={level} topic={topic} select={select} />}
-      {(page === 'daily' || page === 'diagnostic' || page === 'drill') && (
-        <Practice
-          key={page === 'diagnostic' ? 'diagnostic' : level}
-          study={study}
-          mode={page}
-          topic={page === 'drill' ? topic : undefined}
-        />
-      )}
+      {page === 'daily' && <Daily level={level} />}
+      {page === 'diagnostic' && <Practice study={study} />}
+      {page === 'drill' && topic && <Practice key={level} study={study} topic={topic} />}
     </div>
   )
 }

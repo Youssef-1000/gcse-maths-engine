@@ -19,7 +19,7 @@ export function Dashboard({ level }: { level: Level }) {
   const cards = [
     {
       title: 'Daily warm-up',
-      description: 'Start with five mixed questions.',
+      description: 'Try today’s Corbettmaths 5-a-day.',
       to: 'daily',
       Icon: CalendarDays,
     },

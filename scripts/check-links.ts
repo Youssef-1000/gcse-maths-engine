@@ -1,5 +1,6 @@
 import { execFile } from 'node:child_process'
 import { promisify } from 'node:util'
+import { dailyLinks, monthLengths } from '../src/corbett-calendar.ts'
 import { registry } from '../src/resources.ts'
 
 const curl = promisify(execFile)
@@ -9,37 +10,72 @@ function report(success: boolean, message: string) {
   if (process.env.GITHUB_ACTIONS) console.log(`::${success ? 'notice' : 'error'}::${line}`)
   else console.log(message)
 }
+
+async function checkPage(destination: string, expectedTitle: RegExp) {
+  const { stdout } = await curl(
+    'curl',
+    [
+      '--silent',
+      '--show-error',
+      '--location',
+      '--max-redirs',
+      '3',
+      '--proto',
+      '=https',
+      '--max-time',
+      '25',
+      '--compressed',
+      '--write-out',
+      '\\n%{response_code} %{url_effective} %{content_type}',
+      destination,
+    ],
+    { maxBuffer: 5_000_000 },
+  )
+  const [status, url, type] = stdout.slice(stdout.lastIndexOf('\n') + 1).split(' ')
+  const title = stdout.match(/<title[^>]*>([^<]+)<\/title>/i)?.[1].trim() ?? ''
+  if (
+    status !== '200' ||
+    url !== destination ||
+    !type.startsWith('text/html') ||
+    !expectedTitle.test(title)
+  ) {
+    throw Error(`Unexpected response ${status} at ${url.split('?')[0]} – ${title.slice(0, 100)}`)
+  }
+  return { html: stdout, title }
+}
+
+// Check the provider's link indexes without downloading any worksheets or solutions.
+function destinations(html: string) {
+  return new Set(Array.from(html.matchAll(/href="([^"]+)"/gi), (match) => match[1]))
+}
+
+async function checkCalendar(html: string) {
+  const worksheets = destinations(html)
+  const answerPages = [...worksheets].filter((url) =>
+    /^https:\/\/corbettmaths\.com\/\d{4}\/\d{2}\/\d{2}\/[a-z]+-answers\/$/.test(url),
+  )
+  for (const [index, lastDay] of monthLengths.entries()) {
+    const month = new Date(2024, index, 1).toLocaleString('en-GB', { month: 'long' })
+    const url = answerPages.find((link) => link.endsWith(`/${month.toLowerCase()}-answers/`))
+    if (!url) throw Error(`Missing Corbettmaths answer index for ${month}`)
+    const answers = await checkPage(url, /Answers.*Corbettmaths/i)
+    const solutions = destinations(answers.html)
+    for (let day = 1; day <= lastDay; day++) {
+      for (const level of [0, 1, 2, 3] as const) {
+        const links = dailyLinks(level, index + 1, day)
+        for (const [list, link] of [[worksheets, links.worksheet], [solutions, links.solutions]] as const) {
+          if (!list.has(link)) throw Error(`Missing link for ${day} ${month} at level ${level}: ${link}`)
+        }
+      }
+    }
+    report(true, `PASS Corbettmaths / ${month} – ${lastDay * 4} worksheet and solution pairs`)
+  }
+}
+
 for (const resource of registry) {
   try {
-    const { stdout } = await curl(
-      'curl',
-      [
-        '--silent',
-        '--show-error',
-        '--location',
-        '--max-redirs',
-        '3',
-        '--proto',
-        '=https',
-        '--max-time',
-        '25',
-        '--compressed',
-        '--write-out',
-        '\\n%{response_code} %{url_effective} %{content_type}',
-        resource.url,
-      ],
-      { maxBuffer: 5_000_000 },
-    )
-    const [status, url, type] = stdout.slice(stdout.lastIndexOf('\n') + 1).split(' ')
-    const title = stdout.match(/<title[^>]*>([^<]+)<\/title>/i)?.[1].trim() ?? ''
-    if (
-      status !== '200' ||
-      url !== resource.url ||
-      !type.startsWith('text/html') ||
-      !resource.expectedTitle.test(title)
-    ) {
-      throw Error(`Unexpected response ${status} at ${url.split('?')[0]} – ${title.slice(0, 100)}`)
-    }
+    const { html, title } = await checkPage(resource.url, resource.expectedTitle)
+    if (resource.type === 'daily' && process.argv.includes('--calendar')) await checkCalendar(html)
     report(true, `PASS ${resource.provider} / ${resource.title} – ${title.slice(0, 100)}`)
   } catch (error) {
     report(false, `FAIL ${resource.provider} / ${resource.title} – ${(error as Error).message}`)

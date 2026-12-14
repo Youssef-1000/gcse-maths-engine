@@ -86,11 +86,83 @@ test('diagnostic includes skips, explanations and an override', async ({ page })
   await expect(page.getByLabel('Practice level')).toHaveValue('2')
   await page.getByLabel('Practice level').selectOption('1')
   await page.getByText('Daily warm-up').click()
-  await page.locator('input[type=date]').fill('2026-01-15')
-  await page.getByText('Start warm-up').click()
-  await expect(page.getByText('Question 1 of 5')).toBeVisible()
-  await page.getByText('Show solution').click()
-  await expect(page.locator('.solution')).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Corbettmaths 5-a-day' })).toBeVisible()
+  await expect(page.locator('.daily-date')).toContainText('Foundation Plus')
+})
+
+test('daily warm-up links straight to today’s Corbettmaths PDFs at every level', async ({ page }) => {
+  await page.clock.setFixedTime(new Date(2026, 11, 14, 12))
+  const files = [
+    ['2021/02/Dec-Foundation-Book_Part14.pdf', '2021/02/Foundation-Ans-Dec-14.pdf'],
+    ['2021/07/Dec-FP_Part14.pdf', '2016/10/dec-14-fp.pdf'],
+    ['2021/08/Higher-Dec_Part14.pdf', '2021/08/Higher-Ans-Dec_Part14.pdf'],
+    ['2021/08/Higher-Plus-Dec_Part14.pdf', '2021/09/Higher-Plus-Ans-Dec_Part14.pdf'],
+  ]
+  for (const [i, [worksheet, solutions]] of files.entries()) {
+    await page.locator('.level').nth(i).click()
+    await page.getByRole('link', { name: /Corbettmaths 5-a-day/ }).click()
+    await expect(page.getByRole('heading', { name: '14 December' })).toBeVisible()
+    await expect(page.getByText(/A great resource/)).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Open worksheet' })).toHaveAttribute(
+      'href', 'https://corbettmaths.com/wp-content/uploads/' + worksheet,
+    )
+    await expect(page.getByRole('link', { name: 'View solutions' })).toHaveAttribute(
+      'href', 'https://corbettmaths.com/wp-content/uploads/' + solutions,
+    )
+    await expect(page.getByRole('button', { name: 'Start warm-up' })).toHaveCount(0)
+    await expect(page.locator('.quiz')).toHaveCount(0)
+    await page.locator('.brand').click()
+  }
+})
+
+test.describe('local daily calendar', () => {
+  test.use({ timezoneId: 'Europe/London' })
+
+  test('today changes at local midnight during British Summer Time', async ({ page }) => {
+    await page.clock.install({ time: new Date('2026-06-30T22:59:00Z') })
+    await page.goto('./#daily')
+    await expect(page.getByRole('heading', { name: '30 June' })).toBeVisible()
+    const worksheet = page.getByRole('link', { name: 'Open worksheet' })
+    const solutions = page.getByRole('link', { name: 'View solutions' })
+    const juneSheet = await worksheet.getAttribute('href')
+    const juneAnswers = await solutions.getAttribute('href')
+    await page.clock.fastForward(61_000)
+    await expect(page.getByRole('heading', { name: '1 July' })).toBeVisible()
+    await expect(worksheet).not.toHaveAttribute('href', juneSheet!)
+    await expect(solutions).not.toHaveAttribute('href', juneAnswers!)
+  })
+})
+
+test('other days change both PDFs, keep the level and allow a return to today', async ({ page }) => {
+  await page.clock.setFixedTime(new Date(2026, 0, 31, 12))
+  await page.goto('./#daily')
+  const level = page.getByLabel('Practice level')
+  await level.selectOption('1')
+  const choose = page.getByRole('button', { name: 'Check other days' })
+  const day = page.getByRole('combobox', { name: 'Day' })
+  const month = page.getByRole('combobox', { name: 'Month' })
+  const worksheet = page.getByRole('link', { name: 'Open worksheet' })
+  const solutions = page.getByRole('link', { name: 'View solutions' })
+  await expect(day).toBeHidden()
+  await choose.click()
+  await month.selectOption('2')
+  await expect(day).toHaveValue('29')
+  await expect(worksheet).toHaveAttribute('href', /Feb-FP_Part29\.pdf$/)
+  await expect(solutions).toHaveAttribute('href', /Feb-FP-Ans_29\.pdf$/)
+  await month.selectOption('1')
+  await day.selectOption('15')
+  await expect(level).toHaveValue('1')
+  await expect(worksheet).toHaveAttribute('href', /Jan-FP_Part15\.pdf$/)
+  await expect(solutions).toHaveAttribute('href', /january-15th-fp\.pdf$/)
+  await level.selectOption('3')
+  await expect(worksheet).toHaveAttribute('href', /Higher-Plus-Jan_Part15\.pdf$/)
+  await expect(solutions).toHaveAttribute('href', /Higher-Plus-Ans-Jan_Part15\.pdf$/)
+  await page.getByRole('button', { name: 'Today' }).click()
+  await expect(day).toHaveValue('31')
+  await expect(worksheet).toHaveAttribute('href', /Higher-Plus-Jan_Part31\.pdf$/)
+  await expect(solutions).toHaveAttribute('href', /Higher-Plus-Ans-Jan_Part31\.pdf$/)
+  await choose.click()
+  await expect(month).toBeHidden()
 })
 
 test('keyboard, level help, search and independent study', async ({ page, isMobile }) => {
@@ -191,6 +263,7 @@ test('check accessible markup and responsive layouts', async ({ page }) => {
   ]) {
     await page.goto('./#' + route)
     await expect(page.locator('h1')).toBeVisible()
+    if (route === 'daily') await page.getByRole('button', { name: 'Check other days' }).click()
     await page.evaluate(() => document.fonts.ready)
     const { violations } = await new AxeBuilder({ page })
       .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
