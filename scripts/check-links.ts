@@ -1,6 +1,7 @@
 import { execFile } from 'node:child_process'
 import { promisify } from 'node:util'
 import { dailyLinks, monthLengths } from '../src/corbett-calendar.ts'
+import { checkTopics } from './check-topics.ts'
 import { registry } from '../src/resources.ts'
 
 const curl = promisify(execFile)
@@ -75,6 +76,7 @@ async function checkCalendar(html: string) {
 for (const resource of registry) {
   try {
     const { html, title } = await checkPage(resource.url, resource.expectedTitle)
+    if (resource.type === 'booklets') checkTopics(html, resource.url, report)
     if (resource.type === 'daily' && process.argv.includes('--calendar')) await checkCalendar(html)
     report(true, `PASS ${resource.provider} / ${resource.title} – ${title.slice(0, 100)}`)
   } catch (error) {

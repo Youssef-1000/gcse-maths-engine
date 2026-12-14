@@ -6,7 +6,7 @@ export type Resource = {
   url: string
   topic: string
   difficulty: string
-  type: 'daily' | 'lessons' | 'tool' | 'papers' | 'terms'
+  type: 'daily' | 'booklets' | 'lessons' | 'tool' | 'papers' | 'terms'
   attribution: string
   terms: string
   expectedTitle: RegExp
@@ -55,16 +55,16 @@ export const registry: Resource[] = [
     verified: '2026-12-14',
   },
   {
-    title: 'GCSE revision by grade',
+    title: 'GCSE exam questions and solutions by grade',
     provider: 'Maths Genie',
-    url: 'https://mathsgenie.co.uk/gcse/maths',
+    url: 'https://old.mathsgenie.co.uk/gcse.php',
     topic: 'All topics',
-    difficulty: 'All levels',
-    type: 'lessons',
+    difficulty: 'Grades 1–9',
+    type: 'booklets',
     attribution: 'Maths Genie',
     terms: linkOnly,
-    expectedTitle: /GCSE.*maths|maths.*GCSE/i,
-    verified: '2026-12-14',
+    expectedTitle: /Maths Genie/i,
+    verified: null,
   },
   {
     title: 'Graphing calculator',
