@@ -73,7 +73,7 @@ async function checkCalendar(html: string) {
   }
 }
 
-for (const resource of registry) {
+for (const resource of registry.toSorted((a,b) => Number(b.type === 'booklets') - Number(a.type === 'booklets'))) {
   try {
     const { html, title } = await checkPage(resource.url, resource.expectedTitle)
     if (resource.type === 'booklets') checkTopics(html, resource.url, report)
