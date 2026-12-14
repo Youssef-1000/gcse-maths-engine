@@ -1,6 +1,7 @@
 import { useState } from 'preact/hooks'
 import type { Level } from '../engine/index.ts'
 
+// Preserve totals saved by versions that offered on-site practice.
 type Progress = { attempted: number; correct: number }
 type State = { level: Level | null; progress: Progress[] }
 const storageKey = 'spawnpointmaths.v1'
@@ -36,7 +37,6 @@ export function useStudy() {
   const [state, setState] = useState(load)
   const [temporary, setTemporary] = useState(false)
   const level = state.level ?? 0
-  const progress = state.progress[level]
   function save(next: State) {
     setState(next)
     try {
@@ -45,18 +45,11 @@ export function useStudy() {
       setTemporary(true)
     }
   }
-  function update(changes: Partial<Progress>) {
-    const next = state.progress.map((p, i) => (i === level ? { ...p, ...changes } : p))
-    save({ level, progress: next })
-  }
   return {
     level,
     chosen: state.level !== null,
-    progress,
     temporary,
     select: (level: Level) => save({ ...state, level }),
-    record: (correct: boolean) =>
-      update({ attempted: progress.attempted + 1, correct: progress.correct + Number(correct) }),
   }
 }
 export type Study = ReturnType<typeof useStudy>

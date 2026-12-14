@@ -1,6 +1,7 @@
 import { execFile } from 'node:child_process'
 import { promisify } from 'node:util'
 import { dailyLinks, monthLengths } from '../src/corbett-calendar.ts'
+import { checkBooklets, checkTopics } from './check-topics.ts'
 import { registry } from '../src/resources.ts'
 
 const curl = promisify(execFile)
@@ -63,18 +64,31 @@ async function checkCalendar(html: string) {
     for (let day = 1; day <= lastDay; day++) {
       for (const level of [0, 1, 2, 3] as const) {
         const links = dailyLinks(level, index + 1, day)
-        for (const [list, link] of [[worksheets, links.worksheet], [solutions, links.solutions]] as const) {
+        for (const [list, link] of [
+          [worksheets, links.worksheet],
+          [solutions, links.solutions],
+        ] as const) {
           if (!list.has(link)) throw Error(`Missing link for ${day} ${month} at level ${level}: ${link}`)
         }
       }
     }
-    report(true, `PASS Corbettmaths / ${month} – ${lastDay * 4} worksheet and solution pairs`)
   }
 }
 
 for (const resource of registry) {
   try {
     const { html, title } = await checkPage(resource.url, resource.expectedTitle)
+    if (resource.type === 'booklets') {
+      const lessons = checkTopics(html)
+      for (const [name, url] of lessons) {
+        const lesson = await checkPage(url, /Maths Genie/i)
+        const files = [...destinations(lesson.html)].filter((link) => link.endsWith('.pdf'))
+        if (files.length) throw Error(`Review new booklet links for ${name}`)
+      }
+      if (process.argv.includes('--booklets')) {
+        report(true, `PASS Maths Genie / ${await checkBooklets()} direct PDF links`)
+      }
+    }
     if (resource.type === 'daily' && process.argv.includes('--calendar')) await checkCalendar(html)
     report(true, `PASS ${resource.provider} / ${resource.title} – ${title.slice(0, 100)}`)
   } catch (error) {

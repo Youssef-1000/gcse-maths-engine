@@ -32,10 +32,10 @@ These thresholds are starting heuristics without formal calibration. A student c
 ## Website
 
 - `src/main.tsx` handles hash routes, keyboard navigation and the level picker. Route changes end the current quiz. The Home page always offers all four levels.
-- `src/catalog.ts` holds the skill names and teaching tips. `src/Learning.tsx` provides the dashboard, topic search, worked examples and resource links.
+- `src/Learning.tsx` provides the dashboard and shared resource links. `src/Topics.tsx` searches the Maths Genie topic directory and opens the booklet picker. `src/catalog.ts` connects diagnostic skills and existing bookmarks to the nearest topic codes.
 - `src/Daily.tsx` opens the Corbettmaths 5-a-day worksheet and solutions for the selected level. Today follows the device’s local date. **Check other days** changes both links together and includes 29 February in every year because the provider uses a repeating calendar.
-- `src/Practice.tsx` builds question sets. `src/Quiz.tsx` handles marking, solutions and results. The diagnostic withholds feedback until completion.
-- `src/state.ts` stores the selected level and per-level counters under `spawnpointmaths.v1`. It falls back to memory when storage is blocked. A checked practice answer counts as one attempt. Revealing a solution and taking the diagnostic do not affect totals.
+- `src/Quiz.tsx` handles the diagnostic and withholds feedback until completion. Original practice generators remain available independently in the engine.
+- `src/state.ts` stores the selected level under `spawnpointmaths.v1` and preserves counters from earlier versions. It falls back to memory when storage is blocked.
 - `src/Papers.tsx` maps board, tier, paper type and selected summer series to lookup instructions. Year selection changes the session to look for. It does not query board inventories. The limited year list excludes the disrupted 2020 and 2021 summer series.
 
 ## Provider review
@@ -45,6 +45,14 @@ Keep external destinations in `src/resources.ts`. Set `verified` to null while a
 Run `npm run check:links` and review the result before entering the verification date. The check requests each landing page, requires HTTP 200 at the exact URL, checks HTML and the title, and retains no third-party materials. A successful check does not grant reproduction rights or guarantee the availability of individual papers. The link workflow checks registry changes and runs weekly on the default branch. Disable a changed or unsuitable link until reviewed again.
 
 Link out only. Never scrape lesson content, host PDFs, embed providers or imply a partnership. Keep Corbettmaths signposting free and non-commercial.
+
+### Maths Genie topics
+
+`src/maths-genie.ts` records the grade codes, topic names and public links from [Maths Genie’s GCSE directory](https://old.mathsgenie.co.uk/gcse.php). The first digit identifies the grade group. Grade 8/9 is a single group. Recommended groups appear first and the search includes other grades unless a filter is set. Old `#drill/` and `#topic/` bookmarks open the nearest topic. New topic links use the provider code, for example `#topic/7.1` for Surds.
+
+Use the exact **Exam Questions Booklet** and **Solutions** destinations for each row. The separate worksheet links and video links serve different purposes. Some solution filenames differ from their question filenames. Topics 3.17 and 5.1 offer multiple pairs. Topic 5.13 links to a lesson only. If the provider adds a booklet, review the pair and update the registry and tests.
+
+`npm run check:links` checks the directory against the local names, codes and ordered pairs. The weekly and manual resource checks include `--booklets` to check the PDF response headers at a limited rate. The checks need access to `old.mathsgenie.co.uk` and `old-asset.mathsgenie.co.uk`. No PDFs are saved. Set the directory entry’s `verified` field to null to hide the links during review.
 
 ### Corbettmaths 5-a-day
 

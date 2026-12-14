@@ -6,10 +6,13 @@ import { Home } from './Home'
 import { topics, type Level } from '../engine/index.ts'
 import { levels } from './levels'
 import { useStudy, type Study } from './state'
-import { Dashboard, Topics, TopicPage } from './Learning'
+import { Dashboard } from './Learning'
+import { Topics, TopicPage } from './Topics'
+import { genieTopics } from './maths-genie'
+import { catalog } from './catalog'
 import { Papers } from './Papers'
 import { Daily } from './Daily'
-import { Practice } from './Practice'
+import { Diagnostic } from './Quiz'
 import './styles.css'
 import './study.css'
 
@@ -73,14 +76,16 @@ const pages: Record<string, string> = {
   topics: 'Topics',
   search: 'Search topics',
   topic: 'Topic support',
-  drill: 'Practice',
+  drill: 'Topic support',
   exam: 'Exam papers',
   daily: 'Daily warm-up',
 }
 
 function StudyPage({ page, slug, study }: { page: string; slug: string; study: Study }) {
   const { level, select } = study
-  const topic = topics.find((t) => t === slug)
+  const legacy = topics.find((t) => t === slug)
+  const code = legacy ? catalog[legacy].codes[level] : slug
+  const topic = genieTopics.find((t) => t.code === code)
   return (
     <div class="wrap study">
       <div class="row subnav">
@@ -109,17 +114,15 @@ function StudyPage({ page, slug, study }: { page: string; slug: string; study: S
         )}
       </div>
       {study.temporary && (
-        <p role="status">Browser storage unavailable. Your progress will last for this visit.</p>
+        <p role="status">Browser storage unavailable. Your level will last for this visit.</p>
       )}
       {page === 'dashboard' && <Dashboard level={level} />}
       {page === 'exam' && <Papers key={level} level={level} />}
-      {(page === 'topics' || page === 'search') && (
-        <Topics level={level} select={select} search={page === 'search'} />
-      )}
-      {page === 'topic' && topic && <TopicPage level={level} topic={topic} select={select} />}
+      {(page === 'topics' || page === 'search') && <Topics level={level} search={page === 'search'} />}
+      {(page === 'topic' || page === 'drill') &&
+        (topic ? <TopicPage key={topic.code} topic={topic} /> : <Topics level={level} search={false} />)}
       {page === 'daily' && <Daily level={level} />}
-      {page === 'diagnostic' && <Practice study={study} />}
-      {page === 'drill' && topic && <Practice key={level} study={study} topic={topic} />}
+      {page === 'diagnostic' && <Diagnostic study={study} />}
     </div>
   )
 }
@@ -129,10 +132,7 @@ function App() {
   const mounted = useRef(false)
   const study = useStudy()
   const [page, slug] = route.split('/')
-  const home =
-    page === 'home' ||
-    !Object.hasOwn(pages, page) ||
-    (['topic', 'drill'].includes(page) && !topics.some((t) => t === slug))
+  const home = page === 'home' || !Object.hasOwn(pages, page)
   useEffect(() => {
     document.title = home ? pages.home : pages.home + ' • ' + pages[page]
     window.scrollTo(0, 0)

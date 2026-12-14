@@ -104,10 +104,12 @@ test('daily warm-up links straight to today’s Corbettmaths PDFs at every level
     await expect(page.getByRole('heading', { name: '14 December' })).toBeVisible()
     await expect(page.getByText(/A great resource/)).toBeVisible()
     await expect(page.getByRole('link', { name: 'Open worksheet' })).toHaveAttribute(
-      'href', 'https://corbettmaths.com/wp-content/uploads/' + worksheet,
+      'href',
+      'https://corbettmaths.com/wp-content/uploads/' + worksheet,
     )
     await expect(page.getByRole('link', { name: 'View solutions' })).toHaveAttribute(
-      'href', 'https://corbettmaths.com/wp-content/uploads/' + solutions,
+      'href',
+      'https://corbettmaths.com/wp-content/uploads/' + solutions,
     )
     await expect(page.getByRole('button', { name: 'Start warm-up' })).toHaveCount(0)
     await expect(page.locator('.quiz')).toHaveCount(0)
@@ -187,34 +189,131 @@ test('keyboard, level help, search and independent study', async ({ page, isMobi
   await expect(box).toBeFocused()
   await box.fill('zzzz')
   await page.getByText('Show all topics').click()
-  await box.fill('algebra')
-  await expect(page.locator('.action')).toHaveCount(1)
-  await page.locator('.action').click()
-  await page.getByRole('button', { name: /Factorising/ }).click()
-  const first = await page.locator('.question').textContent()
-  await page.getByText('New example').click()
-  await expect(page.locator('.question')).not.toHaveText(first!)
-  await page.getByText('Practise this skill').click()
-  await expect(page.locator('.question')).toContainText('positive solution')
+  await box.fill('surds')
+  const topic = page.getByRole('button', { name: /Surds/ })
+  await topic.focus()
+  await page.keyboard.press('Enter')
+  const dialog = page.getByRole('dialog', { name: 'Surds' })
+  await expect(dialog).toBeVisible()
+  await expect(dialog.getByText(/Maths Genie · Grade 7/)).toBeVisible()
+  await expect(dialog.getByRole('link', { name: 'Questions' })).toHaveAttribute(
+    'href',
+    'https://old-asset.mathsgenie.co.uk/resources/7-surds.pdf',
+  )
+  await expect(dialog.getByRole('link', { name: 'Solutions' })).toHaveAttribute(
+    'href',
+    'https://old-asset.mathsgenie.co.uk/resources/7-surdsans.pdf',
+  )
+  await page.keyboard.press('Escape')
+  await expect(topic).toBeFocused()
+  await expect(page.getByLabel('Practice level')).toHaveValue('0')
+  await topic.click()
+  await expect(dialog).toBeVisible()
 })
 
-test('topic drills give feedback and offer more topics after a perfect score', async ({ page }) => {
-  await page.goto('./#drill/equations')
-  const answer = page.getByLabel('Your answer')
-  await answer.fill('1/0')
-  await page.getByText('Check answer').click()
-  await expect(page.getByRole('alert')).toBeVisible()
-  for (let i = 1; i <= 5; i++) {
-    await expect(page.getByText('Question ' + i + ' of 5')).toBeVisible()
-    const [a, b] = (await page.locator('.question').innerText()).match(/\d+/g)!.map(Number)
-    await answer.fill(String(b - a))
-    await page.getByText('Check answer').click()
-    await expect(page.getByText('That’s right!')).toBeVisible()
-    await page.getByText(i === 5 ? 'See results' : 'Next question').click()
+test('every level offers the full Maths Genie list with its own recommended groups first', async ({
+  page,
+}) => {
+  await page.goto('./#topics')
+  await expect(page.getByText(/has a great selection of topic questions/)).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Maths Genie', exact: true })).toHaveAttribute(
+    'href',
+    'https://old.mathsgenie.co.uk/gcse.php',
+  )
+  const filter = page.getByLabel('Filter by grade')
+  for (const [level, recommended] of [
+    ['Grade 1', 'Grade 2', 'Grade 3'],
+    ['Grade 4', 'Grade 5'],
+    ['Grade 6', 'Grade 7'],
+    ['Grade 8/9'],
+  ].entries()) {
+    await page.getByLabel('Practice level').selectOption(String(level))
+    await expect(page.locator('button.topic-row')).toHaveCount(133)
+    await expect(page.locator('.grade-heading h2').first()).toHaveText(recommended[0])
+    await expect(page.locator('.grade-recommended')).toHaveCount(recommended.length)
+    await filter.selectOption('recommended')
+    await expect(page.locator('.grade-heading h2')).toHaveText(recommended)
+    await filter.selectOption('all')
   }
-  await expect(page.getByText('5 correct · 0 incorrect · 0 skipped')).toBeVisible()
-  await expect(page.getByText('Foundation total · 5 correct from 5 attempts')).toBeVisible()
-  await page.getByText('Explore more topics').click()
+  await filter.selectOption('5')
+  await expect(page.locator('.grade-heading h2')).toHaveText(['Grade 5'])
+  await expect(
+    page.getByRole('link', { name: /Midpoint of a Line Segment.*Lesson only/ }),
+  ).toHaveAttribute('href', 'https://old.mathsgenie.co.uk/mid-point.php')
+  await page.getByRole('button', { name: /5.1 Writing a Ratio/ }).click()
+  await page.getByLabel('Booklet').selectOption('1')
+  await expect(page.getByRole('link', { name: 'Questions' })).toHaveAttribute(
+    'href',
+    /5-ratio-problems2\.pdf$/,
+  )
+  await expect(page.getByRole('link', { name: 'Solutions' })).toHaveAttribute(
+    'href',
+    /5-ratio-problems2ans\.pdf$/,
+  )
+  await page.getByRole('button', { name: 'Close' }).click()
+  await expect(page.locator('.quiz, .question')).toHaveCount(0)
+})
+
+test('multi-booklet topics keep questions and answers paired and open PDFs externally', async ({
+  page,
+}) => {
+  await page.goto('./#topics')
+  await page.getByRole('searchbox').fill('reflections')
+  await page.getByRole('button', { name: /Transformations/ }).click()
+  const picker = page.getByLabel('Booklet')
+  await expect(picker).toHaveValue('1')
+  for (const [i, file] of [
+    'rotations',
+    'reflections',
+    'enlargements',
+    'translations',
+    'transformations',
+  ].entries()) {
+    await picker.selectOption(String(i))
+    for (const [name, suffix] of [
+      ['Questions', ''],
+      ['Solutions', 'ans'],
+    ]) {
+      const link = page.getByRole('link', { name })
+      await expect(link).toHaveAttribute(
+        'href',
+        `https://old-asset.mathsgenie.co.uk/resources/3-${file}${suffix}.pdf`,
+      )
+      await expect(link).toHaveAttribute('target', '_blank')
+      await expect(link).toHaveAttribute('rel', /noreferrer/)
+    }
+  }
+  const { violations } = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+    .analyze()
+  expect(violations.map((v) => v.id)).toEqual([])
+})
+
+test('retired drill bookmarks and diagnostic review open relevant Maths Genie choices', async ({
+  page,
+}) => {
+  await page.goto('./#drill/equations')
+  await expect(page.getByRole('heading', { name: 'Solving One Step Equations' })).toBeVisible()
+  await expect(page.locator('.quiz,.question')).toHaveCount(0)
+  await expect(page.getByRole('link', { name: 'Questions' })).toHaveAttribute(
+    'href',
+    /3-solving-one-step-equations\.pdf$/,
+  )
+  await page.goto('./#diagnostic')
+  await page.getByLabel('Your answer').fill('1/0')
+  await page.getByText('Next question').click()
+  await expect(page.getByRole('alert')).toBeVisible()
+  for (let i = 0; i < 12; i++) await page.getByRole('button', { name: 'Skip' }).click()
+  await page.getByRole('link', { name: /Review Percentages/ }).click()
+  await expect(page.getByRole('link', { name: 'Questions' })).toHaveAttribute(
+    'href',
+    /3-percentages\.pdf$/,
+  )
+  await expect(page.getByRole('link', { name: 'Solutions' })).toHaveAttribute(
+    'href',
+    /3-percentagesans\.pdf$/,
+  )
+  await page.getByRole('link', { name: 'All topics' }).click()
   await expect(page.getByRole('searchbox')).toBeVisible()
 })
 
@@ -292,7 +391,14 @@ test('students can skip everything, see an explanation and restart', async ({ pa
 test('search can open a skill beyond the current level', async ({ page }) => {
   await page.goto('./#search')
   await page.getByRole('searchbox').fill('similar solids')
-  await page.getByText('Area and length').click()
-  await expect(page.getByLabel('Practice level')).toHaveValue('3')
-  await expect(page.locator('.question')).toContainText('similar solids')
+  await page.getByRole('button', { name: /Similar Shapes .Area and Volume./ }).click()
+  await expect(page.getByLabel('Practice level')).toHaveValue('0')
+  await expect(page.getByRole('link', { name: 'Questions' })).toHaveAttribute(
+    'href',
+    /6-similar-shapes2\.pdf$/,
+  )
+  await expect(page.getByRole('link', { name: 'Solutions' })).toHaveAttribute(
+    'href',
+    /similarshapes2ans\.pdf$/,
+  )
 })
