@@ -41,6 +41,7 @@ export function Home({ select }: { select: (i: Level) => void }) {
             <li>Topic questions</li>
             <li>Exam papers</li>
           </ul>
+          <span class="map-more">and more…</span>
         </div>
       </div>
       <section class="wrap home">

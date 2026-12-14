@@ -23,7 +23,7 @@
       <ellipse rx="73" ry="32" fill="#5bd1bb"/>
     </g>
     <g opacity=".78">
-      <path d="M141 218C285 216 190 40 307 40M142 218C235 218 179 343 306 343" stroke="#45ae9d" fill="none" stroke-width="7" stroke-dasharray="4 16"/>
+      <path d="M141 218C285 216 190 40 307 40M142 218C235 218 179 343 306 343M361 343C402 343 418 381 492 362" stroke="#45ae9d" fill="none" stroke-width="7" stroke-dasharray="4 16"/>
       <g transform="translate(315 40) scale(0.74)">
         <path d="M0-18Q-23-32-44-25V30Q-20 24 0 37Q20 24 44 30V-25Q23-32 0-18Z" stroke="#078578" stroke-width="6" fill="#fff"/>
         <path d="M0-18V37M-32-9l18 4M-32 6l18 4M32-9L14-5M32 6L14 10" stroke="#078578" fill="none" stroke-width="5"/>
@@ -33,6 +33,7 @@
         <path d="M-11-16L17 0-11 16Z" fill="#078578"/>
       </g>
     </g>
+    <circle cx="498" cy="360" r="11" fill="white" stroke="#07988b" stroke-width="7"/>
     <path d="M139 218H172C263 218 260 92 355 92H391" stroke="white" fill="none" stroke-width="20"/>
     <path d="M139 218H213C260 218 261 193 329 193H391" stroke="white" fill="none" stroke-width="20"/>
     <path d="M139 218H172C256 218 269 294 340 294H391" stroke="white" fill="none" stroke-width="20"/>

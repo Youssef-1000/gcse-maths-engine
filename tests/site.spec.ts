@@ -35,6 +35,7 @@ test('homepage resource map loads with readable resource names', async ({ page }
     'Topic questions',
     'Exam papers',
   ])
+  await expect(page.getByText('and more…', { exact: true })).toBeVisible()
   await page.locator('.resource-map img').evaluate((img: HTMLImageElement) => img.decode())
 })
 
