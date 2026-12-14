@@ -1,0 +1,96 @@
+import type { Level } from '../engine/index.ts'
+import { ArrowRight, Info } from 'lucide-preact'
+import { useRef } from 'preact/hooks'
+import compass from './assets/compass.svg'
+import { levels } from './levels'
+import { Modal } from './Modal'
+
+export function Signal({ index }: { index: number }) {
+  return (
+    <span class="signal" aria-hidden="true">
+      {levels.map((_, i) => (
+        <i key={i} style={{ height: 8 + 5 * i + 'px', opacity: i <= index ? 1 : 0.22 }} />
+      ))}
+    </span>
+  )
+}
+
+export function Home({ select }: { select: (i: Level) => void }) {
+  const info = useRef<HTMLDialogElement>(null)
+  return (
+    <>
+      <div class="hero">
+        <div class="wrap">
+          <h1>
+            Don't know where to begin?
+            <br />
+            <span>
+              It starts here.
+              <svg aria-hidden="true" viewBox="0 0 356 20">
+                <path d="M4 16 Q145 -9 350 9Q359 11 350 14Q169 5 5 20Q0 20 4 16Z" fill="#ff9148" />
+              </svg>
+            </span>
+          </h1>
+          <p>Find your level, discover the right resources and start improving your GCSE maths.</p>
+        </div>
+      </div>
+      <section class="wrap home">
+        <div class="row">
+          <h2>What level are you?</h2>
+          <button class="text-button help" onClick={() => info.current?.showModal()}>
+            <Info size={18} />
+            How levels work
+          </button>
+        </div>
+        <div class="levels">
+          {levels.map(({ name, image, grades }, index) => (
+            <a
+              key={name}
+              class={`level tone${index}`}
+              href="#dashboard"
+              onClick={() => select(index as Level)}
+            >
+              <img class="scene" src={image} alt="" />
+              <Signal index={index} />
+              <span class="round">
+                <ArrowRight size={21} />
+              </span>
+              <h3>{name}</h3>
+              <span class="grades">Grades {grades}</span>
+            </a>
+          ))}
+        </div>
+        <div class="diagnostic-callout">
+          <img src={compass} alt="" />
+          <div>
+            <h3>Not sure which level you're at?</h3>
+            <p>Take our diagnostic assessment to find your recommended starting point.</p>
+          </div>
+          <a class="button" href="#diagnostic">
+            Find my level <ArrowRight size={20} />
+          </a>
+        </div>
+        <Modal dialogRef={info} title="How levels work">
+          <p>
+            These are practice levels, separate from the two official exam tiers. The grades are rough
+            guides. You can change level whenever you like.
+          </p>
+          {levels.map(({ name, grades, focus }, i) => (
+            <div class={`explain tone${i}`} key={name}>
+              <Signal index={i} />
+              <div>
+                <strong>
+                  {name} · Grades {grades}
+                </strong>
+                <p>{focus}</p>
+              </div>
+            </div>
+          ))}
+          <a class="text-button" href="#diagnostic">
+            Try the diagnostic <ArrowRight size={18} />
+          </a>
+        </Modal>
+      </section>
+    </>
+  )
+}

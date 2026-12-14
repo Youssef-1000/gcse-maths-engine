@@ -1,5 +1,12 @@
-export const topics = ['percentages', 'equations', 'ratio', 'measures', 'probability', 'averages'] as const
-export type Topic = typeof topics[number]
+export const topics = [
+  'percentages',
+  'equations',
+  'ratio',
+  'measures',
+  'probability',
+  'averages',
+] as const
+export type Topic = (typeof topics)[number]
 export type Level = 0 | 1 | 2 | 3
 
 export type Question = {
@@ -22,12 +29,19 @@ export function fraction(a: number, b: number) {
 
 // Compare rational numbers exactly. Never evaluate a student's input as code.
 function rational(value: string) {
-  const clean = value.trim().replace('−', '-').replace(/\s*\/\s*/, '/')
+  const clean = value
+    .trim()
+    .replace('−', '-')
+    .replace(/\s*\/\s*/, '/')
   if (clean.length > 40 || !/^[+-]?(?:\d+\/\d+|\d+(?:\.\d*)?|\.\d+)$/.test(clean)) return
   const [whole, rest = ''] = clean.split(/[./]/)
   const numerator = BigInt(clean.includes('/') ? whole : whole + rest)
   const denominator = clean.includes('/') ? BigInt(rest) : 10n ** BigInt(rest.length)
   if (denominator) return [numerator, denominator]
+}
+
+export function isNumberAnswer(value: string) {
+  return !!rational(value)
 }
 
 export function isCorrect(answer: string, input: string) {
@@ -47,4 +61,4 @@ export function random(seed: number) {
   }
 }
 export type PickInt = ReturnType<typeof random>
-export type Generator = (level: Level, pick: PickInt) => Omit<Question, 'level'|'topic'>
+export type Generator = (level: Level, pick: PickInt) => Omit<Question, 'level' | 'topic'>

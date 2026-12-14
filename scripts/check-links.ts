@@ -11,16 +11,34 @@ function report(success: boolean, message: string) {
 }
 for (const resource of registry) {
   try {
-    const { stdout } = await curl('curl', [
-      '--silent', '--show-error', '--location', '--max-redirs', '3',
-      '--proto', '=https', '--max-time', '25', '--compressed',
-      '--write-out', '\\n%{response_code} %{url_effective} %{content_type}', resource.url,
-    ], { maxBuffer: 5_000_000 })
+    const { stdout } = await curl(
+      'curl',
+      [
+        '--silent',
+        '--show-error',
+        '--location',
+        '--max-redirs',
+        '3',
+        '--proto',
+        '=https',
+        '--max-time',
+        '25',
+        '--compressed',
+        '--write-out',
+        '\\n%{response_code} %{url_effective} %{content_type}',
+        resource.url,
+      ],
+      { maxBuffer: 5_000_000 },
+    )
     const [status, url, type] = stdout.slice(stdout.lastIndexOf('\n') + 1).split(' ')
     const title = stdout.match(/<title[^>]*>([^<]+)<\/title>/i)?.[1].trim() ?? ''
-    if (status !== '200' || url !== resource.url
-      || !type.startsWith('text/html') || !resource.expectedTitle.test(title)) {
-      throw Error(`Unexpected response ${status} at ${url.split("?")[0]} – ${title.slice(0, 100)}`)
+    if (
+      status !== '200' ||
+      url !== resource.url ||
+      !type.startsWith('text/html') ||
+      !resource.expectedTitle.test(title)
+    ) {
+      throw Error(`Unexpected response ${status} at ${url.split('?')[0]} – ${title.slice(0, 100)}`)
     }
     report(true, `PASS ${resource.provider} / ${resource.title} – ${title.slice(0, 100)}`)
   } catch (error) {
