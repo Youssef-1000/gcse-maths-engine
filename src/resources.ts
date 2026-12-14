@@ -64,7 +64,7 @@ export const registry: Resource[] = [
     attribution: 'Maths Genie',
     terms: linkOnly,
     expectedTitle: /Maths Genie/i,
-    verified: null,
+    verified: '2026-12-14',
   },
   {
     title: 'Graphing calculator',

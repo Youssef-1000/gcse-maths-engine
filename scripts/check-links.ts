@@ -69,7 +69,6 @@ async function checkCalendar(html: string) {
         }
       }
     }
-    report(true, `PASS Corbettmaths / ${month} – ${lastDay * 4} worksheet and solution pairs`)
   }
 }
 
