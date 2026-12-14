@@ -8,24 +8,52 @@ test.beforeEach(async ({ page }) => {
   await page.goto('./')
 })
 
-test('choose any level, change it, remember skills separately and return', async ({ page }) => {
+test('site title and link previews use the updated name and slogan', async ({ page }) => {
+  await expect(page).toHaveTitle('SpawnPoint Maths')
+  await expect(page.locator('.brand')).toHaveText('SpawnPoint Maths')
+  await expect(page.locator('h1')).toContainText('It’s All Here.')
+  await expect(page.locator('meta[property="og:site_name"]')).toHaveAttribute(
+    'content',
+    'SpawnPoint Maths',
+  )
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+    'content',
+    "Don't know where to begin? It’s All Here.",
+  )
+  for (const selector of ['property="og:description"', 'name="twitter:description"']) {
+    await expect(page.locator(`meta[${selector}]`)).toHaveAttribute('content', 'It’s All Here.')
+  }
+})
+
+test('every dashboard has three options and recommends only the daily warm-up', async ({ page }) => {
   const level = page.getByLabel('Practice level')
+  await expect(page.locator('nav a')).toHaveText(['Home', 'Topics', 'Exam papers'])
   for (let i = 0; i < 4; i++) {
     await page.locator('.level').nth(i).click()
     await expect(page.getByRole('heading', { name: 'What are you looking for today?' })).toBeVisible()
     await expect(level).toHaveValue(String(i))
+    await expect(page.locator('main h2')).toHaveText(['Daily warm-up', 'Topic support', 'Exam practice'])
+    await expect(page.locator('nav a')).toHaveText(['Home', 'Dashboard', 'Topics', 'Exam papers'])
+    const recommended = page.getByRole('link', { name: /Recommended/ })
+    await expect(recommended).toBeVisible()
+    await expect(recommended).toHaveAttribute('href', '#daily')
     await page.locator('.brand').click()
   }
   await page.locator('.level').nth(3).click()
-  await page.getByText('View checklist').click()
-  await page.getByRole('checkbox').first().check()
-  await page.reload()
-  await expect(page.getByRole('checkbox').first()).toBeChecked()
   await level.selectOption('1')
-  await expect(page.getByRole('checkbox').first()).not.toBeChecked()
-  await level.selectOption('3')
-  await page.locator('.subnav a').click()
-  await expect(page.getByText(/1 of 6 skills mastered/)).toBeVisible()
+  await page.reload()
+  await expect(level).toHaveValue('1')
+  await page.getByText('Exam practice').click()
+  await expect(page.getByLabel('Exam tier')).toHaveValue('Foundation')
+})
+
+test('old bookmarks for retired features fall back to the homepage', async ({ page }) => {
+  for (const route of ['practice', 'challenge', 'roadmap']) {
+    await page.goto('./#dashboard')
+    await expect(page.locator('.welcome')).toBeVisible()
+    await page.goto('./#' + route)
+    await expect(page.getByText('Find my level')).toBeVisible()
+  }
 })
 
 test('diagnostic includes skips, explanations and an override', async ({ page }) => {
@@ -84,26 +112,24 @@ test('keyboard, level help, search and independent study', async ({ page, isMobi
   await expect(page.locator('.question')).toContainText('positive solution')
 })
 
-test('custom practice with feedback and saved attempt count', async ({ page }) => {
-  await page.goto('./#practice')
-  await page.getByText('Clear selection').click()
-  await expect(page.getByText('Start practice')).toBeDisabled()
-  await page.getByText('One-step equations').click()
-  await page.getByLabel('Number of questions').selectOption('1')
-  await page.getByText('Start practice').click()
-  const [a, b] = (await page.locator('.question').innerText()).match(/\d+/g)!.map(Number)
-  await page.getByLabel('Your answer').fill('1/0')
+test('topic drills give feedback and offer more topics after a perfect score', async ({ page }) => {
+  await page.goto('./#drill/equations')
+  const answer = page.getByLabel('Your answer')
+  await answer.fill('1/0')
   await page.getByText('Check answer').click()
   await expect(page.getByRole('alert')).toBeVisible()
-  await page.getByLabel('Your answer').fill(String(b - a))
-  await page.getByText('Check answer').click()
-  await expect(page.getByText('That’s right!')).toBeVisible()
-  await page.getByText('See results').click()
-  await expect(page.getByText('1 correct · 0 incorrect · 0 skipped')).toBeVisible()
-  await page.getByText('Back to dashboard').click()
-  await expect(page.getByText(/1 correct from 1 practice/)).toBeVisible()
-  await page.getByText('Challenge yourself').click()
-  await expect(page.getByText('Question 1 of 3')).toBeVisible()
+  for (let i = 1; i <= 5; i++) {
+    await expect(page.getByText('Question ' + i + ' of 5')).toBeVisible()
+    const [a, b] = (await page.locator('.question').innerText()).match(/\d+/g)!.map(Number)
+    await answer.fill(String(b - a))
+    await page.getByText('Check answer').click()
+    await expect(page.getByText('That’s right!')).toBeVisible()
+    await page.getByText(i === 5 ? 'See results' : 'Next question').click()
+  }
+  await expect(page.getByText('5 correct · 0 incorrect · 0 skipped')).toBeVisible()
+  await expect(page.getByText('Foundation total · 5 correct from 5 attempts')).toBeVisible()
+  await page.getByText('Explore more topics').click()
+  await expect(page.getByRole('searchbox')).toBeVisible()
 })
 
 test('exam filters reflect board and calculator rules', async ({ page }) => {
@@ -143,11 +169,10 @@ test('check accessible markup and responsive layouts', async ({ page }) => {
     'dashboard',
     'topics',
     'topic/ratio',
-    'practice',
+    'drill/equations',
     'diagnostic',
     'exam',
-    'roadmap',
-    'challenge',
+    'search',
     'daily',
   ]) {
     await page.goto('./#' + route)

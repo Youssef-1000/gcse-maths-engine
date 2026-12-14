@@ -25,7 +25,7 @@ export function Home({ select }: { select: (i: Level) => void }) {
             Don't know where to begin?
             <br />
             <span>
-              It starts here.
+              It’s All Here.
               <svg aria-hidden="true" viewBox="0 0 356 20">
                 <path d="M4 16 Q145 -9 350 9Q359 11 350 14Q169 5 5 20Q0 20 4 16Z" fill="#ff9148" />
               </svg>

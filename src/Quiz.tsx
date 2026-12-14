@@ -11,7 +11,6 @@ type Props = {
   study: Study
   questions: Question[]
   diagnostic?: boolean
-  challenge?: boolean
   title: string
   retry: () => void
 }
@@ -162,20 +161,12 @@ export function Quiz(props: Props) {
   )
 }
 
-function Results({
-  study,
-  questions,
-  diagnostic,
-  challenge,
-  retry,
-  answers,
-}: Props & { answers: Response[] }) {
+function Results({ study, questions, diagnostic, retry, answers }: Props & { answers: Response[] }) {
   const score = answers.filter((r) => r.correct).length
   const skipped = answers.filter((r) => !r.value).length
   const suggested = diagnostic ? recommend(score) : study.level
   const first = questions.find((_, i) => !answers[i].correct)
-  const skillName = (q: Question) =>
-    challenge ? catalog[q.topic].title : catalog[q.topic].skills[q.level]
+  const skillName = (q: Question) => catalog[q.topic].skills[q.level]
   const skills = (correct: boolean) =>
     questions.filter((_, i) => !!answers[i].value && answers[i].correct === correct).map(skillName)
   return (
@@ -183,6 +174,12 @@ function Results({
       <p>
         {score} correct · {questions.length - skipped - score} incorrect · {skipped} skipped
       </p>
+      {!diagnostic && study.progress.attempted > 0 && (
+        <p>
+          {levels[study.level].name} total · {study.progress.correct} correct from{' '}
+          {study.progress.attempted} attempts
+        </p>
+      )}
       {diagnostic && (
         <div class={`panel recommendation tone${suggested}`}>
           <h2>Try {levels[suggested].name}</h2>
@@ -227,8 +224,8 @@ function Results({
             Review {skillName(first)} at {levels[first.level].name} <ChevronRight size={17} />
           </a>
         ) : (
-          <a class="text-button" href="#practice" onClick={() => study.select(suggested)}>
-            Build a practice set <ArrowRight size={18} />
+          <a class="text-button" href="#topics" onClick={() => study.select(suggested)}>
+            Explore more topics <ArrowRight size={18} />
           </a>
         )}
       </section>
