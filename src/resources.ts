@@ -32,7 +32,7 @@ export const registry: Resource[] = [
   },
   {
     title: 'GCSE revision by grade', provider: 'Maths Genie',
-    url: 'https://www.mathsgenie.co.uk/gcse.html',
+    url: 'https://mathsgenie.co.uk/gcse.html',
     topic: 'All topics', difficulty: 'All levels', type: 'lessons',
     attribution: 'Maths Genie', terms: linkOnly, expectedTitle: /GCSE.*maths|maths.*GCSE/i, verified: null,
   },
@@ -58,7 +58,7 @@ export const registry: Resource[] = [
     title: 'GCSE Mathematics assessment', provider: 'OCR',
     url: 'https://www.ocr.org.uk/qualifications/gcse/mathematics-j560-from-2015/assessment/',
     topic: 'Mixed', difficulty: 'Foundation and Higher', type: 'papers',
-    attribution: 'OCR', terms: papers, expectedTitle: /mathematics.*assessment|assessment.*mathematics/i, verified: null,
+    attribution: 'OCR', terms: papers, expectedTitle: /GCSE Maths.*J560/i, verified: null,
   },
 ]
 export const resources = registry.filter(resource => resource.verified)
