@@ -9,7 +9,6 @@ on:
       - 'src/maths-genie.ts'
       - 'scripts/check-links.ts'
       - 'scripts/check-topics.ts'
-      - 'scripts/check-frequencies.ts'
       - '.github/workflows/links.yml'
   schedule:
     - cron: '17 7 * * 1'
@@ -28,8 +27,6 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: 24
-      - name: Check the past series frequency source
-        run: node scripts/check-frequencies.ts
       - name: Verify public exam papers and mark schemes
         run: node scripts/check-papers.ts
       - name: Check resource indexes and scheduled PDF headers

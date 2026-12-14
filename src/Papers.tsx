@@ -66,22 +66,7 @@ function PaperRow({ item, context }: { item: Paper; context: string }) {
   )
 }
 
-function AnswerShortcut({ year, select }: { year?: ExamYear; select: (year: ExamYear) => void }) {
-  if (!year) return null
-  return (
-    <button
-      class="answer-shortcut"
-      onClick={(e) => {
-        // Keep keyboard and phone users at the chosen board as the list grows.
-        const heading = e.currentTarget.closest('section')?.querySelector('h2')
-        select(year)
-        requestAnimationFrame(() => heading?.focus())
-      }}
-    >
-      See June {year} with model answers
-    </button>
-  )
-}
+type YearFilter = 'All years' | ExamYear
 
 export function Papers({ level }: { level: Level }) {
   const boardPicker = useRef<HTMLSelectElement>(null)
@@ -94,17 +79,17 @@ export function Papers({ level }: { level: Level }) {
   const [igcseTier, setIgcseTier] = useState<Tier>(initialTier)
   const tier = international ? igcseTier : gcseTier
   const setTier = international ? setIgcseTier : setGcseTier
-  const [gcseYear, setGcseYear] = useState<ExamYear>(years[0])
-  const [igcseYear, setIgcseYear] = useState<ExamYear>(internationalYears[0])
+  const [gcseYear, setGcseYear] = useState<YearFilter>('All years')
+  const [igcseYear, setIgcseYear] = useState<YearFilter>('All years')
   const [type, setType] = useState('All papers')
   const visible = available.filter(({ name }) => board === 'All boards' || board === name)
-  const year = international ? igcseYear : gcseYear
+  const yearFilter = international ? igcseYear : gcseYear
   const setYear = international ? setIgcseYear : setGcseYear
   const mathsB = international && course === 'Maths B'
   const variant = regional ? 'Regional (R)' : 'Standard'
-  const igcse = (value: ExamYear) => internationalPapers(course, value, tier, regional)
-  const internationalSeries = international ? igcse(year) : []
-  const igcseContext = `Edexcel IGCSE ${course} June ${year} · ${mathsB ? '' : tier + ' · '}${variant}`
+  const options = international ? internationalYears : years
+  const selectedYears = options.filter((year) => yearFilter === 'All years' || year === yearFilter)
+  const archives = international ? [{ name: pmt, archive: pmtIndex }] : visible
 
   return (
     <>
@@ -175,8 +160,9 @@ export function Papers({ level }: { level: Level }) {
         )}
         <label>
           Year
-          <select value={year} onChange={(e) => setYear(e.currentTarget.value as ExamYear)}>
-            {(international ? internationalYears : years).map((y) => (
+          <select value={yearFilter} onChange={(e) => setYear(e.currentTarget.value as YearFilter)}>
+            <option>All years</option>
+            {options.map((y) => (
               <option key={y}>{y}</option>
             ))}
           </select>
@@ -203,72 +189,69 @@ export function Papers({ level }: { level: Level }) {
           </label>
         )}
       </div>
-      <div class="paper-groups" aria-live="polite">
-        {international ? (
-          <section class="archive">
-            <h2 tabIndex={-1}>Edexcel IGCSE {course}</h2>
-            <p>
-              June {year} · {!mathsB && tier + ' · '}
-              {variant} · via {pmt}
-            </p>
-            {mathsB ? (
-              <p class="series-note">{pmt} lists papers and mark schemes only for Maths B.</p>
-            ) : (
-              !internationalSeries[0].answer && (
-                <AnswerShortcut
-                  year={internationalYears.find((y) => igcse(y)[0].answer)}
-                  select={setYear}
-                />
-              )
-            )}
-            <ul>
-              {internationalSeries.map((item) => (
-                <PaperRow key={item.code} item={item} context={igcseContext} />
-              ))}
-            </ul>
-            <a class="board-archive" href={pmtIndex} target="_blank" rel="noopener noreferrer">
-              {pmt} archive <ArrowUpRight size={15} aria-hidden="true" />
-            </a>
-          </section>
-        ) : (
-          visible.map(({ name, archive }) => {
-            const series = examPapers(name, year, tier)
-            const matchesType = (paper: Paper) => type === 'All papers' || type === paper.type
-            const matches = series.filter(matchesType)
-            return (
-              <section key={name} class="archive">
-                <h2 tabIndex={-1}>{name}</h2>
-                <p>
-                  June {year} · {tier}
-                  {series[0]?.source === 'Maths Genie' && ' · via Maths Genie'}
-                </p>
-                {!matches.some((item) => item.answer) && (
-                  <AnswerShortcut
-                    year={years.find((y) =>
-                      examPapers(name, y, tier).some((p) => p.answer && matchesType(p)),
-                    )}
-                    select={setYear}
-                  />
-                )}
-                <ul>
-                  {matches.map((item) => (
-                    <PaperRow key={item.code} item={item} context={`${name} June ${year} ${tier}`} />
-                  ))}
-                </ul>
-                {!matches.length && <p>No verified pair for this selection.</p>}
-                {series.length < 3 && type !== 'Non-calculator' && (
-                  <p class="series-note">
-                    Some papers are missing because we couldn’t verify both files.
+      <div aria-live="polite">
+        {selectedYears.map((year) => (
+          <section class="paper-year" key={year}>
+            <h2>June {year}</h2>
+            <div class="paper-groups">
+              {international ? (
+                <section class="archive">
+                  <h3>Edexcel IGCSE {course}</h3>
+                  <p>
+                    {!mathsB && tier + ' · '}
+                    {variant} · via {pmt}
                   </p>
-                )}
-                <a class="board-archive" href={archive} target="_blank" rel="noopener noreferrer">
-                  {name} archive <ArrowUpRight size={15} aria-hidden="true" />
-                </a>
-              </section>
-            )
-          })
-        )}
-        {!international && !visible.length && <p>No verified papers available for this board.</p>}
+                  <ul>
+                    {internationalPapers(course, year, tier, regional).map((item) => (
+                      <PaperRow
+                        key={item.code}
+                        item={item}
+                        context={`Edexcel IGCSE ${course} June ${year} ${mathsB ? '' : tier} ${variant}`}
+                      />
+                    ))}
+                  </ul>
+                </section>
+              ) : (
+                visible.map(({ name }) => {
+                  const series = examPapers(name, year, tier)
+                  const matches = series.filter((p) => type === 'All papers' || type === p.type)
+                  return (
+                    <section key={name} class="archive">
+                      <h3>{name}</h3>
+                      <p>
+                        {tier}
+                        {series[0]?.source === 'Maths Genie' && ' · via Maths Genie'}
+                      </p>
+                      <ul>
+                        {matches.map((item) => (
+                          <PaperRow
+                            key={item.code}
+                            item={item}
+                            context={`${name} June ${year} ${tier}`}
+                          />
+                        ))}
+                      </ul>
+                      {!matches.length && <p>No verified pair for this selection.</p>}
+                      {series.length < 3 && type !== 'Non-calculator' && (
+                        <p class="series-note">
+                          Some papers are missing because we couldn’t verify both files.
+                        </p>
+                      )}
+                    </section>
+                  )
+                })
+              )}
+            </div>
+          </section>
+        ))}
+        {!archives.length && <p>No verified papers available for this board.</p>}
+      </div>
+      <div class="board-archives">
+        {archives.map(({ name, archive }) => (
+          <a key={name} class="board-archive" href={archive} target="_blank" rel="noopener noreferrer">
+            {name} archive <ArrowUpRight size={15} aria-hidden="true" />
+          </a>
+        ))}
       </div>
     </>
   )

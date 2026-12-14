@@ -48,7 +48,7 @@ Link out only. Never scrape lesson content, host PDFs, embed providers or imply 
 
 ### Exam practice
 
-The paper registry covers June 2018, 2019 and 2022–2025. Check the public board directory for the code, tier, session and both documents before adding a pair. OCR uses papers 01–03 for Foundation and 04–06 for Higher, with 02 and 05 non-calculator. For AQA and Pearson Edexcel, paper 1 is non-calculator in both tiers.
+The paper registry covers June 2018, 2019 and 2022–2025. Both qualification views start on **All years** and use the registry order, newest first. The year filter stays separate for GCSE and IGCSE. Render an answer link only when the paper has a verified match. Check the public board directory for the code, tier, session and both documents before adding a pair. OCR uses papers 01–03 for Foundation and 04–06 for Higher, with 02 and 05 non-calculator. For AQA and Pearson Edexcel, paper 1 is non-calculator in both tiers.
 
 AQA publishes files on its Sanity CDN. Check the title and original filename against the board index because the asset IDs are opaque. OCR has separate formula sheets alongside some question papers. Edexcel 2023–2025 files use Pearson’s official links. For earlier Edexcel sessions, use the labelled links from the [Maths Genie paper directory](https://mathsgenie.co.uk/gcse/maths/edexcel/papers). June 2019 Foundation lacks verified pairs for Edexcel 2F and AQA 3F, so both are omitted.
 
@@ -73,9 +73,21 @@ Run `node scripts/check-answer-indexes.ts` with network access to both providers
 
 `src/maths-genie.ts` records the grade codes, topic names and public links from [Maths Genie’s GCSE directory](https://old.mathsgenie.co.uk/gcse.php). The first digit identifies the grade group. Grade 8/9 is a single group. Recommended groups appear first and the search includes other grades unless a filter is set. Old `#drill/` and `#topic/` bookmarks open the nearest topic. New topic links use the provider code, for example `#topic/7.1` for Surds.
 
+Show the grade group on each row. The decimal codes identify topics within a group and remain available for search, deep links and diagnostic recommendations.
+
 Use the exact **Exam Questions Booklet** and **Solutions** destinations for each row. The separate worksheet links and video links serve different purposes. Some solution filenames differ from their question filenames. Topics 3.17 and 5.1 offer multiple pairs. Topic 5.13 links to a lesson only. If the provider adds a booklet, review the pair and update the registry and tests.
 
 `npm run check:links` checks the directory against the local names, codes and ordered pairs. The weekly and manual resource checks include `--booklets` to check the PDF response headers at a limited rate. The checks need access to `old.mathsgenie.co.uk` and `old-asset.mathsgenie.co.uk`. No PDFs are saved. Set the directory entry’s `verified` field to null to hide the links during review.
+
+### Past series appearances
+
+Maths Genie supplies the topic names, grade groupings and booklet links. SpawnPoint Maths independently classified the 18 public Pearson Edexcel GCSE Maths 1MA1 papers from June 2023, 2024 and 2025. The paper URLs and codes are in `src/exam-papers.ts`. No third-party frequency table or question text is bundled.
+
+`src/appearances.ts` records topic IDs for each of papers 1, 2 and 3. Count a topic once per June series when at least one paper tests it. Divide by the number of reviewed series for that tier and round to the nearest whole percent. For example, both 2025 Foundation papers 1 and 2 test HCF or LCM. Together they contribute one appearance for 4.3. A zero means no matching question was identified in this sample. Topic classification involves judgement and percentages cannot predict future papers.
+
+Grades 1–3 use Foundation and grades 6–9 use Higher. Grades 4 and 5 use Foundation for the two Foundation practice levels and Higher for the two Higher practice levels. This is a display convention for the Maths Genie grade groupings.
+
+When extending the sample, review all three papers in each tier and check ambiguous questions against the published mark scheme. Tag the skills assessed directly, avoiding incidental arithmetic. Record only topic IDs. Update the reviewed years, explanatory copy and tests together. The tests flag unknown IDs, duplicates within papers, unreviewed additions to the topic list and changes to the set of zero counts.
 
 ### Corbettmaths 5-a-day
 
