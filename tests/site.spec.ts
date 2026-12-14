@@ -27,7 +27,7 @@ test('site title and link previews use the updated name and slogan', async ({ pa
 
 test('homepage resource map loads with readable resource names', async ({ page }) => {
   await expect(page.locator('.hero p')).toHaveText(
-    'Discover resources at the level that suits you, so you can improve in mathematics.',
+    'Discover the right resources for your level, so you can improve in Mathematics',
   )
   const resources = page.getByRole('list', { name: 'Revision resources' })
   await expect(resources.getByRole('listitem')).toHaveText([
@@ -35,6 +35,7 @@ test('homepage resource map loads with readable resource names', async ({ page }
     'Topic questions',
     'Exam papers',
   ])
+  await expect(page.getByText('and more…', { exact: true })).toBeVisible()
   await page.locator('.resource-map img').evaluate((img: HTMLImageElement) => img.decode())
 })
 

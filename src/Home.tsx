@@ -32,7 +32,7 @@ export function Home({ select }: { select: (i: Level) => void }) {
               </svg>
             </span>
           </h1>
-          <p>Discover resources at the level that suits you, so you can improve in mathematics.</p>
+          <p>Discover the right resources for your level, so you can improve in Mathematics</p>
         </div>
         <div class="resource-map">
           <img src={routes} alt="" width="529" height="390" />
@@ -41,6 +41,7 @@ export function Home({ select }: { select: (i: Level) => void }) {
             <li>Topic questions</li>
             <li>Exam papers</li>
           </ul>
+          <span class="map-more">and more…</span>
         </div>
       </div>
       <section class="wrap home">
