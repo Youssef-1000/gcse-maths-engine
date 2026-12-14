@@ -101,6 +101,17 @@ export function Home({ select }: { select: (i: Level) => void }) {
           </a>
         </Modal>
       </section>
+      <section class="wrap home-purpose" aria-labelledby="purpose-title">
+        <h2 id="purpose-title">
+          Free GCSE maths resources, <span>all in one place</span>
+        </h2>
+        <p>
+          SpawnPoint Maths brings together daily practice, topic questions and past papers.
+          If a topic feels tricky, start with simpler questions and build your confidence step by step.
+          Aiming for a grade&nbsp;8&nbsp;or&nbsp;9? Jump straight to the harder problems that put several skills to
+          the test.
+        </p>
+      </section>
     </>
   )
 }
