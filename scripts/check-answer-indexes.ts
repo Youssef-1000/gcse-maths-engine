@@ -49,16 +49,28 @@ for (const url of await index(pmtIndex)) {
   }
 }
 
+// Retry a dropped connection once. Never retry a provider rejection or a rate limit.
+async function pdfHeaders(url: string) {
+  const request = () =>
+    fetch(url, {
+      method: 'HEAD',
+      redirect: 'manual',
+      signal: AbortSignal.timeout(20000),
+    })
+  try {
+    return await request()
+  } catch {
+    await delay(1500)
+    return request()
+  }
+}
+
 let checked = 0
 let failures = 0
 for (const url of files) {
   try {
     if (!listed.has(url)) throw Error('Missing from provider index')
-    const response = await fetch(url, {
-      method: 'HEAD',
-      redirect: 'manual',
-      signal: AbortSignal.timeout(20000),
-    })
+    const response = await pdfHeaders(url)
     const type = response.headers.get('content-type')
     if (response.status === 429) throw Error('Rate limited')
     if (response.status !== 200 || !type?.toLowerCase().startsWith('application/pdf')) {

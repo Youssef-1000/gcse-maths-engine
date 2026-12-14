@@ -29,7 +29,10 @@ export function internationalPapers(
       code: `${mathsA ? '4MA1/' + id : '4MB1/0' + id}${regional ? 'R' : ''}`,
       paper: document('QP'),
       scheme: document('MS'),
-      answer: mathsA && answerYears.includes(year) ? { provider: pmt, url: document('MA') } : undefined,
+      answer:
+        mathsA && answerYears.includes(year)
+          ? ({ provider: pmt, url: document('MA') } as const)
+          : undefined,
     }
   })
 }
