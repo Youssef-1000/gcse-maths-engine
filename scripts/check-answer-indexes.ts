@@ -14,11 +14,17 @@ async function index(url: string) {
 const pmt = 'https://www.physicsandmathstutor.com/past-papers/gcse-maths/'
 
 const directories = await index(pmt)
-for(const section of ['aqa-paper-1','ocr-paper-4','edexcel-igcse-a-paper-1','edexcel-igcse-b-paper-1','papers.php']) {
-  const url = section === 'papers.php' ? 'https://old.mathsgenie.co.uk/papers.php' : pmt + section + '/'
-  if(section!=='papers.php' && !directories.includes(url)) throw Error('Missing index '+section)
+const reports = new Map<string, string[]>()
+for (const url of directories.filter(url=> /\/(aqa|ocr|edexcel-igcse-[ab])-paper-\d\/$/.test(url) && url.startsWith(pmt))) {
   const links = await index(url)
-  const files = links.filter(link => /\.pdf|\/download\//i.test(link))
-  const samples = files.filter(link=> /202[45]|[0-9]ans\./i.test(link))
-  console.log(`::notice::${section} – ${files.length} PDF links – ${(samples.length?samples:files).slice(0,10).join(' ').replaceAll('%','%25')}`)
+  const group = url.split('/').at(-2)!.split('-paper-')[0]
+  if(!reports.has(group))reports.set(group,[])
+  const items=reports.get(group)!
+  const relevant=links.filter(x=> /\/MA\/|model.answers|solution|worked/i.test(x))
+  const june=links.map(x=>decodeURIComponent(x)).filter(x=>x.includes('/June ') && /201[89]|202[2-5]/.test(x))
+  const files=june.map(x=>x.split('/Past-Papers/').at(-1)!)
+  items.push(url.split('/').at(-2)!+' '+relevant.length+' answers '+(relevant[0]||'-')+' '+files.map(f=>f.replace(/^.*?Paper-/,'').replace(/\/(\w+)\/June 20(\d\d)(.*?) \1.pdf/,'-$1$2$3')).join(' '))
 }
+for (const [k,values] of reports) console.log('::notice::'+k+' '+values.join(' | ').replaceAll('%','%25'))
+const links=await index('https://old.mathsgenie.co.uk/papers.php')
+console.log('::notice::Genie '+links.filter(x=>/ans\.pdf/i.test(x)&&!/nov|jan|2020|2021/i.test(x)).map(x=>x.replace('https://old-asset.mathsgenie.co.uk/papers/','')).join(' '))
