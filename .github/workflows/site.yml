@@ -5,6 +5,11 @@ on:
     branches: [main]
   workflow_dispatch:
 
+# Keep main builds and deployments in order without blocking pull request checks.
+concurrency:
+  group: ${{ github.ref == 'refs/heads/main' && 'github-pages' || github.run_id }}
+  cancel-in-progress: false
+
 permissions:
   contents: read
 
@@ -26,15 +31,15 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm run test:browser
       - name: Verify third-party destinations before publication
-        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
         run: npm run check:links
       - uses: actions/upload-pages-artifact@v5
-        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
         with:
           path: dist
 
   deploy:
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     needs: test
     runs-on: ubuntu-latest
     permissions:

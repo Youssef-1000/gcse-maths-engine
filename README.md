@@ -39,10 +39,11 @@ For a manual production preview, run `npm run build` followed by `npm run previe
 
 ## GitHub Pages
 
-1. Before merging the site, set **Settings → Pages → Build and deployment → Source** to **GitHub Actions**. Serving the raw source from the branch root will leave the TypeScript uncompiled.
-2. Retain the existing custom domain if intended. Verify the Pages domain and DNS in GitHub. The build includes the repository's `CNAME`.
-3. After review and merge, select **Actions → Test and build → Run workflow** on `main`. The manual run checks the site and links before publishing `dist/`. PRs and ordinary pushes do not invoke the deployment job.
-4. Test a hard refresh at `#topic/equations` and start a practice set. Relative asset URLs and hash routing support both a custom domain and a project subdirectory.
+Every push to `main`, including a merged pull request, triggers **Test and build**. The workflow publishes `dist/` only after the unit tests, production build, browser tests and external link checks pass. Pull requests and runs on other branches cannot deploy.
+
+To redeploy manually, select **Actions → Test and build → Run workflow** and choose `main`. Automatic and manual runs on `main` share one concurrency group. An active run finishes before the next starts. If several changes arrive together, GitHub keeps the latest pending run.
+
+Keep **Settings → Pages → Build and deployment → Source** set to **GitHub Actions** and the custom domain set to `spawnpointmaths.com`. The build includes the repository’s `CNAME`. After deployment, refresh [the equations page](https://spawnpointmaths.com/#topic/equations) and start a practice set to check navigation.
 
 ## Development
 
