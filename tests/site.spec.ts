@@ -17,12 +17,35 @@ test('site title and link previews use the updated name and slogan', async ({ pa
     'content',
     'SpawnPoint Maths',
   )
-  await expect(page.locator('meta[name="description"]')).toHaveAttribute(
-    'content',
-    "Don't know where to begin? Start here.",
-  )
   for (const selector of ['property="og:description"', 'name="twitter:description"']) {
     await expect(page.locator(`meta[${selector}]`)).toHaveAttribute('content', 'Start here.')
+  }
+})
+
+test('creator credit and search metadata are available without JavaScript', async ({
+  browser,
+  baseURL,
+}) => {
+  const page = await browser.newPage({ javaScriptEnabled: false, baseURL })
+  try {
+    await page.goto('./')
+    await expect(page.getByRole('contentinfo')).toContainText('Created by Youssef Bentley')
+    await expect(page.locator('meta[name="author"]')).toHaveAttribute('content', 'Youssef Bentley')
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+      'content',
+      /Created by Youssef Bentley/,
+    )
+    const url = 'https://spawnpointmaths.com/'
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', url)
+    const data = await page.locator('script[type="application/ld+json"]').textContent()
+    expect(JSON.parse(data!)).toMatchObject({
+      '@type': 'WebSite',
+      name: 'SpawnPoint Maths',
+      url,
+      creator: { '@type': 'Person', name: 'Youssef Bentley' },
+    })
+  } finally {
+    await page.close()
   }
 })
 
