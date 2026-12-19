@@ -64,14 +64,21 @@ test('homepage resource map loads with readable resource names', async ({ page }
   await page.locator('.resource-map img').evaluate((img: HTMLImageElement) => img.decode())
 })
 
-test('every dashboard has three options and recommends only the daily warm-up', async ({ page }) => {
+test('only Higher Plus adds Spicy Questions and every level recommends the daily warm-up', async ({
+  page,
+}) => {
   const level = page.getByLabel('Practice level')
   await expect(page.locator('nav a')).toHaveText(['Home', 'Topics', 'Exam papers'])
   for (let i = 0; i < 4; i++) {
     await page.locator('.level').nth(i).click()
     await expect(page.getByRole('heading', { name: 'What are you looking for today?' })).toBeVisible()
     await expect(level).toHaveValue(String(i))
-    await expect(page.locator('main h2')).toHaveText(['Daily warm-up', 'Topic support', 'Exam practice'])
+    await expect(page.locator('main h2')).toHaveText([
+      'Daily warm-up',
+      'Topic support',
+      'Exam practice',
+      ...(i === 3 ? ['Spicy Questions'] : []),
+    ])
     await expect(page.locator('nav a')).toHaveText(['Home', 'Dashboard', 'Topics', 'Exam papers'])
     const recommended = page.getByRole('link', { name: /Recommended/ })
     await expect(recommended).toBeVisible()
@@ -79,7 +86,13 @@ test('every dashboard has three options and recommends only the daily warm-up', 
     await page.locator('.brand').click()
   }
   await page.locator('.level').nth(3).click()
+  const spicy = page.getByRole('link', { name: /Spicy Questions.*1st Class Maths/ })
+  await expect(spicy).toBeVisible()
+  await expect(spicy).toHaveAttribute('href', 'https://www.1stclassmaths.com/spicy-questions')
+  await expect(spicy).toHaveAttribute('target', '_blank')
+  await expect(spicy).toHaveAttribute('rel', 'noopener noreferrer')
   await level.selectOption('1')
+  await expect(spicy).toHaveCount(0)
   await page.reload()
   await expect(level).toHaveValue('1')
   await page.getByText('Exam practice').click()
@@ -476,7 +489,7 @@ test('navigation works even if browser storage is blocked', async ({ page }) => 
 
 for (const colorScheme of ['light', 'dark'] as const) {
   test(`check accessible markup and responsive layouts in ${colorScheme} mode`, async ({ page }) => {
-    await page.emulateMedia({ colorScheme })
+    if (colorScheme === 'dark') await page.getByRole('button', { name: 'Switch to dark mode' }).click()
     await expect(page.locator('html')).toHaveAttribute('data-theme', colorScheme)
     for (const route of [
       'home',
@@ -491,6 +504,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
     ]) {
       await page.goto('./#' + route)
       await expect(page.locator('h1')).toBeVisible()
+      if (route === 'dashboard') await page.getByLabel('Practice level').selectOption('3')
       if (route === 'daily') await page.getByRole('button', { name: 'Check other days' }).click()
       await page.evaluate(() => document.fonts.ready)
       const { violations } = await new AxeBuilder({ page })
@@ -693,14 +707,16 @@ test('Foundation Plus compares both tiers and opens matching Edexcel Higher pape
   await expect(badges).toHaveText('0%')
 })
 
-test('theme follows the device until a student chooses and remembers an override', async ({ page }) => {
+test('light mode is the default on a dark device and an explicit choice survives reloads', async ({
+  page,
+}) => {
   const root = page.locator('html')
   await page.emulateMedia({ colorScheme: 'dark' })
-  await expect(root).toHaveCSS('color-scheme', 'dark')
-  await page.emulateMedia({ colorScheme: 'light' })
+  await page.reload()
   await expect(root).toHaveCSS('color-scheme', 'light')
   await page.getByRole('button', { name: 'Switch to dark mode' }).click()
   await page.locator('.level').first().click()
+  await page.emulateMedia({ colorScheme: 'light' })
   await expect(root).toHaveCSS('color-scheme', 'dark')
   await page.reload()
   await expect(root).toHaveCSS('color-scheme', 'dark')
