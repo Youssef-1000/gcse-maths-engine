@@ -11,10 +11,7 @@ test('June papers and schemes are unique public links with the correct tier, typ
         const papers = examPapers(board, year, tier)
         const first = board === 'OCR' && tier === 'Higher' ? 4 : 1
         const expected = [first, first + 1, first + 2].filter(
-          (n) =>
-            year !== '2019' ||
-            tier !== 'Foundation' ||
-            !((board === 'Pearson Edexcel' && n === 2) || (board === 'AQA' && n === 3)),
+          (n) => year !== '2019' || tier !== 'Foundation' || !(board === 'AQA' && n === 3),
         )
         assert.deepEqual(
           papers.map((p) => p.number),
@@ -35,10 +32,12 @@ test('June papers and schemes are unique public links with the correct tier, typ
           } else if (board === 'Pearson Edexcel') {
             assert.equal(code, '1MA1/' + number + tier[0])
             const id = code.toLowerCase().replace('/', '-')
-            assert.ok(paper.includes(id) && scheme.includes(id))
-            assert.match(paper, /-que-|-examination-paper-|-qp\./)
-            assert.match(scheme, /-rms-|-mark-scheme-|-ms\./)
-            assert.equal(source, Number(year) < 2023 ? 'Maths Genie' : board)
+            for (const link of [paper, scheme]) {
+              assert.ok(link.toLowerCase().replaceAll('_', '-').includes(id))
+            }
+            assert.match(paper, /[-_]que[-_]|-qp\./)
+            assert.match(scheme, /[-_]rms[-_]|-ms\./)
+            assert.equal(source, year === '2018' ? 'Maths Genie' : board)
           } else {
             assert.equal(code, '8300/' + number + tier[0])
             assert.ok(
@@ -51,7 +50,7 @@ test('June papers and schemes are unique public links with the correct tier, typ
       }
     }
   }
-  assert.equal(files.size, 212)
+  assert.equal(files.size, 214)
 })
 
 test('AQA June 2025 Foundation paper 1 uses the published 83001F QP and MS assets', () => {
@@ -95,7 +94,7 @@ test('GCSE model answers match the published board, tier, paper and June series'
       }
     }
   }
-  assert.equal(files.size, 70)
+  assert.equal(files.size, 71)
 })
 
 test('Edexcel IGCSE papers stay within one specification, tier and regional variant', () => {

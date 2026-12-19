@@ -1,4 +1,4 @@
-import { useRef, useState } from 'preact/hooks'
+import { useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { ArrowUpRight, Info, BookOpen } from 'lucide-preact'
 import type { Level } from '../engine/index.ts'
 import { edexcelPapers, edexcelSessions, sharedJuneYear } from './edexcel'
@@ -78,6 +78,11 @@ export function Papers({ level }: { level: Level }) {
   const initialTier = level >= 2 ? 'Higher' : 'Foundation'
   const [gcseTier, setGcseTier] = useState<Tier>(initialTier)
   const [igcseTier, setIgcseTier] = useState<Tier>(initialTier)
+  // Switching level suggests a fresh tier without resetting the chosen exam or year.
+  useLayoutEffect(() => {
+    setGcseTier(initialTier)
+    setIgcseTier(initialTier)
+  }, [level])
   const tier = international ? igcseTier : gcseTier
   const setTier = international ? setIgcseTier : setGcseTier
   const [gcseYear, setGcseYear] = useState<string>(allYears)
@@ -98,6 +103,10 @@ export function Papers({ level }: { level: Level }) {
   })
   const options = [...new Set(sessions.map((session) => session.slice(-4)))]
   const yearFilter = options.includes(requestedYear) ? requestedYear : allYears
+  // Discard a hidden year when changing board or season, so it cannot reappear later.
+  useLayoutEffect(() => {
+    if (requestedYear !== yearFilter) setYear(yearFilter)
+  }, [requestedYear, yearFilter, setYear])
   const selectedSessions = sessions.filter(
     (session) => yearFilter === allYears || session.endsWith(yearFilter),
   )

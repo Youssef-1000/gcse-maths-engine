@@ -31,11 +31,12 @@ for (const board of boards) {
 for (const session of edexcelSessions) {
   for (const tier of tiers) {
     for (const item of edexcelPapers(session, tier)) {
-      // The regular paper checker already covers the original June pairs.
-      if (item.source !== pmt) continue
-      files.add(item.paper)
-      files.add(item.scheme)
       if (item.answer) files.add(item.answer.url)
+      // The paper checker covers the other hosts, including Pearson's November PDFs.
+      if (item.source === pmt) {
+        files.add(item.paper)
+        files.add(item.scheme)
+      }
     }
   }
 }

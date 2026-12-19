@@ -4,6 +4,7 @@ on:
     paths:
       - 'src/resources.ts'
       - 'src/exam-papers.ts'
+      - 'src/edexcel.ts'
       - 'scripts/check-papers.ts'
       - 'src/corbett-calendar.ts'
       - 'src/maths-genie.ts'

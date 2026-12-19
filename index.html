@@ -4,6 +4,20 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#ffffff" />
+    <script>
+      // Set the colour scheme before first paint, even on a slow connection.
+      (() => {
+        const root = document.documentElement
+        let choice
+        try {
+          choice = localStorage.getItem('spawnpointmaths.theme')
+        } catch {
+          // Private browsing can disable storage.
+        }
+        if (choice === 'dark' || choice === 'light') root.dataset.preference = choice
+        root.dataset.theme = root.dataset.preference || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+      })()
+    </script>
     <meta name="author" content="Youssef Bentley" />
     <meta
       name="description"

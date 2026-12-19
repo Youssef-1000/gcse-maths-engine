@@ -8,10 +8,11 @@ export const years = ['2025', '2024', '2023', '2022', '2019', '2018'] as const
 export type ExamYear = (typeof years)[number]
 export type Tier = 'Foundation' | 'Higher'
 
-const hosts = {
+export const hosts = {
   AQA: 'https://cdn.sanity.io/files/p28bar15/green/',
   OCR: 'https://www.ocr.org.uk/Images/',
   Pearson: 'https://qualifications.pearson.com/content/dam/pdf/GCSE/Mathematics/2015/Exam-materials/',
+  PearsonLegacy: 'https://qualifications.pearson.com/content/dam/pdf/GCSE/mathematics/2015/exam-materials/',
   Genie: 'https://assets.mathsgenie.co.uk/past-papers/',
 } as const
 
@@ -60,28 +61,29 @@ const archive: Record<Board, Record<ExamYear, Series>> = {
       ],
     },
     2022: {
-      host: 'Genie',
+      host: 'PearsonLegacy',
       Foundation: [
-        ['1MA1/1F', '01a-1ma1-1f-may-2022-examination-paper-pdf.pdf', '01c-1ma1-1f-may-2022-mark-scheme-pdf.pdf'],
-        ['1MA1/2F', '02a-1ma1-2f-june-2022-examination-paper-fixed.pdf', '02c-1ma1-2f-may-2022-mark-scheme-pdf.pdf'],
-        ['1MA1/3F', '03a-1ma1-3f-june-2022-examination-paper-pdf.pdf', '03c-1ma1-3f-june-2022-mark-scheme-pdf.pdf'],
+        ['1MA1/1F', '1ma1-1f-que-20220521.pdf', '1ma1-1f-rms-20220825.pdf'],
+        ['1MA1/2F', '1ma1-2f-que-20220608.pdf', '1ma1-2f-rms-20220825.pdf'],
+        ['1MA1/3F', '1ma1-3f-que-20220614.pdf', '1ma1-3f-rms-20220825.pdf'],
       ],
       Higher: [
-        ['1MA1/1H', '04a-1ma1-1h-may-2022-examination-paper-pdf.pdf', '04c-1ma1-1h-june-2022-mark-scheme-pdf.pdf'],
-        ['1MA1/2H', '05a-1ma1-2h-june2022-examination-paper-fixed.pdf', '05c-1ma1-2h-june-2022-mark-scheme-pdf.pdf'],
-        ['1MA1/3H', '06a-1ma1-3h-june-2022-examination-paper-pdf.pdf', '06c-1ma1-3h-june-2022-mark-scheme-pdf.pdf'],
+        ['1MA1/1H', '1ma1-1h-que-20220521.pdf', '1ma1-1h-rms-20220825.pdf'],
+        ['1MA1/2H', '1ma1-2h-que-20220608.pdf', '1ma1-2h-rms-20220825.pdf'],
+        ['1MA1/3H', '1ma1-3h-que-20220614.pdf', '1ma1-3h-rms-20220825.pdf'],
       ],
     },
     2019: {
-      host: 'Genie',
+      host: 'PearsonLegacy',
       Foundation: [
-        ['1MA1/1F', '1ma1-1f-que-20190522.pdf', '1ma1-1f-rms-20190522.pdf'],
-        ['1MA1/3F', '1ma1-3f-que-20190522.pdf', '1ma1-3f-rms-20190522.pdf'],
+        ['1MA1/1F', '1MA1_1F_que_20190522.pdf', '1MA1_1F_rms_20190822.pdf'],
+        ['1MA1/2F', '1MA1_2F_que_20190607.pdf', '1ma1-2f-rms-20190822.pdf'],
+        ['1MA1/3F', '1MA1_3F_que_20190612.pdf', '1MA1_3F_rms_20190822.pdf'],
       ],
       Higher: [
-        ['1MA1/1H', 'W4QH3gBI_1ma1-1h-que-20190522.pdf', 'yik0HDDb_1ma1-1h-rms-20190822.pdf'],
-        ['1MA1/2H', '1ma1-2h-que-20190607.pdf', '1ma1-2h-rms-20190822.pdf'],
-        ['1MA1/3H', '1ma1-3h-que-20190612.pdf', '1ma1-3h-rms-20190822.pdf'],
+        ['1MA1/1H', '1MA1_1H_que_20190522.pdf', '1MA1_1H_rms_20190822.pdf'],
+        ['1MA1/2H', '1MA1_2H_que_20190607.pdf', '1MA1_2H_rms_20190822.pdf'],
+        ['1MA1/3H', '1MA1_3H_que_20190612.pdf', '1MA1_3H_rms_20190822.pdf'],
       ],
     },
     2018: {
