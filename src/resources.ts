@@ -6,7 +6,7 @@ export type Resource = {
   url: string
   topic: string
   difficulty: string
-  type: 'daily' | 'booklets' | 'lessons' | 'tool' | 'papers' | 'terms'
+  type: 'daily' | 'booklets' | 'lessons' | 'tool' | 'challenge' | 'papers' | 'terms'
   attribution: string
   terms: string
   expectedTitle: RegExp
@@ -65,6 +65,18 @@ export const registry: Resource[] = [
     terms: linkOnly,
     expectedTitle: /Maths Genie/i,
     verified: '2026-12-14',
+  },
+  {
+    title: 'Spicy Questions',
+    provider: '1st Class Maths',
+    url: 'https://www.1stclassmaths.com/',
+    topic: 'Mixed',
+    difficulty: 'Higher Plus',
+    type: 'challenge',
+    attribution: '1st Class Maths',
+    terms: linkOnly,
+    expectedTitle: /1st\s*class\s*maths/i,
+    verified: null,
   },
   {
     title: 'Graphing calculator',

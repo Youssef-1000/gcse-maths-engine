@@ -78,6 +78,15 @@ async function checkCalendar(html: string) {
 for (const resource of registry) {
   try {
     const { html, title } = await checkPage(resource.url, resource.expectedTitle)
+    // Review the direct destination from the provider directory before enabling the card.
+    if (resource.type === 'challenge' && !resource.verified) {
+      const candidates = [...destinations(html)].filter((href) =>
+        /^https:\/\/www\.1stclassmaths\.com\/[a-z0-9-]*spic[a-z0-9-]*$/i.test(href),
+      )
+      if (candidates.length !== 1) throw Error('Review Spicy Questions directory link: ' + candidates.join(', '))
+      const page = await checkPage(candidates[0], /spic/i)
+      report(true, `PASS ${resource.provider} / ${page.title} – ${candidates[0]}`)
+    }
     if (resource.type === 'booklets') {
       const lessons = checkTopics(html)
       for (const [name, url] of lessons) {
