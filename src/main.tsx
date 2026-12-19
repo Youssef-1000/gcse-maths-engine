@@ -21,16 +21,6 @@ function ThemeButton() {
   const root = document.documentElement
   const [dark, setDark] = useState(root.dataset.theme === 'dark')
 
-  useEffect(() => {
-    const system = window.matchMedia('(prefers-color-scheme: dark)')
-    function sync() {
-      if (!root.dataset.preference) setDark(system.matches)
-    }
-    sync()
-    system.addEventListener('change', sync)
-    return () => system.removeEventListener('change', sync)
-  }, [])
-
   useLayoutEffect(() => {
     root.dataset.theme = dark ? 'dark' : 'light'
     const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')
@@ -40,7 +30,6 @@ function ThemeButton() {
   const label = dark ? 'Switch to light mode' : 'Switch to dark mode'
   function toggle() {
     const choice = dark ? 'light' : 'dark'
-    root.dataset.preference = choice
     setDark(!dark)
     try {
       localStorage.setItem('spawnpointmaths.theme', choice)

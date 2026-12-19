@@ -69,14 +69,14 @@ export const registry: Resource[] = [
   {
     title: 'Spicy Questions',
     provider: '1st Class Maths',
-    url: 'https://www.1stclassmaths.com/',
+    url: 'https://www.1stclassmaths.com/spicy-questions',
     topic: 'Mixed',
     difficulty: 'Higher Plus',
     type: 'challenge',
     attribution: '1st Class Maths',
     terms: linkOnly,
-    expectedTitle: /1st\s*class\s*maths/i,
-    verified: null,
+    expectedTitle: /Spicy Questions.*1st Class Maths/i,
+    verified: '2026-12-19',
   },
   {
     title: 'Graphing calculator',

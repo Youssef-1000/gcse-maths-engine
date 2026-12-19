@@ -23,6 +23,13 @@
 .action:hover { border-color: var(--color); box-shadow: 0 4px 14px #10294310 }
 .badge { display: inline-grid; place-items: center; width: 46px; height: 46px; background: var(--pale); border-radius: 13px; color: var(--color) }
 .dashboard-cards { margin-top: 36px }
+.dashboard-cards:has(> :nth-child(4)) .action p { text-wrap: balance }
+@media (min-width: 701px) {
+  .dashboard-cards:has(> :nth-child(4)) { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+}
+@media (min-width: 1160px) {
+  .dashboard-cards:has(> :nth-child(4)) { grid-template-columns: repeat(4, minmax(0, 1fr)) }
+}
 .warmup {
   --color: #925b00;
   --pale: #ffe9a2;

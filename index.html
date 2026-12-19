@@ -7,15 +7,13 @@
     <script>
       // Set the colour scheme before first paint, even on a slow connection.
       (() => {
-        const root = document.documentElement
-        let choice
+        let theme = 'light'
         try {
-          choice = localStorage.getItem('spawnpointmaths.theme')
+          if (localStorage.getItem('spawnpointmaths.theme') === 'dark') theme = 'dark'
         } catch {
           // Private browsing can disable storage.
         }
-        if (choice === 'dark' || choice === 'light') root.dataset.preference = choice
-        root.dataset.theme = root.dataset.preference || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+        document.documentElement.dataset.theme = theme
       })()
     </script>
     <meta name="author" content="Youssef Bentley" />
