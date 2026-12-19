@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { appearances, reviewedSeries, seriesTags, seriesTiers } from '../src/appearances.ts'
+import { appearances, reviewedSeries, seriesTiers } from '../src/appearances.ts'
+import { questionTopics } from '../src/question-topics.ts'
 import { genieTopics, orderedGrades } from '../src/maths-genie.ts'
 import { edexcelSessions, edexcelPapers } from '../src/edexcel.ts'
 
@@ -47,8 +48,16 @@ test('15 Edexcel GCSE series have unique 1MA1 papers and mark schemes in chronol
             )
           }
         } else {
-          assert.ok(session.startsWith('June'))
-          assert.ok(['Maths Genie', 'Pearson Edexcel'].includes(source))
+          assert.equal(source, session === 'June 2018' ? 'Maths Genie' : 'Pearson Edexcel')
+          if (source === 'Pearson Edexcel') {
+            for (const [url, kind] of [
+              [paper, 'que'],
+              [scheme, '(?:rms|msc)'],
+            ]) {
+              assert.equal(new URL(url).hostname, 'qualifications.pearson.com')
+              assert.match(url, new RegExp(`/1ma1[-_]${id}[-_]${kind}[-_][0-9]{8}[.]pdf$`, 'i'))
+            }
+          }
         }
         if (session === 'November 2020' || session === 'June 2025') assert.equal(answer, undefined)
         else {
@@ -63,40 +72,82 @@ test('15 Edexcel GCSE series have unique 1MA1 papers and mark schemes in chronol
   assert.equal(answers.size, 78)
 })
 
-test('the sample contains only the 78 tagged Edexcel papers, in paper order', () => {
-  assert.deepEqual(
-    reviewedSeries,
-    edexcelSessions.filter((s) => s !== 'November 2017' && s !== 'November 2019'),
-  )
+test('every reviewed paper has one entry per numbered question, in paper order', () => {
+  // Last numbered question in each Pearson paper, 1F, 2F, 3F, 1H, 2H, 3H.
+  const lengths = {
+    'June 2025': [26, 29, 30, 17, 23, 23],
+    'November 2024': [26, 28, 27, 20, 22, 23],
+    'June 2024': [28, 28, 29, 23, 22, 21],
+    'November 2023': [27, 30, 29, 22, 21, 24],
+    'June 2023': [31, 28, 28, 24, 24, 24],
+    'November 2022': [26, 26, 30, 24, 24, 26],
+    'June 2022': [30, 28, 30, 21, 22, 22],
+    'November 2021': [28, 28, 28, 22, 21, 23],
+    'November 2020': [30, 29, 29, 23, 22, 21],
+    'November 2019': [29, 30, 30, 22, 25, 24],
+    'June 2019': [29, 29, 30, 22, 20, 23],
+  }
+  assert.deepEqual(reviewedSeries, Object.keys(lengths))
+  let total = 0
   for (const session of reviewedSeries) {
-    for (const tier of ['Foundation', 'Higher'] as const) {
-      const rows = seriesTags[session][tier]
-      assert.equal(rows.length, 3)
-      for (const row of rows) {
-        const codes = row.split(' ')
-        assert.equal(new Set(codes).size, codes.length)
-        for (const code of codes) assert.ok(topic(code), code)
-      }
+    const { Foundation, Higher } = questionTopics[session]
+    const papers = [...Foundation, ...Higher].map((row) => row.split(' '))
+    assert.deepEqual(
+      papers.map((row) => row.length),
+      lengths[session],
+      session,
+    )
+    for (const entry of papers.flat()) {
+      total++
+      if (entry === '-') continue
+      const codes = entry.split(',')
+      assert.equal(new Set(codes).size, codes.length)
+      for (const code of codes) assert.ok(topic(code), code)
     }
   }
+  assert.equal(total, 1683)
 })
 
-test('each series counts once per tier, including separate June and November sittings', () => {
+test('multi-skill questions and shared papers have consistent tags', () => {
+  // Venn diagrams and conditional probability in the same question.
+  assert.equal(questionTopics['June 2025'].Higher[2].split(' ')[17], '5.23,7.17')
+  // Recognising a radius or diameter alone does not test area or circumference.
+  assert.equal(questionTopics['June 2023'].Foundation[0].split(' ')[5], '-')
+  // November 2019 2F has non-standard PDF text encoding. The graphs in Q25 are also 2H Q5.
+  const session = questionTopics['November 2019']
+  assert.equal(session.Foundation[1].split(' ')[24], '5.10')
+  assert.deepEqual(
+    session.Foundation[1].split(' ').slice(20, 29),
+    session.Higher[1].split(' ').slice(0, 9),
+  )
+})
+
+test('each series counts once per tier across all papers and questions', () => {
   const result = appearances(topic('4.3'), 'Foundation')
-  assert.equal(result.total, 13)
-  assert.equal(result.percentage, 92)
-  assert.deepEqual(result.matches.slice(0, 3), [
-    { session: 'June 2025', indices: [0, 1] },
-    { session: 'November 2024', indices: [2] },
-    { session: 'June 2024', indices: [1, 2] },
-  ])
-  assert.equal(appearances(topic('7.10'), 'Higher').percentage, 31)
+  assert.equal(result.percentage, 100)
+  assert.deepEqual(result.matches[0], {
+    session: 'June 2025',
+    papers: [
+      { index: 0, questions: [19] },
+      { index: 1, questions: [20] },
+    ],
+  })
+  assert.deepEqual(appearances(topic('1.12'), 'Foundation').matches[0], {
+    session: 'June 2025',
+    papers: [{ index: 2, questions: [9, 28] }],
+  })
   for (const entry of genieTopics) {
     for (const tier of ['Foundation', 'Higher'] as const) {
       const { matches, total, percentage } = appearances(entry, tier)
-      assert.equal(total, 13)
-      assert.equal(new Set(matches.map((m) => m.session)).size, matches.length)
-      assert.equal(percentage, Math.round((matches.length * 100) / total))
+      assert.equal(total, 11)
+      const expected = reviewedSeries.filter((session) =>
+        questionTopics[session][tier].some((row) => row.split(/[ ,]/).includes(entry.code)),
+      )
+      assert.deepEqual(
+        matches.map((m) => m.session),
+        expected,
+      )
+      assert.equal(percentage, Math.round((expected.length * 100) / total))
     }
   }
 })
@@ -109,8 +160,8 @@ test('the selected level sets tiers for every grade, including topics outside th
   assert.equal(appearances(topic('7.1'), 'Foundation').percentage, 0)
   assert.equal(appearances(topic('7.16'), 'Higher').percentage, 100)
   assert.equal(appearances(topic('3.5'), 'Higher').percentage, 100)
-  assert.equal(appearances(topic('1.12'), 'Higher').percentage, 0)
-  assert.equal(appearances(topic('1.12'), 'Foundation').percentage, 62)
+  assert.equal(appearances(topic('1.12'), 'Higher').percentage, 27)
+  assert.equal(appearances(topic('1.12'), 'Foundation').percentage, 73)
 })
 
 test('grade groups start at the chosen level then wrap, except Higher Plus descends', () => {

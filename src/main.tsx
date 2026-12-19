@@ -1,6 +1,6 @@
 import { render } from 'preact'
-import { useEffect, useRef, useState } from 'preact/hooks'
-import { ChevronDown, LayoutDashboard, Menu, Search, X } from 'lucide-preact'
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
+import { ChevronDown, LayoutDashboard, Menu, Moon, Search, Sun, X } from 'lucide-preact'
 import mark from './assets/mark.svg'
 import { Home } from './Home'
 import { topics, type Level } from '../engine/index.ts'
@@ -15,6 +15,46 @@ import { Daily } from './Daily'
 import { Diagnostic } from './Quiz'
 import './styles.css'
 import './study.css'
+import './dark.css'
+
+function ThemeButton() {
+  const root = document.documentElement
+  const [dark, setDark] = useState(root.dataset.theme === 'dark')
+
+  useEffect(() => {
+    const system = window.matchMedia('(prefers-color-scheme: dark)')
+    function sync() {
+      if (!root.dataset.preference) setDark(system.matches)
+    }
+    sync()
+    system.addEventListener('change', sync)
+    return () => system.removeEventListener('change', sync)
+  }, [])
+
+  useLayoutEffect(() => {
+    root.dataset.theme = dark ? 'dark' : 'light'
+    const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')
+    if (meta) meta.content = dark ? '#0c1929' : '#ffffff'
+  }, [dark])
+
+  const label = dark ? 'Switch to light mode' : 'Switch to dark mode'
+  function toggle() {
+    const choice = dark ? 'light' : 'dark'
+    root.dataset.preference = choice
+    setDark(!dark)
+    try {
+      localStorage.setItem('spawnpointmaths.theme', choice)
+    } catch {
+      // Keep the choice for this visit, including when the header remounts.
+    }
+  }
+
+  return (
+    <button class="icon theme" type="button" title={label} aria-label={label} onClick={toggle}>
+      {dark ? <Sun size={21} aria-hidden="true" /> : <Moon size={21} aria-hidden="true" />}
+    </button>
+  )
+}
 
 function Header({ route, chosen }: { route: string; chosen: boolean }) {
   const [open, setOpen] = useState(false)
@@ -59,11 +99,24 @@ function Header({ route, chosen }: { route: string; chosen: boolean }) {
             </a>
           ))}
         </nav>
-        <a class="search" href="#search" aria-label="Search topics">
-          <Search size={19} />
-          <span>Search topics</span>
-          <kbd>/</kbd>
-        </a>
+        <div class="header-tools">
+          <a
+            class="search"
+            href="#search"
+            aria-label="Search topics"
+            onClick={(e) => {
+              if (route === 'search') {
+                e.preventDefault()
+                document.querySelector<HTMLInputElement>('.find input')?.focus()
+              }
+            }}
+          >
+            <Search size={19} />
+            <span>Search topics</span>
+            <kbd>/</kbd>
+          </a>
+          <ThemeButton />
+        </div>
       </div>
     </header>
   )
@@ -117,10 +170,14 @@ function StudyPage({ page, slug, study }: { page: string; slug: string; study: S
         <p role="status">Browser storage unavailable. Your level will last for this visit.</p>
       )}
       {page === 'dashboard' && <Dashboard level={level} />}
-      {page === 'exam' && <Papers key={level} level={level} />}
+      {page === 'exam' && <Papers level={level} />}
       {(page === 'topics' || page === 'search') && <Topics level={level} search={page === 'search'} />}
       {(page === 'topic' || page === 'drill') &&
-        (topic ? <TopicPage key={topic.code} level={level} topic={topic} /> : <Topics level={level} search={false} />)}
+        (topic ? (
+          <TopicPage key={topic.code} level={level} topic={topic} />
+        ) : (
+          <Topics level={level} search={false} />
+        ))}
       {page === 'daily' && <Daily level={level} />}
       {page === 'diagnostic' && <Diagnostic study={study} />}
     </div>

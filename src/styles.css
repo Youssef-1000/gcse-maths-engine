@@ -6,7 +6,14 @@
 }
 :root {
   font-family: 'DM Sans', system-ui, sans-serif;
-  color: #102943;
+  color: var(--ink);
+  color-scheme: light;
+  background: var(--page);
+  --page: #fff;
+  --surface: #fff;
+  --on-teal: #fff;
+  --hover: #035f58;
+  --focus: #005ac6;
   --ink: #102943;
   --body: #40566b;
   --teal: #00796f;
@@ -30,14 +37,17 @@ h1, h2, h3 { text-wrap: balance; line-height: 1.18 }
 h1 { font-size: clamp(32px, 3.4vw, 46px); letter-spacing: -.045em }
 h2 { font-size: clamp(26px, 2.45vw, 34px); letter-spacing: -.043em }
 h3 { font-size: 21px; letter-spacing: -.032em }
-:focus-visible { outline: 3px solid #005ac6; outline-offset: 4px }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px }
 svg { flex-shrink: 0 }
 .wrap { width: min(84%, 1184px); margin: auto }
 .row, .topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px }
-.skip { position: fixed; left: -100%; z-index: 10; padding: 14px; background: white }
+.skip { position: fixed; left: -100%; z-index: 10; padding: 14px; background: var(--surface) }
 .skip:focus { top: 8px; left: 8px }
-header { position: relative; z-index: 2; background: #fff; border-bottom: 1px solid #0a416010 }
+header { position: relative; z-index: 2; background: var(--page); border-bottom: 1px solid #0a416010 }
 .topbar { height: 76px }
+.header-tools { display: flex; align-items: center; gap: 10px }
+.theme { color: var(--body) }
+.theme:hover { color: var(--teal) }
 .brand { display: inline-flex; align-items: center; font-size: 23px; font-weight: 840; letter-spacing: -.054em }
 .brand img { width: 39px; margin-right: 8px }
 .brand span { color: var(--teal); margin-left: .22em }
@@ -47,7 +57,7 @@ nav a { position: relative; font-weight: 620; font-size: 16px; height: 100% }
 nav a[aria-current], nav a:hover, .search:hover { color: var(--teal) }
 nav a[aria-current]::after { content: ''; position: absolute; left: 0; bottom: 18px; height: 3px; width: 100%; border-radius: 3px; background: #07988b }
 .search { gap: 10px; font-size: 15px; color: #495f71; border: 1px solid #d5e1e6; padding: 10px 12px 10px 15px; border-radius: 12px; background: #f9fbfc; font-weight: 500 }
-kbd { margin-left: 17px; font: 14px 'DM Sans', sans-serif; color: #657885; background: white; border-radius: 5px; border: 1px solid #d6dfe4; width: 22px; line-height: 21px; text-align: center }
+kbd { margin-left: 17px; font: 14px 'DM Sans', sans-serif; color: #657885; background: var(--surface); border-radius: 5px; border: 1px solid #d6dfe4; width: 22px; line-height: 21px; text-align: center }
 .icon { width: 42px; height: 42px; border-radius: 12px; flex-shrink: 0 }
 .icon:hover { background: var(--light) }
 .toggle { display: none }
@@ -123,15 +133,15 @@ kbd { margin-left: 17px; font: 14px 'DM Sans', sans-serif; color: #657885; backg
 .diagnostic-callout img { width: 126px; margin-left: 3px }
 .diagnostic-callout h3 { font-size: clamp(20px, 1.65vw, 24px); margin-bottom: 6px; font-weight: 760 }
 .diagnostic-callout p { font-size: 16px; line-height: 1.48 }
-.button { background: var(--teal); color: white; min-height: 50px; padding: 12px 23px; border-radius: 12px; font-weight: 700; gap: 13px }
-.button:hover { background: #035f58 }
+.button { background: var(--teal); color: var(--on-teal); min-height: 50px; padding: 12px 23px; border-radius: 12px; font-weight: 700; gap: 13px }
+.button:hover { background: var(--hover) }
 .diagnostic-callout .button { margin-left: auto; flex-shrink: 0 }
 .home-purpose { max-width: 740px; padding-bottom: 48px; text-align: center; text-wrap: pretty }
 .home-purpose h2 { font-size: clamp(23px, 2.1vw, 30px) }
 .home-purpose h2 span { color: var(--teal) }
 .home-purpose p { margin-top: 12px; line-height: 1.7 }
 footer { border-top: 1px solid var(--line); padding: 25px 0; color: #566b7d; font-size: 14px }
-dialog { color: inherit; width: min(92%,530px); border: none; border-radius: 20px; padding: 0; box-shadow: 0 28px 80px #00263835 }
+dialog { color: inherit; background: var(--surface); overscroll-behavior: contain; width: min(92%,530px); border: none; border-radius: 20px; padding: 0; box-shadow: 0 28px 80px #00263835 }
 dialog::backdrop { background: #10294365 }
 .modal-body { padding: 26px }
 .modal-body h2 { font-size: 26px }
@@ -148,8 +158,8 @@ dialog::backdrop { background: #10294365 }
 @media (max-width: 920px) {
   .topbar { height: 70px; gap: 10px }
   .toggle { display: inline-flex; order: 1 }
-  .search { margin-left: auto }
-  nav { display: none; position: absolute; top: 100%; background: white; width: 100%; left: 0; height: auto; padding: 12px 5% 20px; box-shadow: 0 20px 25px #143c4b17 }
+  .header-tools { margin-left: auto; gap: 4px }
+  nav { display: none; position: absolute; top: 100%; background: var(--surface); width: 100%; left: 0; height: auto; padding: 12px 5% 20px; box-shadow: 0 20px 25px #143c4b17 }
   nav.open { display: grid; gap: 0; justify-content: stretch }
   nav a { justify-content: start; padding: 13px }
   nav a[aria-current]::after { width: 3px; height: 50%; bottom: 25% }
@@ -181,7 +191,8 @@ dialog::backdrop { background: #10294365 }
   .home-purpose { text-align: left; padding-bottom: 32px }
 }
 @media (max-width: 540px) {
-  .topbar { height: 64px; gap: 4px }
+  .topbar { height: 64px; gap: 0 }
+  .header-tools { gap: 0 }
   .brand { font-size: 19px }
   .brand img { width: 31px; margin-right: 5px }
   .search { background: transparent; border: none }
@@ -203,6 +214,8 @@ dialog::backdrop { background: #10294365 }
   .help { font-size: 11px }
   .level { --pad: 10px }
   .brand { font-size: 17px }
+  .topbar .icon, .search { width: 36px }
+  .brand img { width: 27px }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important }

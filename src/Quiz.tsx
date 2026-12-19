@@ -116,6 +116,10 @@ function Results({ study, retry, answers }: { study: Study; retry: () => void; a
   const skipped = answers.filter((r) => !r.value).length
   const suggested = recommend(score)
   const first = questions.find((_, i) => !answers[i].correct)
+  // Opening a resource should never silently change a previously chosen level.
+  function explore() {
+    if (!study.chosen) study.select(suggested)
+  }
   const skillName = (q: Question) => catalog[q.topic].skills[q.level]
   const skills = (correct: boolean) =>
     questions.filter((_, i) => !!answers[i].value && answers[i].correct === correct).map(skillName)
@@ -129,7 +133,7 @@ function Results({ study, retry, answers }: { study: Study; retry: () => void; a
         <p>
           {skipped === questions.length
             ? 'With no answers yet, start with the basics and see how they feel.'
-            : `You answered ${score} of 12 correctly. The ${levels[suggested].name} starting range is ${bands[suggested]} correct.`}{' '}
+            : `You answered ${score} of ${questions.length} correctly. The ${levels[suggested].name} starting range is ${bands[suggested]} correct.`}{' '}
           {levels[suggested].focus}
         </p>
         <p>
@@ -161,12 +165,12 @@ function Results({ study, retry, answers }: { study: Study; retry: () => void; a
           <a
             class="text-button"
             href={'#topic/' + catalog[first.topic].codes[first.level]}
-            onClick={() => study.select(first.level)}
+            onClick={explore}
           >
             Review {skillName(first)} on Maths Genie <ChevronRight size={17} />
           </a>
         ) : (
-          <a class="text-button" href="#topics" onClick={() => study.select(suggested)}>
+          <a class="text-button" href="#topics" onClick={explore}>
             Explore more topics <ArrowRight size={18} />
           </a>
         )}
@@ -182,11 +186,7 @@ function Results({ study, retry, answers }: { study: Study; retry: () => void; a
             <p class="question">{q.prompt}</p>
             {answers[i].value && <p>Your answer: {answers[i].value}</p>}
             <Solution q={q} />
-            <a
-              class="text-button"
-              href={'#topic/' + catalog[q.topic].codes[q.level]}
-              onClick={() => study.select(q.level)}
-            >
+            <a class="text-button" href={'#topic/' + catalog[q.topic].codes[q.level]} onClick={explore}>
               Practise on Maths Genie <ChevronRight size={17} />
             </a>
           </details>

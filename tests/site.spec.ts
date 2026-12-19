@@ -253,7 +253,7 @@ test('every level offers the full Maths Genie list with its own recommended grou
     ['Grade 8/9'],
   ].entries()) {
     await page.getByLabel('Practice level').selectOption(String(level))
-    await expect(page.locator('button.topic-row')).toHaveCount(133)
+    await expect(page.locator('button.topic-row')).toHaveCount(134)
     const order = ['12345678', '45678123', '67812345', '87654321'][level]
     await expect(page.locator('.grade-heading h2')).toHaveText(
       [...order].map((g) => (g === '8' ? 'Grade 8/9' : 'Grade ' + g)),
@@ -266,9 +266,13 @@ test('every level offers the full Maths Genie list with its own recommended grou
   }
   await filter.selectOption('5')
   await expect(page.locator('.grade-heading h2')).toHaveText(['Grade 5'])
-  await expect(
-    page.getByRole('link', { name: /Midpoint of a Line Segment.*Lesson only/ }),
-  ).toHaveAttribute('href', 'https://old.mathsgenie.co.uk/mid-point.php')
+  await page.getByRole('button', { name: /Midpoint of a Line Segment.*Lesson only/ }).click()
+  await expect(page.getByRole('link', { name: 'Open lesson' })).toHaveAttribute(
+    'href',
+    'https://old.mathsgenie.co.uk/mid-point.php',
+  )
+  await expect(page.getByRole('dialog')).toContainText('Past series appearances')
+  await page.keyboard.press('Escape')
   await page.getByRole('button', { name: /Grade 5 Writing a Ratio/ }).click()
   await page.getByLabel('Booklet').selectOption('1')
   await expect(page.getByRole('link', { name: 'Questions' })).toHaveAttribute(
@@ -328,12 +332,14 @@ test('retired drill bookmarks and diagnostic review open relevant Maths Genie ch
     'href',
     /3-solving-one-step-equations\.pdf$/,
   )
+  await page.getByLabel('Practice level').selectOption('3')
   await page.goto('./#diagnostic')
   await page.getByLabel('Your answer').fill('1/0')
   await page.getByText('Next question').click()
   await expect(page.getByRole('alert')).toBeVisible()
   for (let i = 0; i < 12; i++) await page.getByRole('button', { name: 'Skip' }).click()
   await page.getByRole('link', { name: /Review Percentages/ }).click()
+  await expect(page.getByLabel('Practice level')).toHaveValue('3')
   await expect(page.getByRole('link', { name: 'Questions' })).toHaveAttribute(
     'href',
     /3-percentages\.pdf$/,
@@ -421,11 +427,9 @@ test('the Edexcel shortcut and paired PDF links follow all the exam filters', as
   await expect(paper).toHaveCount(0)
   await page.getByLabel('Year').selectOption('2019')
   await page.getByLabel('Exam tier').selectOption('Foundation')
-  await expect(page.locator('.archive')).toContainText('via Maths Genie')
-  await expect(page.locator('.paper-link')).toContainText([
-    '1MA1/2F · via Physics & Maths Tutor',
-    '1MA1/3F · via Maths Genie',
-  ])
+  await expect(page.locator('.paper-link')).toContainText(['1MA1/2F', '1MA1/3F'])
+  await expect(page.locator('.paper-link').first()).toHaveAttribute('href', /1MA1_2F_que_20190607.pdf$/)
+  await expect(page.locator('.scheme-link').first()).toHaveAttribute('href', /1ma1-2f-rms-20190822.pdf$/)
   await expect(page.locator('.archive')).not.toContainText('couldn’t verify both files')
 })
 
@@ -462,42 +466,51 @@ test('navigation works even if browser storage is blocked', async ({ page }) => 
     }),
   )
   await page.reload()
+  await page.getByRole('button', { name: 'Switch to dark mode' }).click()
   await page.locator('.level').first().click()
+  await expect(page.locator('html')).toHaveCSS('color-scheme', 'dark')
   await expect(page.getByText(/Browser storage unavailable/)).toBeVisible()
   await page.getByText('Topic support').click()
   await expect(page.getByRole('searchbox')).toBeVisible()
 })
 
-test('check accessible markup and responsive layouts', async ({ page }) => {
-  for (const route of [
-    'home',
-    'dashboard',
-    'topics',
-    'topic/ratio',
-    'drill/equations',
-    'diagnostic',
-    'exam',
-    'search',
-    'daily',
-  ]) {
-    await page.goto('./#' + route)
-    await expect(page.locator('h1')).toBeVisible()
-    if (route === 'daily') await page.getByRole('button', { name: 'Check other days' }).click()
-    await page.evaluate(() => document.fonts.ready)
-    const { violations } = await new AxeBuilder({ page })
-      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
-      .analyze()
-    expect
-      .soft(
-        violations.map((v) => [v.id, v.nodes.map((n) => n.target)]),
-        route,
-      )
-      .toEqual([])
-    expect
-      .soft(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), route)
-      .toBe(true)
-  }
-})
+for (const colorScheme of ['light', 'dark'] as const) {
+  test(`check accessible markup and responsive layouts in ${colorScheme} mode`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme })
+    await expect(page.locator('html')).toHaveAttribute('data-theme', colorScheme)
+    for (const route of [
+      'home',
+      'dashboard',
+      'topics',
+      'topic/ratio',
+      'drill/equations',
+      'diagnostic',
+      'exam',
+      'search',
+      'daily',
+    ]) {
+      await page.goto('./#' + route)
+      await expect(page.locator('h1')).toBeVisible()
+      if (route === 'daily') await page.getByRole('button', { name: 'Check other days' }).click()
+      await page.evaluate(() => document.fonts.ready)
+      const { violations } = await new AxeBuilder({ page })
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+        .analyze()
+      expect
+        .soft(
+          violations.map((v) => [v.id, v.nodes.map((n) => n.target)]),
+          route,
+        )
+        .toEqual([])
+      expect
+        .soft(
+          await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+          route,
+        )
+        .toBe(true)
+    }
+  })
+}
 
 test('students can skip everything, see an explanation and restart', async ({ page }) => {
   await page.goto('./#diagnostic')
@@ -616,24 +629,29 @@ test('whole grade labels and tier-specific frequencies follow Maths Genie topic 
     ),
   ).toBe(true)
   await page.getByText('How we counted').click()
-  await expect(page.locator('.appearance-note')).toContainText('13 Edexcel GCSE Maths series')
+  await expect(page.locator('.appearance-note')).toContainText('11 Edexcel GCSE Maths series')
   await page.getByRole('searchbox').fill('4.1')
   const row = page.getByRole('button', { name: /Grade 4 Compound Interest/ })
-  await expect(row.locator('.topic-percent')).toHaveText('62%')
+  await expect(row.locator('.topic-percent')).toHaveText('64%')
   await row.click()
   const dialog = page.getByRole('dialog')
-  await expect(dialog).toContainText('8 of 13 series')
+  await expect(dialog).toContainText('7 of 11 series')
   await expect(dialog.locator('.series-links strong')).toHaveText([
     'November 2024',
     'June 2024',
     'November 2023',
     'June 2023',
     'November 2022',
+    'June 2022',
     'June 2019',
-    'November 2018',
-    'June 2017',
   ])
-  await expect(dialog.locator('.series-links a').nth(1)).toHaveAttribute(
+  const evidence = dialog.locator('.series-links').nth(1)
+  await expect(evidence).toContainText('Paper 3 · Q25')
+  await expect(evidence.getByRole('link', { name: /^Mark scheme/ })).toHaveAttribute(
+    'href',
+    /1ma1-3f-rms-20240822.pdf$/,
+  )
+  await expect(evidence.getByRole('link', { name: /^Paper/ })).toHaveAttribute(
     'href',
     /1ma1-3f-que-20240611.pdf$/,
   )
@@ -641,9 +659,9 @@ test('whole grade labels and tier-specific frequencies follow Maths Genie topic 
   await page.getByLabel('Practice level').selectOption('2')
   await page.getByRole('searchbox').fill('Spheres and Cones')
   await expect(page.locator('.series-tier')).toHaveText('Higher papers')
-  await expect(page.locator('.topic-percent')).toHaveText('92%')
+  await expect(page.locator('.topic-percent')).toHaveText('91%')
   await page.getByLabel('Practice level').selectOption('0')
-  await expect(page.locator('.topic-percent')).toHaveText('15%')
+  await expect(page.locator('.topic-percent')).toHaveText('9%')
 })
 
 test('Foundation Plus compares both tiers and opens matching Edexcel Higher papers', async ({
@@ -653,9 +671,9 @@ test('Foundation Plus compares both tiers and opens matching Edexcel Higher pape
   await page.getByLabel('Practice level').selectOption('1')
   await page.getByRole('searchbox').fill('4.1')
   const badges = page.locator('.topic-percent')
-  await expect(badges).toHaveText(['F62%', 'H85%'])
-  await expect(badges.first()).toHaveAccessibleName(/Foundation.*8 of 13/)
-  await expect(badges.last()).toHaveAccessibleName(/Higher.*11 of 13/)
+  await expect(badges).toHaveText(['F64%', 'H91%'])
+  await expect(badges.first()).toHaveAccessibleName(/Foundation.*7 of 11/)
+  await expect(badges.last()).toHaveAccessibleName(/Higher.*10 of 11/)
   const colors = await badges.evaluateAll((nodes) =>
     nodes.map((el) => getComputedStyle(el).backgroundColor),
   )
@@ -665,12 +683,70 @@ test('Foundation Plus compares both tiers and opens matching Edexcel Higher pape
   const dialog = page.getByRole('dialog')
   await dialog.locator('summary').filter({ hasText: 'Higher' }).click()
   await expect(
-    dialog.getByRole('link', { name: /Paper 3, Pearson Edexcel November 2024 Higher/ }),
-  ).toHaveAttribute('href', /Paper-3H\/QP\/Nov%202024%20QP.pdf$/)
+    dialog.getByRole('link', { name: /^Paper 3 · Q12, Pearson Edexcel November 2024 Higher/ }),
+  ).toHaveAttribute('href', /1ma1-3h-que-20241112.pdf$/)
   await expect(dialog.locator('a[href*="ocr.org.uk"]')).toHaveCount(0)
   await page.keyboard.press('Escape')
   await page.getByRole('searchbox').fill('Histograms')
   await expect(badges).toHaveText(['F0%', 'H100%'])
   await page.getByLabel('Practice level').selectOption('0')
   await expect(badges).toHaveText('0%')
+})
+
+test('theme follows the device until a student chooses and remembers an override', async ({ page }) => {
+  const root = page.locator('html')
+  await page.emulateMedia({ colorScheme: 'dark' })
+  await expect(root).toHaveCSS('color-scheme', 'dark')
+  await page.emulateMedia({ colorScheme: 'light' })
+  await expect(root).toHaveCSS('color-scheme', 'light')
+  await page.getByRole('button', { name: 'Switch to dark mode' }).click()
+  await page.locator('.level').first().click()
+  await expect(root).toHaveCSS('color-scheme', 'dark')
+  await page.reload()
+  await expect(root).toHaveCSS('color-scheme', 'dark')
+  await page.emulateMedia({ colorScheme: 'dark' })
+  await page.getByRole('button', { name: 'Switch to light mode' }).click()
+  await page.reload()
+  await expect(root).toHaveCSS('color-scheme', 'light')
+})
+
+test('changing exam level keeps the chosen board, series, paper type and valid year', async ({
+  page,
+}) => {
+  await page.goto('./#exam')
+  await page.getByLabel('Exam board').selectOption('Pearson Edexcel')
+  await page.getByLabel('Exam series').selectOption('November')
+  await page.getByLabel('Year').selectOption('2020')
+  await page.getByLabel('Paper type').selectOption('Calculator')
+  await page.getByLabel('Practice level').selectOption('3')
+  await expect(page.getByLabel('Exam tier')).toHaveValue('Higher')
+  await expect(page.getByLabel('Exam board')).toHaveValue('Pearson Edexcel')
+  await expect(page.getByLabel('Exam series')).toHaveValue('November')
+  await expect(page.getByLabel('Year')).toHaveValue('2020')
+  await expect(page.locator('.paper-link')).toHaveCount(2)
+  await page.getByLabel('Exam series').selectOption('June')
+  await page.getByLabel('Exam series').selectOption('November')
+  await expect(page.getByLabel('Year')).toHaveValue('All years')
+})
+
+test('topic search understands common synonyms, symbols and exact codes', async ({ page }) => {
+  await page.goto('./#search')
+  const field = page.getByRole('searchbox')
+  for (const [query, topic] of [
+    ['BODMAS', 'BIDMAS'],
+    ['box and whisker', 'Box Plots'],
+    ['5.1', 'Writing a Ratio'],
+    ['soh cah toa', 'Trigonometry'],
+  ]) {
+    await field.fill(query)
+    await expect(page.locator('.topic-row')).toHaveCount(1)
+    await expect(page.locator('.topic-row')).toContainText(topic)
+  }
+  await field.fill('%')
+  await expect(page.locator('.topic-row').first()).toContainText('Percentages')
+  await page.getByLabel('Filter by grade').focus()
+  await page.getByRole('link', { name: 'Search topics' }).click()
+  await expect(field).toBeFocused()
+  await field.fill('???')
+  await expect(page.locator('.topic-row')).toHaveCount(0)
 })

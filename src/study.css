@@ -15,7 +15,7 @@
 .welcome div { padding: 36px; position: relative; width: 75% }
 .welcome h1 { font-size: clamp(30px, 3vw, 42px); margin: 7px 0 }
 .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin: 26px 0 }
-.panel { padding: 26px; border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 3px 10px #10294307; background: white; overflow-wrap: anywhere }
+.panel { padding: 26px; border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 3px 10px #10294307; background: var(--surface); overflow-wrap: anywhere }
 .panel h2 + p { margin-top: 8px }
 .action .row { color: var(--teal); margin-bottom: 18px }
 .action h2 { font-size: 22px; margin-top: 6px }
@@ -56,7 +56,7 @@
 .review details:last-child { padding-bottom: 0 }
 .find { margin-top: 24px; display: flex; align-items: center; position: relative; width: min(100%, 620px) }
 .find svg { position: absolute; left: 16px; color: var(--teal) }
-input, .filters select { background: white; border: 1px solid #899ca8; border-radius: 10px; line-height: 1.5; padding: 11px 14px; width: 100%; min-height: 48px; min-width: 0; font-weight: 460 }
+input, .filters select { background: var(--surface); border: 1px solid #899ca8; border-radius: 10px; line-height: 1.5; padding: 11px 14px; width: 100%; min-height: 48px; min-width: 0; font-weight: 460 }
 .find input[type=search] { padding-left: 48px }
 .study .question { font-size: 21px; font-weight: 660; color: var(--ink); margin: 16px 0 22px; line-height: 1.5; letter-spacing: -.017em }
 .solution { background: #f3f8fb; padding: 20px; border-radius: 13px; margin: 15px 0 20px }
@@ -133,7 +133,7 @@ progress::-webkit-progress-value { background: var(--teal); border-radius: 8px }
 .daily-filters { grid-template-columns: minmax(0, 2fr) minmax(72px, 1fr) auto; align-items: end; gap: 12px; margin-top: 16px }
 .daily-filters button { min-height: 48px }
 .daily-links { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 22px }
-.daily-links a + a { color: var(--teal); background: white; border: 1px solid var(--teal) }
+.daily-links a + a { color: var(--teal); background: var(--surface); border: 1px solid var(--teal) }
 .daily-links a + a:hover { background: var(--light) }
 .daily-credit, .daily-sheet p { font-size: 14px; color: var(--body) }
 .daily-credit a { color: var(--teal); font-weight: 650; text-decoration: underline; text-underline-offset: 3px }
@@ -151,8 +151,8 @@ progress::-webkit-progress-value { background: var(--teal); border-radius: 8px }
 
 .qualification { display: inline-flex; background: #edf3f6; border-radius: 13px; padding: 4px; margin-top: 18px; gap: 4px }
 .qualification button { font-size: 16px; font-weight: 680; border-radius: 10px; padding: 8px 20px; min-height: 44px }
-.qualification button:hover { background: white }
-.qualification [aria-pressed=true], .qualification [aria-pressed=true]:hover { color: white; background: var(--teal) }
+.qualification button:hover { background: var(--surface) }
+.qualification [aria-pressed=true], .qualification [aria-pressed=true]:hover { color: var(--on-teal); background: var(--teal) }
 .study .board-tip { display: flex; align-items: center; gap: 10px; margin-top: 17px; padding: 13px 16px; background: var(--light); border-radius: 12px; color: var(--ink) }
 .board-tip svg, .board-tip button, .board-archive { color: var(--teal) }
 .board-tip button, .board-archive { font-weight: 670; text-decoration: underline; text-underline-offset: 3px }

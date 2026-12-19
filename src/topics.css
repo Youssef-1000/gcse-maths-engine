@@ -5,7 +5,7 @@
 .topic-filters .find { width: 100%; margin: 0 }
 .topic-filters select, .booklets select {
   width: 100%; min-width: 0; min-height: 48px; padding: 10px 14px;
-  border: 1px solid #899ca8; border-radius: 10px; background: white; font-weight: 600
+  border: 1px solid #899ca8; border-radius: 10px; background: var(--surface); font-weight: 600
 }
 .topic-summary { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; min-height: 46px; color: var(--body); font-size: 15px }
 .grade-group { margin: 4px 0 32px }
@@ -56,15 +56,24 @@
 .appearance-note summary { color: var(--teal); font-weight: 680; width: fit-content; margin-top: 5px }
 .series-detail { margin-top: 18px; padding-top: 15px; border-top: 1px solid var(--line) }
 .series-detail h3 { font-size: 17px; margin: 0 }
-.series-links { display: flex; flex-wrap: wrap; align-items: center; column-gap: 12px; font-size: 14px; margin-top: 5px }
+.series-links { font-size: 14px; margin-top: 12px }
+.series-links + .series-links { border-top: 1px solid var(--line); padding-top: 12px }
+.evidence-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: 12px }
+.evidence-row svg { flex: none }
 .series-links a { display: inline-flex; align-items: center; gap: 2px; min-height: 36px; font-weight: 650; color: var(--teal); text-decoration: underline; text-underline-offset: 3px }
 .topic-row:hover { background: var(--light); color: var(--teal) }
+/* Keep Close in reach when a topic has a long list of matching papers. */
+.topic-library dialog { scroll-padding-top: 7rem }
+.topic-library .modal-body { padding-top: 0 }
+.topic-library .modal-body > .row {
+  position: sticky; top: 0; background: var(--surface); padding-block: 18px 8px;
+}
 .booklets label { display: block; margin-top: 14px; font-weight: 660 }
 .booklets select { display: block; margin-top: 5px; font-weight: 470 }
 .booklets p:first-child { margin-top: 8px }
 .booklet-links { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 22px 0 14px }
 .booklet-links .button { gap: 8px; padding: 11px 14px }
-.booklet-links .button + .button { color: var(--teal); background: white; border: 1px solid var(--teal) }
+.booklet-links .button + .button { color: var(--teal); background: var(--surface); border: 1px solid var(--teal) }
 .booklet-links .button + .button:hover { background: var(--light) }
 .booklets p:last-child { font-size: 14px }
 @media (min-width: 801px) and (max-width: 1010px), (max-width: 550px) {
@@ -83,10 +92,9 @@
   .grade-recommended { font-size: 12px; gap: 4px; padding: 4px 8px }
   .appearance-note { padding: 12px 14px }
   .series-tier { width: 100%; font-size: 13px }
-  .series-links strong { width: 100% }
   .topic-row { gap: 8px; min-height: 54px }
   .topic-grade { flex-basis: 68px; font-size: 12px }
-  .topic-library .modal-body { padding: 20px }
+  .topic-library .modal-body { padding: 0 20px 20px }
   .topic-library .modal-body h2 { font-size: 23px }
   .booklet-links { gap: 8px }
   .booklet-links .button { padding: 10px 6px; font-size: 15px; gap: 5px }
