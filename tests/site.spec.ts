@@ -77,6 +77,7 @@ test('only Higher Plus adds Spicy Questions and every level recommends the daily
       'Daily warm-up',
       'Topic support',
       'Exam practice',
+      'Random exam questions',
       ...(i === 3 ? ['Spicy Questions'] : []),
     ])
     await expect(page.locator('nav a')).toHaveText(['Home', 'Dashboard', 'Topics', 'Exam papers'])
@@ -88,9 +89,7 @@ test('only Higher Plus adds Spicy Questions and every level recommends the daily
   await page.locator('.level').nth(3).click()
   const spicy = page.getByRole('link', { name: /Spicy Questions.*1st Class Maths/ })
   await expect(spicy).toBeVisible()
-  await expect(spicy).toHaveAttribute('href', 'https://www.1stclassmaths.com/spicy-questions')
-  await expect(spicy).toHaveAttribute('target', '_blank')
-  await expect(spicy).toHaveAttribute('rel', 'noopener noreferrer')
+  await expect(spicy).toHaveAttribute('href', '#spicy')
   await level.selectOption('1')
   await expect(spicy).toHaveCount(0)
   await page.reload()
@@ -494,6 +493,8 @@ for (const colorScheme of ['light', 'dark'] as const) {
     for (const route of [
       'home',
       'dashboard',
+      'random',
+      'spicy',
       'topics',
       'topic/ratio',
       'drill/equations',
@@ -765,4 +766,61 @@ test('topic search understands common synonyms, symbols and exact codes', async 
   await expect(field).toBeFocused()
   await field.fill('???')
   await expect(page.locator('.topic-row')).toHaveCount(0)
+})
+
+test('Higher Plus opens the 1st Class Maths directory with a video beside each question', async ({
+  page,
+}) => {
+  await page.locator('.level').last().click()
+  await page.getByRole('link', { name: /Spicy Questions/ }).click()
+  await expect(page.locator('h1')).toHaveText('Spicy Questions')
+  await expect(page.getByRole('link', { name: '1st Class Maths' })).toHaveAttribute(
+    'href',
+    'https://www.1stclassmaths.com/spicy-questions',
+  )
+  const rows = page.locator('.spicy-list li')
+  await expect(rows).toHaveCount(50)
+  await page.getByRole('button', { name: '41–50' }).click()
+  await expect(page.getByRole('link', { name: 'Question 41 (PDF)' })).toBeFocused()
+  await expect(page.getByRole('link', { name: 'Question 41 (PDF)' })).toBeInViewport()
+  await expect(rows.first().getByRole('link', { name: 'Question 1 (PDF)' })).toHaveAttribute(
+    'href',
+    'https://www.1stclassmaths.com/_files/ugd/9f3fb0_b5a9715cf792498eb04a88bee622dc1a.pdf',
+  )
+  await expect(
+    rows.first().getByRole('link', { name: /Video solution for question 1 / }),
+  ).toHaveAttribute('href', 'https://www.youtube.com/watch?v=aaJzCPCxoLc')
+  await expect(rows.last().getByRole('link', { name: /Video solution for question 50 / })).toBeVisible()
+  await expect(rows.locator('a[target="_blank"][rel="noopener noreferrer"]')).toHaveCount(100)
+})
+
+test('draw a question by level, choose a grade, reroll and switch level', async ({ page }) => {
+  for (const [i, range] of ['1-3', '45', '67', '89'].entries()) {
+    await page.locator('.level').nth(i).click()
+    await page.getByRole('link', { name: /Random exam questions/ }).click()
+    const result = page.locator('.draw-result')
+    await expect(result).toContainText(new RegExp('Estimated grade [' + range + ']'))
+    await page.getByLabel('Practice grade').selectOption('9')
+    await expect(result).toContainText('Estimated grade 9')
+    const before = await result.innerText()
+    await page.getByRole('button', { name: 'Reroll' }).click()
+    await expect(result).not.toHaveText(before)
+    await expect(result).toContainText('Estimated grade 9')
+    const note = await page.locator('.panel .pdf-note').innerText()
+    const [paper, scheme, question] = note.match(/\d+/g)!
+    await expect(result).toContainText('Question ' + question + ' ·')
+    for (const [name, n] of [
+      ['Open question', paper],
+      ['View solution', scheme],
+    ]) {
+      const link = page.getByRole('link', { name })
+      await expect(link).toHaveAttribute('target', '_blank')
+      const url = new URL((await link.getAttribute('href'))!)
+      expect(url.hostname).toBe('qualifications.pearson.com')
+      expect(url.hash).toBe('#page=' + n)
+    }
+    await page.getByLabel('Practice level').selectOption(String((i + 1) % 4))
+    await expect(page.getByLabel('Practice grade')).toHaveValue('0')
+    await page.locator('.brand').click()
+  }
 })

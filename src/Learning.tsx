@@ -1,4 +1,4 @@
-import { ArrowRight, ArrowUpRight, Flame, CalendarDays, Star, ScrollText, BookOpen } from 'lucide-preact'
+import { ArrowRight, Asterisk, Flame, CalendarDays, Star, ScrollText, BookOpen } from 'lucide-preact'
 import type { Level, Question } from '../engine/index.ts'
 import { levels } from './levels'
 import { resources } from './resources'
@@ -11,26 +11,37 @@ export function Dashboard({ level }: { level: Level }) {
       title: 'Daily warm-up',
       description: 'Try today’s Corbettmaths 5-a-day.',
       href: '#daily',
+      tone: 'warmup',
       Icon: CalendarDays,
     },
     {
       title: 'Topic support',
       description: 'Find topic questions and solutions from Maths Genie.',
       href: '#topics',
+      tone: 'tone1',
       Icon: BookOpen,
     },
     {
       title: 'Exam practice',
       description: 'Find official papers and mark schemes.',
       href: '#exam',
+      tone: 'tone2',
       Icon: ScrollText,
+    },
+    {
+      title: 'Random exam questions',
+      description: 'Pick a grade and try an Edexcel question.',
+      href: '#random',
+      tone: 'tone0',
+      Icon: Asterisk,
     },
   ]
   if (level === 3 && spicyQuestions) {
     cards.push({
       title: spicyQuestions.title,
       description: `Take on harder problems from ${spicyQuestions.provider}.`,
-      href: spicyQuestions.url,
+      href: '#spicy',
+      tone: 'tone3',
       Icon: Flame,
     })
   }
@@ -47,36 +58,23 @@ export function Dashboard({ level }: { level: Level }) {
         </div>
       </div>
       <div class="cards dashboard-cards">
-        {cards.map(({ href, title, description, Icon }, i) => {
-          const external = href === spicyQuestions?.url
-          return (
-            <a
-              key={href}
-              href={href}
-              target={external ? '_blank' : undefined}
-              rel={external ? 'noopener noreferrer' : undefined}
-              class={`panel action ${href === '#daily' ? 'warmup' : 'tone' + i}`}
-            >
-              {href === '#daily' && (
-                <span class="recommended">
-                  <Star size={14} fill="currentColor" aria-hidden="true" /> Recommended
-                </span>
-              )}
-              <div class="row">
-                <span class="badge">
-                  <Icon aria-hidden="true" />
-                </span>
-                {external ? (
-                  <ArrowUpRight role="img" aria-label="Opens in a new tab" size={20} />
-                ) : (
-                  <ArrowRight aria-hidden="true" size={20} />
-                )}
-              </div>
-              <h2>{title}</h2>
-              <p>{description}</p>
-            </a>
-          )
-        })}
+        {cards.map(({ href, title, description, Icon, tone }) => (
+          <a key={href} href={href} class={`panel action ${tone}`}>
+            {href === '#daily' && (
+              <span class="recommended">
+                <Star size={14} fill="currentColor" aria-hidden="true" /> Recommended
+              </span>
+            )}
+            <div class="row">
+              <span class="badge">
+                <Icon aria-hidden="true" />
+              </span>
+              <ArrowRight aria-hidden="true" size={20} />
+            </div>
+            <h2>{title}</h2>
+            <p>{description}</p>
+          </a>
+        ))}
       </div>
     </>
   )

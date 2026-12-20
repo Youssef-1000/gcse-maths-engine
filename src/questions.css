@@ -1,0 +1,25 @@
+.draw-controls { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px }
+.draw-controls label { font-size: 15px; font-weight: 660 }
+.draw-controls select { display: block; margin-top: 6px; border: 1px solid var(--line); border-radius: 10px; padding: 10px; font-size: 16px; background: var(--surface) }
+.draw-controls button { min-height: 46px; padding: 0 14px; border-radius: 10px; background: var(--light) }
+.draw-result { margin-top: 22px; padding-top: 20px; border-top: 1px solid var(--line) }
+.calculator-type { white-space: nowrap }
+.draw-result h2 { margin-top: 6px }
+.random-exam .pdf-note { font-size: 14px }
+.random-exam .panel > a { margin-top: 8px }
+.spicy-jump { display: flex; gap: 6px; margin-top: 20px }
+.spicy-jump button { background: var(--light); border-radius: 9px; flex: 1; font-size: clamp(13px, 3.6vw, 15px); min-height: 44px }
+.spicy-list a[id] { scroll-margin-top: 24px }
+.spicy-list { list-style: none; margin: 16px 0; padding: 0; border: 1px solid var(--line); border-radius: 16px; background: var(--surface) }
+.spicy-list li { display: grid; grid-template-columns: 1fr 1fr; align-items: center; padding: 5px 18px }
+.spicy-list li + li { border-top: 1px solid var(--line) }
+.spicy-list a { display: flex; align-items: center; gap: 10px; padding: 12px 0; font-weight: 680 }
+.spicy-list a:hover { text-decoration: underline; text-underline-offset: 4px }
+.spicy-list a + a { color: var(--teal); justify-self: end }
+@media (max-width: 480px) {
+  .draw-controls { align-items: stretch; flex-direction: column }
+  .draw-controls select { width: 100% }
+  .random-exam .booklet-links { grid-template-columns: 1fr }
+  .spicy-list li { padding: 4px 10px; font-size: 14px }
+  .spicy-list a { gap: 5px }
+}
