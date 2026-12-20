@@ -1,21 +1,48 @@
-// Only public link metadata. Keep educational content on the provider's site.
-export async function checkSpicy(html: string, report: (ok:boolean, message:string)=>void) {
-  const entries = [...html.matchAll(/<a\b[^>]*?\bhref="(https:\/\/(?:www\.1stclassmaths\.com\/_files\/ugd\/[a-z0-9_]+\.pdf|www\.youtube\.com\/watch\?v=[\w-]+))"[^>]*>/gi)]
-  if (!entries.length) throw Error('Missing Spicy Questions links')
-  for (let i=0; i<entries.length; i++){
-    const link = entries[i]
-    const url = link[1]
-    const isQuestion = url.endsWith('.pdf')
-    const before = html.slice(entries[i-1]?.index ?? 0,link.index)
-    const markers = [...before.matchAll(/>\s*((?:Q(?:uestion)?\s*)?#?\d{1,3})\s*<|(?:alt|title)="([^"]*(?:question|spicy)[^"]{0,30})"/gi)]
-      .map(m=>m[1] || m[2].slice(0,50)).slice(-4)
-    const endpoint = isQuestion ? url : 'https://www.youtube.com/oembed?format=json&url='+encodeURIComponent(url)
-    try{
-      const response = await fetch(endpoint,{method:isQuestion?'HEAD':'GET',signal:AbortSignal.timeout(10000)})
-      let result = response.headers.get('content-type')
-      if (!isQuestion && response.ok) result=(await response.json()).title
-      report(response.ok, `Spicy ${i} ${markers.join(',')} | ${url} | ${response.status} ${result}`)
-    }catch{report(false,'Spicy link unavailable '+url)}
-    await new Promise(resolve=>setTimeout(resolve,250))
+import { spicyQuestions } from '../src/spicy-questions.ts'
+
+// Verify the number printed before each PDF and its adjacent video.
+// Ignore unnumbered introductory links at the start of the directory.
+export function checkSpicy(html: string) {
+  const links = [
+    ...html.matchAll(
+      /<a\b[^>]*?\bhref="(https:\/\/(?:www\.1stclassmaths\.com\/_files\/ugd\/[a-z0-9_]+\.pdf|www\.youtube\.com\/watch\?v=[\w-]+))"[^>]*>/gi,
+    ),
+  ]
+  const first = links.findIndex((m) => m[1] === spicyQuestions[0].question)
+  if (first < 0 || links.length - first !== spicyQuestions.length * 2)
+    throw Error('Spicy Questions directory changed. Review the numbered entries.')
+  for (const [index, item] of spicyQuestions.entries()) {
+    const i = first + 2 * index
+    const before = html.slice(links[i - 1]?.index ?? 0, links[i].index)
+    const number = [...before.matchAll(/>\s*(?:Q(?:uestion)?\s*)?#?(\d{1,3})\s*</gi)].at(-1)?.[1]
+    if (
+      Number(number) !== item.number ||
+      links[i][1] !== item.question ||
+      links[i + 1][1] !== item.solution
+    )
+      throw Error(
+        'Check 1st Class Maths question and video pairing at ' +
+          item.number +
+          ' (directory number ' +
+          number +
+          ')',
+      )
+  }
+}
+
+export async function checkSpicyDestinations() {
+  for (const { number, question, solution } of spicyQuestions) {
+    const pdf = await fetch(question, { method: 'HEAD', signal: AbortSignal.timeout(15000) })
+    if (!pdf.ok || !pdf.headers.get('content-type')?.startsWith('application/pdf'))
+      throw Error('Check Spicy Questions PDF ' + number)
+    const video = await fetch(
+      'https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent(solution),
+      { signal: AbortSignal.timeout(15000) },
+    )
+    if (!video.ok) throw Error('Check Spicy Questions video ' + number + ' (HTTP ' + video.status + ')')
+    const { title } = await video.json()
+    if (!new RegExp('Spicy Questions?\\\\s*#?' + number + '\\\\b', 'i').test(title))
+      throw Error('Check Spicy Questions video ' + number + ' – ' + title)
+    await new Promise((resolve) => setTimeout(resolve, 300))
   }
 }
