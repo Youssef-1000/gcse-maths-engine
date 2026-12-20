@@ -1,3 +1,4 @@
+import { checkSpicy, checkSpicyDestinations } from './check-spicy.ts'
 import { execFile } from 'node:child_process'
 import { promisify } from 'node:util'
 import { dailyLinks, monthLengths } from '../src/corbett-calendar.ts'
@@ -78,6 +79,13 @@ async function checkCalendar(html: string) {
 for (const resource of registry) {
   try {
     const { html, title } = await checkPage(resource.url, resource.expectedTitle)
+    if (resource.type === 'challenge') {
+      checkSpicy(html)
+      if (process.argv.includes('--booklets') || process.argv.includes('--spicy')) {
+        await checkSpicyDestinations()
+        report(true, 'PASS 1st Class Maths numbered question PDFs and video titles')
+      }
+    }
     if (resource.type === 'booklets') {
       const lessons = checkTopics(html)
       for (const [name, url] of lessons) {

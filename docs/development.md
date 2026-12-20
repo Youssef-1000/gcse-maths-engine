@@ -101,6 +101,18 @@ Maths Genie supplies the topic names, grade groupings and booklets. SpawnPoint M
 
 To add a series, confirm the six public paper and mark scheme pairs and review all six papers before adding the series to the question map. The archive alone never changes the denominator. Record the last question numbers in `tests/appearances.test.ts`. Tests check the length of each paper, valid codes, known examples and every displayed percentage against a separate count.
 
+### Random exam questions
+
+Every dashboard links to `#random`. The initial selection uses the student's current grade band. A grade override applies only to this activity. Rerolls draw without replacement until the pool is exhausted and avoid an immediate repeat on restarting. Changing grade, changing level or leaving this page starts a fresh draw.
+
+`src/exam-references.ts` covers the June 2023, 2024 and 2025 and November 2023 and 2024 Pearson Edexcel 1MA1 papers. The 636 entries each store the question number, estimated practice grade, marks and first PDF page for the question and mark scheme. The page numbers include the cover. The [1MA1 index](https://github.com/tanyoganand-ops/edexcel-gcse-maths-1ma1-question-bank-index) helped locate questions and identify shared items. The page references were checked against the Pearson documents. Keep one copy of questions shared across tiers. Omit entries without a suitable topic or a confirmed mark scheme page.
+
+`src/exam-draw.ts` joins the first topic tag in `src/question-topics.ts` to the Maths Genie topic title and uses existing paper URLs. Check both PDF pages and the mark allocation before adding a reference. Some PDF viewers ignore page fragments, so the interface includes the page and question numbers. Grades are editorial estimates based on the skills, position in the paper and marks available. They have no official status or independent teacher calibration.
+
+### Spicy Questions
+
+Higher Plus links to `#spicy`. Keep only numbered 1st Class Maths question IDs and their paired YouTube IDs in `src/spicy-questions.ts`. Set the challenge registry entry's verification date to null to hide links during review. Check the order and numbering against the [provider directory](https://www.1stclassmaths.com/spicy-questions). Run `npm run check:links -- --spicy` to also check PDF headers and compare YouTube titles with the question numbers. This requires access to the provider and YouTube. Questions and videos stay on their original sites.
+
 ### Corbettmaths 5-a-day
 
 `src/corbett-calendar.ts` stores the reviewed PDF paths for the Corbettmaths entry in `src/resources.ts`. Each month has four levels in the order above. Each level has a worksheet and a solutions path. A `#` represents the day number. Use an exception for any filename that differs from the monthly pattern.

@@ -3,6 +3,8 @@ on:
   push:
     paths:
       - 'src/resources.ts'
+      - 'src/spicy-questions.ts'
+      - 'scripts/check-spicy.ts'
       - 'src/exam-papers.ts'
       - 'src/edexcel.ts'
       - 'scripts/check-papers.ts'
@@ -31,4 +33,4 @@ jobs:
       - name: Verify public exam papers and mark schemes
         run: node scripts/check-papers.ts
       - name: Check resource indexes and scheduled PDF headers
-        run: npm run check:links -- --calendar ${{ github.event_name != 'push' && '--booklets' || '' }}
+        run: npm run check:links -- --calendar --spicy ${{ github.event_name != 'push' && '--booklets' || '' }}

@@ -11,10 +11,13 @@ import { Topics, TopicPage } from './Topics'
 import { genieTopics } from './maths-genie'
 import { catalog } from './catalog'
 import { Papers } from './Papers'
+import { RandomExam } from './RandomExam'
+import { Spicy } from './Spicy'
 import { Daily } from './Daily'
 import { Diagnostic } from './Quiz'
 import './styles.css'
 import './study.css'
+import './questions.css'
 import './dark.css'
 
 function ThemeButton() {
@@ -121,6 +124,8 @@ const pages: Record<string, string> = {
   drill: 'Topic support',
   exam: 'Exam papers',
   daily: 'Daily warm-up',
+  random: 'Random exam questions',
+  spicy: 'Spicy Questions',
 }
 
 function StudyPage({ page, slug, study }: { page: string; slug: string; study: Study }) {
@@ -167,6 +172,8 @@ function StudyPage({ page, slug, study }: { page: string; slug: string; study: S
         ) : (
           <Topics level={level} search={false} />
         ))}
+      {page === 'random' && <RandomExam key={level} level={level} />}
+      {page === 'spicy' && <Spicy />}
       {page === 'daily' && <Daily level={level} />}
       {page === 'diagnostic' && <Diagnostic study={study} />}
     </div>
