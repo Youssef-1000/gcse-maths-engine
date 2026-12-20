@@ -1,4 +1,4 @@
-import { spicyLinks } from './check-spicy.ts'
+import { checkSpicy } from './check-spicy.ts'
 import { execFile } from 'node:child_process'
 import { promisify } from 'node:util'
 import { dailyLinks, monthLengths } from '../src/corbett-calendar.ts'
@@ -79,13 +79,7 @@ async function checkCalendar(html: string) {
 for (const resource of registry) {
   try {
     const { html, title } = await checkPage(resource.url, resource.expectedTitle)
-    if (resource.type === 'challenge') {
-      const links = spicyLinks(html)
-      if (!links.length) throw Error('Missing 1st Class Maths question or solution links')
-      for (let i = 0; i < links.length; i += 12) {
-        report(true, 'Spicy Questions directory links ' + JSON.stringify(links.slice(i, i+12)))
-      }
-    }
+    if (resource.type === 'challenge') await checkSpicy(html, report)
     if (resource.type === 'booklets') {
       const lessons = checkTopics(html)
       for (const [name, url] of lessons) {
