@@ -10,27 +10,14 @@ export function checkSpicy(html: string) {
   ]
   const first = links.findIndex((m) => m[1] === spicyQuestions[0].question)
   if (first < 0) throw Error('Missing first numbered Spicy Question')
-  const extra = links.slice(first + spicyQuestions.length * 2)
-  if (extra.length) {
-    const unexpected = extra.map((link, i) => {
-      const before = html.slice(links[first + spicyQuestions.length * 2 + i - 1].index, link.index)
-      const label = [...before.matchAll(/>\s*(?:Q(?:uestion)?\s*)?#?(\d{1,3})\s*</gi)].at(-1)?.[1]
-      return [label, link[1]]
-    })
-    throw Error(
-      'Review ' + extra.length + ' additional Spicy Questions links ' + JSON.stringify(unexpected),
-    )
-  }
-  if (links.length - first < spicyQuestions.length * 2)
-    throw Error(
-      'Only ' +
-        (links.length - first) +
-        ' numbered links from ' +
-        links.length +
-        ' Spicy Questions links',
-    )
-  for (const [index, item] of spicyQuestions.entries()) {
-    const i = first + 2 * index
+  // The provider repeats the same list in several layouts. Check every copy.
+  const numbered = links.slice(first)
+  if (numbered.length % (2 * spicyQuestions.length) !== 0)
+    throw Error('Review Spicy Questions directory length (' + numbered.length + ' links)')
+  const mismatches: string[] = []
+  for (let offset = 0; offset < numbered.length; offset += 2) {
+    const i = first + offset
+    const item = spicyQuestions[(offset / 2) % spicyQuestions.length]
     const before = html.slice(links[i - 1]?.index ?? 0, links[i].index)
     const number = [...before.matchAll(/>\s*(?:Q(?:uestion)?\s*)?#?(\d{1,3})\s*</gi)].at(-1)?.[1]
     if (
@@ -38,14 +25,12 @@ export function checkSpicy(html: string) {
       links[i][1] !== item.question ||
       links[i + 1][1] !== item.solution
     )
-      throw Error(
-        'Check 1st Class Maths question and video pairing at ' +
-          item.number +
-          ' (directory number ' +
-          number +
-          ')',
+      mismatches.push(
+        'Expected ' + item.number + ', found ' + number + ' ' + links[i][1] + ' ' + links[i + 1][1],
       )
   }
+  if (mismatches.length)
+    throw Error('Check Spicy Questions pairings. ' + mismatches.slice(0, 10).join(' / '))
 }
 
 export async function checkSpicyDestinations() {
