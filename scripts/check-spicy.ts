@@ -9,8 +9,26 @@ export function checkSpicy(html: string) {
     ),
   ]
   const first = links.findIndex((m) => m[1] === spicyQuestions[0].question)
-  if (first < 0 || links.length - first !== spicyQuestions.length * 2)
-    throw Error('Spicy Questions directory changed. Review the numbered entries.')
+  if (first < 0) throw Error('Missing first numbered Spicy Question')
+  const extra = links.slice(first + spicyQuestions.length * 2)
+  if (extra.length) {
+    const unexpected = extra.map((link, i) => {
+      const before = html.slice(links[first + spicyQuestions.length * 2 + i - 1].index, link.index)
+      const label = [...before.matchAll(/>\s*(?:Q(?:uestion)?\s*)?#?(\d{1,3})\s*</gi)].at(-1)?.[1]
+      return [label, link[1]]
+    })
+    throw Error(
+      'Review ' + extra.length + ' additional Spicy Questions links ' + JSON.stringify(unexpected),
+    )
+  }
+  if (links.length - first < spicyQuestions.length * 2)
+    throw Error(
+      'Only ' +
+        (links.length - first) +
+        ' numbered links from ' +
+        links.length +
+        ' Spicy Questions links',
+    )
   for (const [index, item] of spicyQuestions.entries()) {
     const i = first + 2 * index
     const before = html.slice(links[i - 1]?.index ?? 0, links[i].index)
@@ -43,8 +61,7 @@ export async function checkSpicyDestinations() {
     if (!video.ok) throw Error('Check Spicy Questions video ' + number + ' (HTTP ' + video.status + ')')
     const { title } = await video.json()
     const label = title.match(/Spicy Questions?\s*#?(\d+)\b/i)
-    if (Number(label?.[1]) !== number)
-      errors.push('Video ' + number + ' – ' + title)
+    if (Number(label?.[1]) !== number) errors.push('Video ' + number + ' – ' + title)
     await new Promise((resolve) => setTimeout(resolve, 300))
   }
   if (errors.length) throw Error(errors.join(', '))
