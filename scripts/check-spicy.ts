@@ -31,6 +31,7 @@ export function checkSpicy(html: string) {
 }
 
 export async function checkSpicyDestinations() {
+  const errors: string[] = []
   for (const { number, question, solution } of spicyQuestions) {
     const pdf = await fetch(question, { method: 'HEAD', signal: AbortSignal.timeout(15000) })
     if (!pdf.ok || !pdf.headers.get('content-type')?.startsWith('application/pdf'))
@@ -41,8 +42,10 @@ export async function checkSpicyDestinations() {
     )
     if (!video.ok) throw Error('Check Spicy Questions video ' + number + ' (HTTP ' + video.status + ')')
     const { title } = await video.json()
-    if (!new RegExp('Spicy Questions?\\\\s*#?' + number + '\\\\b', 'i').test(title))
-      throw Error('Check Spicy Questions video ' + number + ' – ' + title)
+    const label = title.match(/Spicy Questions?\s*#?(\d+)\b/i)
+    if (Number(label?.[1]) !== number)
+      errors.push('Video ' + number + ' – ' + title)
     await new Promise((resolve) => setTimeout(resolve, 300))
   }
+  if (errors.length) throw Error(errors.join(', '))
 }
