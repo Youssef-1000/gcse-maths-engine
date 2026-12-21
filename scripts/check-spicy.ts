@@ -14,6 +14,14 @@ export function checkSpicy(html: string) {
   const numbered = links.slice(first)
   if (numbered.length % (2 * spicyQuestions.length) !== 0)
     throw Error('Review Spicy Questions directory length (' + numbered.length + ' links)')
+  const ratings = spicyQuestions.map(({number},index)=>{
+    const i=first+index*2
+    const row = html.slice(links[i-1].index,links[i+1].index)
+    const icons=[...row.matchAll(/<img\b[^>]*>/gi)].map(([tag])=>tag.match(/alt="([^"]*)"/i)?.[1] || tag.match(/media\/([^/"]+)/i)?.[1]?.slice(0,16))
+    const labels=[...row.matchAll(/>([^<>]{0,24})</g)].map(m=>m[1].trim()).filter(Boolean)
+    return [number,icons,labels,(row.match(/<svg\b/gi)||[]).length,(row.match(/🌶/g)||[]).length,(row.match(/chill?i/gi)||[]).length]
+  })
+  for(let i=0;i<ratings.length;i+=10)console.log('::notice::Spicy difficulty labels '+JSON.stringify(ratings.slice(i,i+10)))
   const mismatches: string[] = []
   for (let offset = 0; offset < numbered.length; offset += 2) {
     const i = first + offset
