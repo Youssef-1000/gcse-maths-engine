@@ -654,7 +654,7 @@ test('whole grade labels and tier-specific frequencies follow Maths Genie topic 
   await row.click()
   const dialog = page.getByRole('dialog')
   await expect(dialog).toContainText('7 of 11 series')
-  await dialog.locator('summary').click()
+  await dialog.locator('.tier-detail summary').click()
   await expect(dialog.locator('.series-links strong')).toHaveText([
     'November 2024',
     'June 2024',
@@ -667,11 +667,13 @@ test('whole grade labels and tier-specific frequencies follow Maths Genie topic 
   const evidence = dialog.locator('.series-links').nth(1)
   await expect(evidence).toContainText('Paper 3 · Q25')
   await expect(evidence.locator('a')).toHaveCount(0)
-  await dialog.getByRole('button', { name: 'Edexcel past questions' }).click()
+  await expect(dialog.getByRole('group', { name: 'Question source' })).toHaveCount(0)
+  await expect(dialog.locator('.booklets + .exam-choices h3')).toHaveText('Edexcel past questions')
+  await expect(dialog.locator('.booklets').getByRole('link', { name: 'Questions' })).toBeVisible()
   await expect(dialog.locator('.exam-choices a').first()).toContainText('Foundation')
   await expect(dialog.getByRole('link', { name: /June 2024 · Paper 3F · Q25/ })).toHaveAttribute(
     'href',
-    '#question/june-2024-3f-25',
+    /1ma1-3f-que-20240611\.pdf#page=21&view=Fit$/,
   )
   await page.keyboard.press('Escape')
   await page.getByLabel('Practice level').selectOption('2')
@@ -701,28 +703,24 @@ test('Foundation Plus compares both tiers and opens a single Higher question wit
   const dialog = page.getByRole('dialog')
   await dialog.locator('summary').filter({ hasText: 'Higher' }).click()
   await expect(dialog.locator('details[open]')).toContainText('Paper 3 · Q12')
-  await dialog.getByRole('button', { name: 'Edexcel past questions' }).click()
-  await expect(dialog.locator('a[href*=".pdf"]')).toHaveCount(0)
-  await dialog.getByRole('link', { name: /November 2024 · Paper 3H · Q12/ }).click()
-  await expect(page).toHaveURL(/#question\/november-2024-3h-12$/)
-  await expect(page.getByRole('heading', { name: 'Question 12' })).toBeVisible()
-  await expect(page.locator('.exam-prompt')).toHaveCount(1)
-  await expect(page.locator('.exam-answer')).toBeHidden()
-  await page.getByText('Worked solution').click()
-  await expect(page.locator('.exam-answer')).toHaveText('Answer£4,775.38 and a 26% annual loss')
-  await expect(page.locator('.panel a[href*=".pdf"],.series-links,.exam-choices')).toHaveCount(0)
-  await expect(page.getByRole('link', { name: /Original question/ })).toHaveAttribute(
-    'href',
-    /1ma1-3h-que-20241112.pdf#page=10&view=Fit$/,
-  )
-  await page.reload()
+  const link = dialog.getByRole('link', { name: /November 2024 · Paper 3H · Q12/ })
+  const url = /1ma1-3h-que-20241112\.pdf#page=10&view=Fit$/
+  await expect(link).toHaveAttribute('href', url)
+  await expect(link).toHaveAttribute('target', '_blank')
+  await expect(link).toContainText('Higher · Calculator · Page 10')
+  const entry = dialog.locator('.exam-entry').filter({ hasText: 'Paper 3H · Q12' })
+  await expect(entry.locator('.exam-answer')).toBeHidden()
+  await entry.getByText('Worked solution').click()
+  await expect(entry.locator('.exam-answer')).toHaveText('Answer£4,775.38 and a 26% annual loss')
+  await expect(dialog.locator('.exam-working[open]')).toHaveCount(1)
+  await expect(dialog.getByRole('link', { name: 'Solutions' })).toBeVisible()
+  await page.keyboard.press('Escape')
+  await page.goto('./#question/november-2024-3h-12')
+  await expect(page.getByRole('heading', { name: /Question 12/ })).toBeVisible()
+  await expect(page.locator('.panel a')).toHaveAttribute('href', url)
   await expect(page.locator('.exam-answer')).toBeHidden()
   await page.getByText('Back to topic').click()
-  await expect(page.getByRole('button', { name: 'Edexcel past questions' })).toHaveAttribute(
-    'aria-pressed',
-    'true',
-  )
-  await page.getByRole('button', { name: 'Maths Genie' }).click()
+  await expect(page.locator('.booklets + .exam-choices')).toBeVisible()
   await expect(page.getByRole('link', { name: 'Solutions' })).toBeVisible()
   await page.getByText('All topics').click()
   await page.getByRole('searchbox').fill('Histograms')
@@ -852,15 +850,25 @@ test('draw a question by level, choose a grade, reroll and switch level', async 
   }
 })
 
-test('shared PDF pages are omitted and a direct question link reveals its own sketch only', async ({
+test('shared pages, diagrams and multi-page questions open at the original Pearson page', async ({
   page,
 }) => {
   await page.goto('./#question/november-2024-1f-5')
-  await expect(page.locator('.exam-prompt')).toHaveText('500 + 145 = ?')
-  await expect(page.locator('main a[href*=".pdf"]')).toHaveCount(0)
+  await expect(page.locator('main')).not.toContainText('500 + 145 = ?')
+  await expect(page.locator('.exam-entry a')).toHaveAttribute(
+    'href',
+    /1ma1-1f-que-20241107\.pdf#page=2&view=Fit$/,
+  )
   await page.locator('.exam-working summary').press('Enter')
   await expect(page.locator('.exam-answer strong')).toHaveText('645')
+  await page.goto('./#question/june-2024-3f-24')
+  await expect(page.locator('.exam-entry a')).toContainText('Pages 20–21')
+  await expect(page.locator('.exam-entry a')).toHaveAttribute('href', /\.pdf#page=20&view=Fit$/)
   await page.goto('./#question/june-2025-2f-28')
+  await expect(page.locator('.exam-entry a')).toHaveAttribute(
+    'href',
+    /1ma1-2f-que-20250605\.pdf#page=21&view=Fit$/,
+  )
   const graph = page.getByRole('img', { name: /U-shaped curve/ })
   await expect(graph).toBeHidden()
   await page.locator('.exam-working summary').press('Enter')
