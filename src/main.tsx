@@ -7,6 +7,7 @@ import { topics, type Level } from '../engine/index.ts'
 import { levels } from './levels'
 import { useStudy, type Study } from './state'
 import { Dashboard } from './Learning'
+import { TopicQuestion } from './TopicQuestion'
 import { Topics, TopicPage } from './Topics'
 import { genieTopics } from './maths-genie'
 import { catalog } from './catalog'
@@ -121,6 +122,8 @@ const pages: Record<string, string> = {
   topics: 'Topics',
   search: 'Search topics',
   topic: 'Topic support',
+  edexcel: 'Edexcel past questions',
+  question: 'Edexcel question',
   drill: 'Topic support',
   exam: 'Exam papers',
   daily: 'Daily warm-up',
@@ -166,9 +169,10 @@ function StudyPage({ page, slug, study }: { page: string; slug: string; study: S
       {page === 'dashboard' && <Dashboard level={level} />}
       {page === 'exam' && <Papers level={level} />}
       {(page === 'topics' || page === 'search') && <Topics level={level} search={page === 'search'} />}
-      {(page === 'topic' || page === 'drill') &&
+      {page === 'question' && <TopicQuestion id={slug} />}
+      {(page === 'topic' || page === 'drill' || page === 'edexcel') &&
         (topic ? (
-          <TopicPage key={topic.code} level={level} topic={topic} />
+          <TopicPage showExams={page === 'edexcel'} key={topic.code} level={level} topic={topic} />
         ) : (
           <Topics level={level} search={false} />
         ))}

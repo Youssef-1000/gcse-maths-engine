@@ -82,6 +82,14 @@ Use the exact **Exam Questions Booklet** and **Solutions** destinations for each
 
 `npm run check:links` checks the directory against the local names, codes and ordered pairs. The weekly and manual resource checks include `--booklets` to check the PDF response headers at a limited rate. The checks need access to `old.mathsgenie.co.uk` and `old-asset.mathsgenie.co.uk`. No PDFs are saved. Set the directory entry’s `verified` field to null to hide the links during review.
 
+### Individual Edexcel exercises
+
+`#edexcel/4.1` opens the Edexcel choices for compound interest and depreciation. The same controls are available through topic search and diagnostic recommendations. Choices from the student's tier come first. The separate frequency list preserves all matched paper references, including questions without a focused exercise.
+
+Each entry in `src/topic-exercises.ts` represents one mathematical task from a reviewed 1MA1 question. Its reference generates a stable URL such as `#question/november-2024-3h-12`. The prompt, diagrams and solution are original SpawnPoint Maths explanations. They can focus on a single skill or part of a longer problem. The default view never loads a third-party document. Opening the worked solution reveals only the current explanation.
+
+To add an exercise, verify the topic code against `src/question-topics.ts` and check the maths against the original question and mark scheme. Write an independent prompt using the relevant mathematical facts and solve it from scratch. Keep the source wording, artwork and solution material on the provider site. Supply the 1-based first PDF page in `soloPage` only when no other numbered question shares the question's pages. Otherwise use `null`. Check the actual page range against adjacent questions, including any continuation. The existing [1MA1 index](https://github.com/tanyoganand-ops/edexcel-gcse-maths-1ma1-question-bank-index) helps locate pages. The PDF fragment is a navigation hint and the viewer may ignore it. Keep the full-document warning visible.
+
 ### Past series appearances
 
 Maths Genie supplies the topic names, grade groupings and booklets. SpawnPoint Maths classifies the questions and calculates the estimates independently. Only standard Pearson Edexcel GCSE Maths (1MA1) papers contribute. The sample covers 11 complete series, 33 papers per tier. It includes June 2019, June 2022–2025 and November 2019–2024. There were no summer exams in 2020 or 2021. Exam practice still includes all 15 series. The four 2017–2018 sittings are excluded pending a full paired review. The previous estimates for three of these relied on text indicators alone.
@@ -111,7 +119,7 @@ Every dashboard links to `#random`. The initial selection uses the student's cur
 
 ### Spicy Questions
 
-Higher Plus links to `#spicy`. Keep only numbered 1st Class Maths question IDs and their paired YouTube IDs in `src/spicy-questions.ts`. Set the challenge registry entry's verification date to null to hide links during review. Check the order and numbering against the [provider directory](https://www.1stclassmaths.com/spicy-questions). Run `npm run check:links -- --spicy` to also check PDF headers and compare YouTube titles with the question numbers. This requires access to the provider and YouTube. Questions and videos stay on their original sites.
+Higher Plus links to `#spicy`. Record the numbered 1st Class Maths question IDs, their published chilli ratings and the paired YouTube IDs in `src/spicy-questions.ts`. Set the challenge registry entry's verification date to null to hide links during review. The resource check compares each stored rating with the corresponding image identifier in the provider directory. If the provider replaces these graphics, confirm the count of red chillies before updating the ordered identifiers in `scripts/check-spicy.ts`. The site draws its own icons and includes a screen reader label. Check the order and numbering against the [provider directory](https://www.1stclassmaths.com/spicy-questions). Run `npm run check:links -- --spicy` to also check PDF headers and compare YouTube titles with the question numbers. This requires access to the provider and YouTube. Questions and videos stay on their original sites.
 
 ### Corbettmaths 5-a-day
 
