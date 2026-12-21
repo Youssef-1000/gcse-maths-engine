@@ -26,9 +26,10 @@
 .dashboard-cards .action p { text-wrap: balance }
 @media (min-width: 701px) {
   .dashboard-cards { grid-template-columns: repeat(2, minmax(0, 1fr)) }
-  .dashboard-cards .action:nth-child(5):last-child { grid-column: 1 / -1; position: relative; padding: 20px 70px 20px 92px }
-  .action:nth-child(5):last-child .row { position: absolute; inset: 0 26px; margin: 0 }
-  .action:nth-child(5):last-child h2 { margin: 0 }
+  .dashboard-cards:has(> :nth-child(4):last-child) { grid-template-columns: repeat(3, minmax(0, 1fr)) }
+  .dashboard-cards .action:last-child { grid-column: 1 / -1; position: relative; padding: 20px 70px 20px 92px }
+  .dashboard-cards .action:last-child .row { position: absolute; inset: 0 26px; margin: 0 }
+  .dashboard-cards .action:last-child h2 { margin: 0 }
 }
 @media (min-width: 1160px) {
   .dashboard-cards { grid-template-columns: repeat(4, minmax(0, 1fr)) }

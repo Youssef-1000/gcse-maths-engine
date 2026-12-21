@@ -76,10 +76,15 @@ test('only Higher Plus adds Spicy Questions and every level recommends the daily
     await expect(page.locator('main h2')).toHaveText([
       'Daily warm-up',
       'Topic support',
-      ...(i === 3
-        ? ['Random exam questions', 'Spicy Questions', 'Exam practice']
-        : ['Exam practice', 'Random exam questions']),
+      'Random exam questions',
+      ...(i === 3 ? ['Spicy Questions'] : []),
+      'Exam practice',
     ])
+    const exam = page.locator('.dashboard-cards a[href="#exam"]')
+    const grid = await page.locator('.dashboard-cards').boundingBox()
+    const bottom = await exam.boundingBox()
+    expect(bottom!.width).toBeCloseTo(grid!.width, 0)
+    expect(bottom!.y + bottom!.height).toBeCloseTo(grid!.y + grid!.height, 0)
     await expect(page.locator('nav a')).toHaveText(['Home', 'Dashboard', 'Topics', 'Exam papers'])
     const recommended = page.getByRole('link', { name: /Recommended/ })
     await expect(recommended).toBeVisible()
@@ -90,11 +95,6 @@ test('only Higher Plus adds Spicy Questions and every level recommends the daily
   const spicy = page.getByRole('link', { name: /Spicy Questions.*1st Class Maths/ })
   await expect(spicy).toBeVisible()
   await expect(spicy).toHaveAttribute('href', '#spicy')
-  const exam = page.locator('.dashboard-cards a[href="#exam"]')
-  const grid = await page.locator('.dashboard-cards').boundingBox()
-  const bottom = await exam.boundingBox()
-  expect(bottom!.width).toBeCloseTo(grid!.width, 0)
-  expect(bottom!.y + bottom!.height).toBeCloseTo(grid!.y + grid!.height, 0)
   await level.selectOption('1')
   await expect(spicy).toHaveCount(0)
   await page.reload()

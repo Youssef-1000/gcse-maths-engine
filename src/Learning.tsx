@@ -21,33 +21,30 @@ export function Dashboard({ level }: { level: Level }) {
       tone: 'tone1',
       Icon: BookOpen,
     },
+    {
+      title: 'Random exam questions',
+      description: 'Pick a grade and try an Edexcel question.',
+      href: '#random',
+      tone: 'tone0',
+      Icon: Asterisk,
+    },
   ]
-  const exam = {
-    title: 'Exam practice',
-    description: 'Find official papers and mark schemes.',
-    href: '#exam',
-    tone: 'tone2',
-    Icon: ScrollText,
-  }
-  const random = {
-    title: 'Random exam questions',
-    description: 'Pick a grade and try an Edexcel question.',
-    href: '#random',
-    tone: 'tone0',
-    Icon: Asterisk,
-  }
   if (level === 3 && spicyQuestions) {
-    const spicy = {
+    cards.push({
       title: spicyQuestions.title,
       description: `Take on harder problems from ${spicyQuestions.provider}.`,
       href: '#spicy',
       tone: 'tone3',
       Icon: Flame,
-    }
-    cards.push(random, spicy, exam)
-  } else {
-    cards.push(exam, random)
+    })
   }
+  cards.push({
+    title: 'Exam practice',
+    description: 'Find official papers and mark schemes.',
+    href: '#exam',
+    tone: 'tone2',
+    Icon: ScrollText,
+  })
   return (
     <>
       <div class={`welcome tone${level}`}>
