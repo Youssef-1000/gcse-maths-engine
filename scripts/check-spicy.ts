@@ -1,5 +1,15 @@
 import { spicyQuestions } from '../src/spicy-questions.ts'
 
+// The five image identifiers are ordered by the count of red peppers.
+// These are checked against the public index only. No graphics are hosted.
+export const ratingIcons = [
+  '9f3fb0_29ba811645134714b262d362d06da89f~mv2.png',
+  '9f3fb0_21d8cdb3a522451a96f48f48968dffd1~mv2.png',
+  '9f3fb0_df79ba61810845ada5933dcddc008754~mv2.png',
+  '9f3fb0_c05172193b0747a8930e51270ec53881~mv2.png',
+  '9f3fb0_9e3be426eb7449089f6694f5cf02e95c~mv2.png',
+]
+
 // Verify the number printed before each PDF and its adjacent video.
 // Ignore unnumbered introductory links at the start of the directory.
 export function checkSpicy(html: string) {
@@ -20,6 +30,11 @@ export function checkSpicy(html: string) {
     const item = spicyQuestions[(offset / 2) % spicyQuestions.length]
     const before = html.slice(links[i - 1]?.index ?? 0, links[i].index)
     const number = [...before.matchAll(/>\s*(?:Q(?:uestion)?\s*)?#?(\d{1,3})\s*</gi)].at(-1)?.[1]
+    if (offset < 2 * spicyQuestions.length) {
+      const row = html.slice(links[i - 1]?.index ?? 0, links[i + 1].index)
+      if (!row.includes(ratingIcons[item.chillies - 1]))
+        mismatches.push('Check chilli rating for ' + item.number)
+    }
     if (
       Number(number) !== item.number ||
       links[i][1] !== item.question ||

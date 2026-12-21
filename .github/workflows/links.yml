@@ -30,10 +30,6 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: 24
-      - name: Verify the five directory difficulty indicators
-        run: |
-          python3 -m pip install --quiet Pillow
-          python3 scripts/check-difficulty.py
       - name: Verify public exam papers and mark schemes
         run: node scripts/check-papers.ts
       - name: Check resource indexes and scheduled PDF headers
