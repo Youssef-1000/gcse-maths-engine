@@ -14,20 +14,6 @@ export function checkSpicy(html: string) {
   const numbered = links.slice(first)
   if (numbered.length % (2 * spicyQuestions.length) !== 0)
     throw Error('Review Spicy Questions directory length (' + numbered.length + ' links)')
-  const icons = new Map<string,number>()
-  const groups = spicyQuestions.map(({number},index)=>{
-    const i=first+index*2
-    const row = html.slice(links[i-1].index,links[i+1].index).replaceAll('&quot;','"')
-    const files=Array.from(row.matchAll(/[\da-z]{6}_[\da-f]{32}(?:~mv2)?\.(?:png|webp|gif|jpe?g|svg)/gi),m=>m[0])
-    if(!index)console.log('::notice::Image metadata '+[...row.matchAll(/<(?:wix-image|wow-image|img)\b[^>]*>/gi)].map(m=>m[0].slice(0,530)).join(' ').slice(0,3300))
-    return files.map(file=>{
-      if(!icons.has(file))icons.set(file,icons.size)
-      return icons.get(file)
-    })
-  })
-  console.log('::notice::Rating icons '+JSON.stringify([...icons.keys()]))
-  console.log('::notice::Question icon positions '+JSON.stringify(groups))
-  console.log('::notice::Icon references '+JSON.stringify([...new Set([...html.matchAll(/[a-zA-Z0-9 _-]{0,35}chill?i[a-zA-Z0-9 _.-]{0,35}/gi)].map(m=>m[0]))].slice(0,20)))
   const mismatches: string[] = []
   for (let offset = 0; offset < numbered.length; offset += 2) {
     const i = first + offset
