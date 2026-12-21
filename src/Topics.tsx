@@ -3,7 +3,7 @@ import { ArrowLeft, ArrowUpRight, ChevronRight, Search, Star } from 'lucide-prea
 import type { Level } from '../engine/index.ts'
 import { gradeLabel, gradeLevel, orderedGrades, genieTopics, type GenieTopic } from './maths-genie'
 import { appearances, seriesTiers, reviewedSeries } from './appearances'
-import { edexcelPapers } from './edexcel'
+import { TopicSources } from './TopicQuestion'
 import { catalog } from './catalog'
 import { Modal } from './Modal'
 import { levels } from './levels'
@@ -73,42 +73,19 @@ function SeriesDetail({ topic, level }: TopicProps) {
             </div>
           )
         return (
-          <details class="tier-detail" key={tier} open={tiers.length === 1}>
+          <details class="tier-detail" key={tier}>
             <summary>{heading}</summary>
-            {matches.map(({ session, papers }) => {
-              const documents = edexcelPapers(session, tier)
-              return (
-                <div class="series-links" key={session}>
-                  <strong>{session}</strong>
-                  {papers.map(({ index, questions }) => {
-                    const { number, paper, scheme, code } = documents[index]
-                    const context = `Paper ${number}, Pearson Edexcel ${session} ${tier}, ${code}`
-                    const references = questions.map((q) => 'Q' + q).join(', ')
-                    return (
-                      <div key={code} class="evidence-row">
-                        <a
-                          href={paper}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          aria-label={`Paper ${number} · ${references}, Pearson Edexcel ${session} ${tier}, ${code}`}
-                        >
-                          Paper {number} · {references}
-                          <ArrowUpRight size={14} aria-hidden="true" />
-                        </a>
-                        <a
-                          href={scheme}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          aria-label={`Mark scheme for ${context}`}
-                        >
-                          Mark scheme <ArrowUpRight size={14} aria-hidden="true" />
-                        </a>
-                      </div>
-                    )
-                  })}
-                </div>
-              )
-            })}
+            <p>All matching references, including questions without a standalone exercise.</p>
+            {matches.map(({ session, papers }) => (
+              <div class="series-links" key={session}>
+                <strong>{session}</strong>
+                {papers.map(({ index, questions }) => (
+                  <span key={index}>
+                    Paper {index + 1} · {questions.map((n) => 'Q' + n).join(', ')}
+                  </span>
+                ))}
+              </div>
+            ))}
           </details>
         )
       })}
@@ -134,7 +111,23 @@ function TopicLabel({ topic, level }: TopicProps) {
   )
 }
 
-function BookletLinks({ topic, level, initial = 0 }: TopicProps & { initial?: number }) {
+function TopicOptions({
+  topic,
+  level,
+  initial = 0,
+  showExams = false,
+}: TopicProps & { initial?: number; showExams?: boolean }) {
+  return (
+    <>
+      <TopicSources code={topic.code} level={level} showExams={showExams}>
+        {directory ? <BookletLinks topic={topic} initial={initial} /> : <Unavailable />}
+      </TopicSources>
+      <SeriesDetail topic={topic} level={level} />
+    </>
+  )
+}
+
+function BookletLinks({ topic, initial }: { topic: GenieTopic; initial: number }) {
   const [index, setIndex] = useState(initial)
   if (topic.lesson)
     return (
@@ -145,7 +138,6 @@ function BookletLinks({ topic, level, initial = 0 }: TopicProps & { initial?: nu
             Open lesson <ArrowUpRight size={18} aria-hidden="true" />
           </a>
         </p>
-        <SeriesDetail topic={topic} level={level} />
       </div>
     )
   const booklet = topic.booklets[index]
@@ -175,7 +167,6 @@ function BookletLinks({ topic, level, initial = 0 }: TopicProps & { initial?: nu
         </a>
       </div>
       <p>The exam questions booklet and solutions open as PDFs on Maths Genie in a new tab.</p>
-      <SeriesDetail topic={topic} level={level} />
     </div>
   )
 }
@@ -184,7 +175,7 @@ function Unavailable() {
   return <p>Maths Genie links are currently under review. Please check back later.</p>
 }
 
-export function TopicPage({ topic, level }: TopicProps) {
+export function TopicPage({ topic, level, showExams }: TopicProps & { showExams: boolean }) {
   return (
     <div class="narrow">
       <a href="#topics" class="text-button">
@@ -192,7 +183,7 @@ export function TopicPage({ topic, level }: TopicProps) {
       </a>
       <h1>{topic.title}</h1>
       <div class="panel">
-        {directory ? <BookletLinks topic={topic} level={level} /> : <Unavailable />}
+        <TopicOptions topic={topic} level={level} showExams={showExams} />
       </div>
     </div>
   )
@@ -271,19 +262,22 @@ export function Topics({ level, search }: { level: Level; search: boolean }) {
   const count = groups.reduce((total, group) => total + group.topics.length, 0)
   const initial =
     query && !exactCode ? (selected?.booklets.findIndex((b) => b.name && matches(b.name)) ?? -1) : 0
-  if (!directory) return <Unavailable />
   return (
     <div class="topic-library">
       <h1>{search ? 'Search topics' : 'Topic support'}</h1>
       <p>
-        <Provider /> has a great selection of topic questions and solutions. We’ve grouped them by Maths
-        Genie’s suggested grades.
+        {directory && (
+          <>
+            <Provider /> has a great selection of topic questions and solutions.{' '}
+          </>
+        )}
+        Choose a topic for a booklet or try a past Edexcel question with a worked solution.
       </p>
       <div class="appearance-note">
         <strong>Past series appearances</strong>
         <p>
           We checked {reviewedSeries.length} Edexcel GCSE Maths series from {reviewedSeries.at(-1)} to{' '}
-          {reviewedSeries[0]}. Choose a topic to see the exact questions and mark schemes.
+          {reviewedSeries[0]}. Choose a topic to see which papers included it.
         </p>
         <details>
           <summary>How we counted</summary>
@@ -382,7 +376,7 @@ export function Topics({ level, search }: { level: Level; search: boolean }) {
         title={selected?.title ?? 'Maths Genie'}
       >
         {selected && (
-          <BookletLinks
+          <TopicOptions
             key={selected.code + '-' + initial}
             topic={selected}
             level={level}
