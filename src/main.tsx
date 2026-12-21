@@ -172,7 +172,7 @@ function StudyPage({ page, slug, study }: { page: string; slug: string; study: S
       {page === 'question' && <TopicQuestion id={slug} />}
       {(page === 'topic' || page === 'drill' || page === 'edexcel') &&
         (topic ? (
-          <TopicPage showExams={page === 'edexcel'} key={topic.code} level={level} topic={topic} />
+          <TopicPage key={topic.code} level={level} topic={topic} />
         ) : (
           <Topics level={level} search={false} />
         ))}

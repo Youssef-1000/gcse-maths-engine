@@ -3,7 +3,7 @@ import { ArrowLeft, ArrowUpRight, ChevronRight, Search, Star } from 'lucide-prea
 import type { Level } from '../engine/index.ts'
 import { gradeLabel, gradeLevel, orderedGrades, genieTopics, type GenieTopic } from './maths-genie'
 import { appearances, seriesTiers, reviewedSeries } from './appearances'
-import { TopicSources } from './TopicQuestion'
+import { PastQuestions } from './TopicQuestion'
 import { catalog } from './catalog'
 import { Modal } from './Modal'
 import { levels } from './levels'
@@ -75,7 +75,7 @@ function SeriesDetail({ topic, level }: TopicProps) {
         return (
           <details class="tier-detail" key={tier}>
             <summary>{heading}</summary>
-            <p>All matching references, including questions without a standalone exercise.</p>
+            <p>All matching references, including questions without a worked solution here.</p>
             {matches.map(({ session, papers }) => (
               <div class="series-links" key={session}>
                 <strong>{session}</strong>
@@ -100,7 +100,7 @@ function TopicLabel({ topic, level }: TopicProps) {
       <span class="topic-grade">{gradeLabel(topic.grade)}</span>
       <span class="topic-name">
         {topic.title}
-        {topic.lesson && <small>Lesson only</small>}
+        {topic.lesson && <small>Maths Genie · Lesson only</small>}
       </span>
       <span class="frequency-pair">
         {tiers.map((tier) => (
@@ -111,17 +111,11 @@ function TopicLabel({ topic, level }: TopicProps) {
   )
 }
 
-function TopicOptions({
-  topic,
-  level,
-  initial = 0,
-  showExams = false,
-}: TopicProps & { initial?: number; showExams?: boolean }) {
+function TopicOptions({ topic, level, initial = 0 }: TopicProps & { initial?: number }) {
   return (
     <>
-      <TopicSources code={topic.code} level={level} showExams={showExams}>
-        {directory ? <BookletLinks topic={topic} initial={initial} /> : <Unavailable />}
-      </TopicSources>
+      {directory ? <BookletLinks topic={topic} initial={initial} /> : <Unavailable />}
+      <PastQuestions code={topic.code} level={level} />
       <SeriesDetail topic={topic} level={level} />
     </>
   )
@@ -175,7 +169,7 @@ function Unavailable() {
   return <p>Maths Genie links are currently under review. Please check back later.</p>
 }
 
-export function TopicPage({ topic, level, showExams }: TopicProps & { showExams: boolean }) {
+export function TopicPage({ topic, level }: TopicProps) {
   return (
     <div class="narrow">
       <a href="#topics" class="text-button">
@@ -183,7 +177,7 @@ export function TopicPage({ topic, level, showExams }: TopicProps & { showExams:
       </a>
       <h1>{topic.title}</h1>
       <div class="panel">
-        <TopicOptions topic={topic} level={level} showExams={showExams} />
+        <TopicOptions topic={topic} level={level} />
       </div>
     </div>
   )

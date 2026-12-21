@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { examQuestions } from '../src/exam-draw.ts'
-import { topicExercises } from '../src/topic-exercises.ts'
+import { questionSource, topicExercises } from '../src/topic-exercises.ts'
 import { genieTopics } from '../src/maths-genie.ts'
 import { questionTopics } from '../src/question-topics.ts'
 
@@ -15,7 +15,7 @@ test('each practice link targets one real Edexcel reference tagged for that topi
     assert.match(q.id, /^(june|november)-20\d\d-[123][fh]-[1-9]\d?$/)
     ids.add(q.id)
     topics.add(q.topic)
-    for (const text of [q.prompt, ...q.steps, q.answer]) assert.ok(text.trim(), q.id)
+    for (const text of [...q.steps, q.answer]) assert.ok(text.trim(), q.id)
   }
   assert.deepEqual(topics, new Set(genieTopics.map((t) => t.code)))
 })
@@ -42,17 +42,19 @@ test('check practice answers against independent calculations across levels', ()
   assert.equal((n * (n - 1) + other * (other - 1)) / ((n + other) * (n + other - 1)), 41 / 80)
 })
 
-test('optional Pearson source pages agree with the existing paper index', () => {
+test('every topic question opens a page in the original Pearson paper', () => {
   const references = examQuestions()
   for (const q of topicExercises) {
-    if (q.soloPage === null) continue
-    assert.ok(Number.isInteger(q.soloPage) && q.soloPage > 1)
-    const questions = references.filter(
-      (r) => r.session === q.session && r.paper.code === '1MA1/' + q.paper,
+    assert.ok(Number.isInteger(q.firstPage) && q.firstPage > 1, q.id)
+    assert.ok(Number.isInteger(q.lastPage) && q.lastPage >= q.firstPage, q.id)
+    const url = new URL(questionSource(q))
+    assert.equal(url.origin, 'https://qualifications.pearson.com')
+    assert.match(url.pathname, new RegExp('1ma1[-_]' + q.paper + '[-_]que[-_][0-9]+[.]pdf$', 'i'), q.id)
+    assert.equal(url.hash, '#page=' + q.firstPage + '&view=Fit')
+    // The random question index covers a subset of the available series.
+    const match = references.find(
+      (r) => r.session === q.session && r.paper.code === '1MA1/' + q.paper && r.number === q.number,
     )
-    for (const r of questions) {
-      if (r.number === q.number) assert.equal(r.paperPage, q.soloPage, q.id)
-      else assert.notEqual(r.paperPage, q.soloPage, q.id)
-    }
+    if (match) assert.equal(questionSource(q), match.questionUrl + '&view=Fit', q.id)
   }
 })
