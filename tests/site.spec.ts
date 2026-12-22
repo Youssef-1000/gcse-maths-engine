@@ -61,7 +61,17 @@ test('homepage resource map loads with readable resource names', async ({ page }
     'Exam papers',
   ])
   await expect(page.getByText('and more…', { exact: true })).toBeVisible()
-  await page.locator('.resource-map img').evaluate((img: HTMLImageElement) => img.decode())
+  const pin = page.locator('.resource-pin')
+  await expect(pin).toBeVisible()
+  await expect(pin).toHaveAttribute('aria-hidden', 'true')
+  const pinBox = (await pin.boundingBox())!
+  const icons = resources.locator('li svg[aria-hidden="true"]')
+  await expect(icons).toHaveCount(3)
+  for (const icon of await icons.all()) {
+    await expect(icon).toBeVisible()
+    const box = (await icon.boundingBox())!
+    expect(box.x).toBeGreaterThanOrEqual(pinBox.x + pinBox.width)
+  }
 })
 
 test('each level keeps its sky diagram when switching from the home cards to the dashboard', async ({
