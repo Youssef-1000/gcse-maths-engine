@@ -6,6 +6,7 @@ import { resources } from './resources'
 const spicyQuestions = resources.find((r) => r.type === 'challenge')
 
 export function Dashboard({ level }: { level: Level }) {
+  const { name, grades, focus, image, Diagram } = levels[level]
   const cards = [
     {
       title: 'Daily warm-up',
@@ -48,13 +49,14 @@ export function Dashboard({ level }: { level: Level }) {
   return (
     <>
       <div class={`welcome tone${level}`}>
-        <img src={levels[level].image} alt="" />
+        <img src={image} alt="" />
+        <Diagram />
         <div>
           <strong>
-            {levels[level].name} · Grades {levels[level].grades}
+            {name} · Grades {grades}
           </strong>
           <h1>What are you looking for today?</h1>
-          <p>{levels[level].focus}</p>
+          <p>{focus}</p>
         </div>
       </div>
       <div class="cards dashboard-cards">

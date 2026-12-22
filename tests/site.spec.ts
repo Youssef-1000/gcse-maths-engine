@@ -64,6 +64,34 @@ test('homepage resource map loads with readable resource names', async ({ page }
   await page.locator('.resource-map img').evaluate((img: HTMLImageElement) => img.decode())
 })
 
+test('each level keeps its sky diagram when switching from the home cards to the dashboard', async ({
+  page,
+}) => {
+  const diagrams = [
+    ['120°', 'x°'],
+    ['r', 'h'],
+    ['y', 'x', 'y = kx', 'y =', 'k', 'x'],
+    ['O', 'A', 'B', '2a', '3b'],
+  ]
+  for (const [index, labels] of diagrams.entries()) {
+    const card = page.locator('.level').nth(index)
+    const diagram = card.locator('.sky-diagram')
+    await expect(diagram).toBeVisible()
+    await expect(diagram).toHaveAttribute('aria-hidden', 'true')
+    await expect(diagram.locator('text')).toHaveText(labels)
+    const grades = await card.locator('.grades').boundingBox()
+    expect((await diagram.boundingBox())!.y).toBeGreaterThan(grades!.y + grades!.height)
+  }
+
+  await page.locator('.level').first().click()
+  for (const [index, labels] of diagrams.entries()) {
+    await page.getByLabel('Practice level').selectOption(String(index))
+    const diagram = page.locator('.welcome .sky-diagram')
+    await expect(diagram).toBeVisible()
+    await expect(diagram.locator('text')).toHaveText(labels)
+  }
+})
+
 test('only Higher Plus adds Spicy Questions and every level recommends the daily warm-up', async ({
   page,
 }) => {
