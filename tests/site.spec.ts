@@ -11,7 +11,10 @@ test.beforeEach(async ({ page }) => {
 test('site title and link previews use the updated name and slogan', async ({ page }) => {
   await expect(page).toHaveTitle('SpawnPoint Maths')
   await expect(page.locator('.brand')).toHaveText('SpawnPoint Maths')
-  await expect(page.getByRole('contentinfo').getByText('Created by Youssef Bentley')).toBeVisible()
+  const footer = page.getByRole('contentinfo')
+  await expect(footer).toContainText('Created by Youssef Bentley')
+  await expect(footer.getByRole('link', { name: 'Youssef Bentley', exact: true })).toBeVisible()
+  await expect(page.locator('a[href*="youssef-bentley"]')).toHaveCount(1)
   await expect(page.locator('h1')).toContainText('Start here.')
   await expect(page.locator('meta[property="og:site_name"]')).toHaveAttribute(
     'content',
@@ -50,7 +53,7 @@ test('creator credit and search metadata are available without JavaScript', asyn
         url: url + 'youssef-bentley/',
       },
     })
-    await page.getByRole('link', { name: 'Created by Youssef Bentley' }).click()
+    await page.getByRole('link', { name: 'Youssef Bentley', exact: true }).click()
     await expect(page).toHaveURL(baseURL! + 'youssef-bentley/')
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(site.creator.name)
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', site.creator.url)
@@ -74,16 +77,16 @@ test('creator credit and search metadata are available without JavaScript', asyn
 
 test('creator page respects theme and offers a route back to revision', async ({ page }) => {
   await page.locator('.theme').click()
-  await page.getByRole('link', { name: 'Created by Youssef Bentley' }).click()
+  await page.getByRole('link', { name: 'Youssef Bentley', exact: true }).click()
   await expect(page.locator('html')).toHaveCSS('color-scheme', 'dark')
-  await page.locator('summary').click()
-  await expect(page.getByText(/Divide £68 by 0.85/)).toBeVisible()
+  await expect(page.locator('article h2')).toHaveText(['Why build SpawnPoint Maths?'])
+  await expect(page.locator('article details')).toHaveCount(0)
   const { violations } = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
     .analyze()
   expect(violations.map((v) => v.id)).toEqual([])
-  await page.getByRole('link', { name: 'Find my starting level' }).click()
-  await expect(page).toHaveURL(/#diagnostic$/)
+  await page.getByRole('link', { name: 'Back to GCSE maths revision' }).click()
+  await expect(page).toHaveTitle('SpawnPoint Maths')
   await expect(page.locator('h1')).toBeVisible()
 })
 
