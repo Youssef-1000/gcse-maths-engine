@@ -2,7 +2,16 @@ export function ResourceMap() {
   return (
     <div class="resource-map">
       <svg class="resource-pin" viewBox="0 0 222 232" aria-hidden="true">
-        <g transform="translate(72 46) scale(2.45)">
+        <path
+          d="M148 95H166 M205 33Q187 33 187 53V75Q187 95 166 95Q187 95 187 115V137Q187 157 205 157"
+          fill="none"
+          stroke="var(--pin-fill)"
+          stroke-width="3.9"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          opacity=".65"
+        />
+        <g transform="translate(53 46) scale(2.45)">
           <path
             fill="var(--pin-fill)"
             d="M22 47C20 47 3 28 3 20a19 19 0 0 1 38 0c0 8-17 27-19 27"
