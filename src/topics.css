@@ -5,7 +5,7 @@
 .topic-filters .find { width: 100%; margin: 0 }
 .topic-filters select, .booklets select {
   width: 100%; min-width: 0; min-height: 48px; padding: 10px 14px;
-  border: 1px solid #899ca8; border-radius: 10px; background: var(--surface); font-weight: 600
+  border: 1px solid var(--control); border-radius: 10px; background: var(--surface); font-weight: 600
 }
 .topic-summary { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; min-height: 46px; color: var(--body); font-size: 15px }
 .grade-group { margin: 4px 0 32px }
@@ -21,6 +21,17 @@
   list-style: none; padding: 0; margin: 0
 }
 .grade-group li { border-top: 1px solid var(--line) }
+:root[data-theme="light"] .grade-group ul {
+  padding: 2px clamp(8px, 1.2vw, 14px);
+  background: var(--surface);
+  border-radius: 15px;
+  border: 1px solid var(--line);
+  box-shadow: var(--card-shadow);
+  li:first-child { border: none }
+  @media (min-width: 801px) {
+    li:nth-child(2) { border: none }
+  }
+}
 .topic-row {
   display: flex; gap: 12px; align-items: center; text-align: left;
   width: 100%; height: 100%; min-height: 57px; padding: 11px 6px;
@@ -28,7 +39,7 @@
 }
 .topic-grade {
   display: inline-grid; place-items: center; background: var(--pale); font-size: 14px;
-  flex: 0 0 78px; height: 30px; font-weight: 700; color: var(--ink); border-radius: 8px
+  flex: 0 0 78px; height: 30px; font-weight: 700; color: var(--level-ink); border-radius: 8px
 }
 .topic-row svg { color: var(--teal) }
 .topic-name { flex: 1; min-width: 0; overflow-wrap: anywhere }

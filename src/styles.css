@@ -10,15 +10,18 @@
   color-scheme: light;
   background: var(--page);
   --page: #fff;
+  --canvas: #f6f9fc;
   --surface: #fff;
   --on-teal: #fff;
-  --hover: #035f58;
-  --focus: #005ac6;
-  --ink: #102943;
-  --body: #40566b;
-  --teal: #00796f;
-  --line: #dce6ea;
-  --light: #effaf7;
+  --hover: #005c55;
+  --focus: #235aca;
+  --ink: #112641;
+  --body: #41576f;
+  --teal: #007469;
+  --line: #d6e2ea;
+  --light: #e3f6f2;
+  --control: #708599;
+  --card-shadow: 0 2px 3px #18385706, 0 6px 16px #18385709;
   -webkit-font-smoothing: antialiased;
 }
 * { box-sizing: border-box }
@@ -26,7 +29,7 @@ body, h1, h2, h3, p { margin: 0 }
 body { min-width: 320px; min-height: 100dvh; display: flex; flex-direction: column }
 #app { display: flex; flex-direction: column; flex: 1 }
 main:focus-visible { outline: none }
-main { flex: 1; outline: none }
+main { flex: 1; outline: none; background: var(--canvas) }
 a { color: inherit; text-decoration: none }
 button, input, select { font: inherit; color: inherit }
 button, .button, select, summary { cursor: pointer }
@@ -43,7 +46,7 @@ svg { flex-shrink: 0 }
 .row, .topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px }
 .skip { position: fixed; left: -100%; z-index: 10; padding: 14px; background: var(--surface) }
 .skip:focus { top: 8px; left: 8px }
-header { position: relative; z-index: 2; background: var(--page); border-bottom: 1px solid #0a416010 }
+header { position: relative; z-index: 2; background: var(--page); border-bottom: 1px solid var(--line) }
 .topbar { height: 76px }
 .header-tools { display: flex; align-items: center; gap: 10px }
 .theme { color: var(--body) }
@@ -56,15 +59,16 @@ nav { gap: clamp(18px, 2.55vw, 39px); height: 100% }
 nav a { position: relative; font-weight: 620; font-size: 16px; height: 100% }
 nav a[aria-current], nav a:hover, .search:hover { color: var(--teal) }
 nav a[aria-current]::after { content: ''; position: absolute; left: 0; bottom: 18px; height: 3px; width: 100%; border-radius: 3px; background: #07988b }
-.search { gap: 10px; font-size: 15px; color: #495f71; border: 1px solid #d5e1e6; padding: 10px 12px 10px 15px; border-radius: 12px; background: #f9fbfc; font-weight: 500 }
-kbd { margin-left: 17px; font: 14px 'DM Sans', sans-serif; color: #657885; background: var(--surface); border-radius: 5px; border: 1px solid #d6dfe4; width: 22px; line-height: 21px; text-align: center }
+.search { gap: 10px; font-size: 15px; color: var(--body); border: 1px solid #d5e1e6; padding: 10px 12px 10px 15px; border-radius: 12px; background: #f5f8fb; font-weight: 500 }
+kbd { margin-left: 17px; font: 14px 'DM Sans', sans-serif; color: #526779; background: var(--surface); border-radius: 5px; border: 1px solid #d6dfe4; width: 22px; line-height: 21px; text-align: center }
 .icon { width: 42px; height: 42px; border-radius: 12px; flex-shrink: 0 }
 .icon:hover { background: var(--light) }
 .toggle { display: none }
 .hero {
   display: flex;
   position: relative;
-  background: #e5f7fb;
+  background: radial-gradient(ellipse at 72% 50%, #d3f5ed, transparent 62%),
+    linear-gradient(115deg, #effaf9, #e0f0ff);
   min-height: clamp(314px, 24.8vw, 405px);
 }
 .resource-map {
@@ -83,6 +87,9 @@ kbd { margin-left: 17px; font: 14px 'DM Sans', sans-serif; color: #657885; backg
   --exam-icon: #1b79c3;
 }
 .resource-pin { width: 100% }
+:root:not([data-theme="dark"]) .resource-pin .pin-mark {
+  filter: drop-shadow(0 2px 2px #005d5626);
+}
 .resource-map ul {
   margin: 2.5cqw 0 0;
   padding: 0;
@@ -116,35 +123,40 @@ kbd { margin-left: 17px; font: 14px 'DM Sans', sans-serif; color: #657885; backg
   letter-spacing: -.023em;
 }
 .hero h1 { font-size: clamp(40px, 4.05vw, 58px); font-weight: 800; line-height: 1.13; letter-spacing: -.055em }
-.hero h1 span { position: relative; color: #008275 }
+.hero h1 span { position: relative; color: var(--teal) }
 .hero h1 svg { width: 99%; position: absolute; bottom: -9px; left: 1% }
-.hero p { margin-top: 31px; font-size: clamp(18px, 1.5vw, 21px); line-height: 1.5; letter-spacing: -.012em; max-width: 515px; color: #314c62; text-wrap: balance }
+.hero p { margin-top: 31px; font-size: clamp(18px, 1.5vw, 21px); line-height: 1.5; letter-spacing: -.012em; max-width: 515px; color: var(--body); text-wrap: balance }
 .home { padding: 34px 0 48px }
 .text-button { gap: 7px; color: var(--teal); font-size: 15px; font-weight: 680; min-height: 40px }
 .text-button:hover { text-decoration: underline; text-underline-offset: 3px }
 .levels { display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(14px, 1.45vw, 22px); margin: 22px 0 26px }
-.tone0 { --diagram-ink: #14755e; --color: #0a8965; --border: #b7e5d0; --pale: #e4f8ee }
-.tone1 { --diagram-ink: #17639c; --color: #1378cb; --border: #bedff8; --pale: #e5f4ff }
-.tone2 { --diagram-ink: #47318c; --color: #7251cf; --border: #d9d0ff; --pale: #f0ecff }
-.tone3 { --diagram-ink: #98462a; --color: #e16526; --border: #ffdbb5; --pale: #fff0dc }
+.tone0 { --level-ink: #14755e; --color: #087e5b; --border: #a9ddc9; --pale: #d3f6e7 }
+.tone1 { --level-ink: #17639c; --color: #116cba; --border: #afd4f3; --pale: #d8efff }
+.tone2 { --level-ink: #47318c; --color: #6847c6; --border: #cfc4f7; --pale: #e9e3ff }
+.tone3 { --level-ink: #98462a; --color: #c74f16; --border: #f6c7a1; --pale: #ffe7cd }
 .level {
   --pad: clamp(17px, 1.65vw, 24px);
   display: block; position: relative; overflow: hidden;
   padding: calc(var(--pad) - 4px) var(--pad) var(--pad); border-radius: 20px;
-  background: var(--pale); border: 1px solid var(--border);
+  border: 1px solid var(--border);
   height: clamp(228px, 17.9vw, 252px);
   transition: transform .18s, box-shadow .18s;
 }
+.level, .welcome {
+  background: linear-gradient(165deg, var(--surface), var(--pale) 80%);
+  box-shadow: var(--card-shadow);
+}
+.level:is(:hover, :focus-visible) .round { background: var(--color); color: var(--page) }
 .level:hover { transform: translateY(-4px); box-shadow: 0 9px 18px #21405713; border-color: var(--color) }
-.round { border-radius: 50%; background: #ffffffeb; color: var(--color); width: 36px; height: 36px }
+.round { border-radius: 50%; background: color-mix(in srgb, var(--color) 12%, transparent); color: var(--color); width: 36px; height: 36px }
 .level .round { position: absolute; top: calc(var(--pad) - 5px); right: calc(var(--pad) - 4px) }
 .signal { display: inline-flex; gap: 3px; align-items: end; height: 24px }
 .signal i { display: block; background: var(--color); width: 6px; border-radius: 2px }
 .level h3 { position: relative; margin: 9px 0 3px; font-size: clamp(20px, 1.7vw, 25px); font-weight: 780; letter-spacing: -.04em }
-.grades { position: relative; color: #354d65; font-size: 16px; font-weight: 520 }
+.grades { position: relative; color: var(--level-ink); font-size: 16px; font-weight: 640 }
 .scene { position: absolute; bottom: -1px; left: -1px; width: calc(100% + 2px); height: 36% }
 .sky-diagram {
-  position: absolute; pointer-events: none; color: var(--diagram-ink);
+  position: absolute; pointer-events: none; color: var(--level-ink);
   --inverse: #7643b5;
   --cap: #83d9ff;
   fill: none; stroke: currentColor; stroke-width: 2.25; stroke-linecap: round; stroke-linejoin: round;
@@ -152,14 +164,15 @@ kbd { margin-left: 17px; font: 14px 'DM Sans', sans-serif; color: #657885; backg
 }
 .sky-diagram text { fill: currentColor; stroke: none }
 .level .sky-diagram { bottom: 13%; left: 4%; width: min(61%, 163px); height: 37% }
-.level .sky-diagram text { stroke: currentColor; stroke-width: .23 }
+.level .sky-diagram text { stroke: var(--pale); stroke-width: 2; paint-order: stroke }
 .level.tone2 .sky-diagram { bottom: 16%; width: min(63%, 172px) }
 .level.tone3 .sky-diagram { left: 2%; bottom: 16% }
-.diagnostic-callout { display: flex; align-items: center; gap: 20px; padding: 10px 32px 10px 0; background: #ecf9f7; border: 1px solid #bce6df; border-radius: 19px }
+.diagnostic-callout { display: flex; align-items: center; gap: 20px; padding: 10px 32px 10px 0; background: linear-gradient(105deg, #def6f0, #f2fcfa); border: 1px solid #added5; border-radius: 19px }
 .diagnostic-callout img { width: 126px; margin-left: 3px }
 .diagnostic-callout h3 { font-size: clamp(20px, 1.65vw, 24px); margin-bottom: 6px; font-weight: 760 }
 .diagnostic-callout p { font-size: 16px; line-height: 1.48 }
 .button { background: var(--teal); color: var(--on-teal); min-height: 50px; padding: 12px 23px; border-radius: 12px; font-weight: 700; gap: 13px }
+:root:not([data-theme="dark"]) .diagnostic-callout .button { box-shadow: 0 3px 8px #00665426 }
 .button:hover { background: var(--hover) }
 .diagnostic-callout .button { margin-left: auto; flex-shrink: 0 }
 .home-purpose { max-width: 740px; padding-bottom: 48px; text-align: center; text-wrap: pretty }
