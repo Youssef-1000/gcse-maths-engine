@@ -2,42 +2,33 @@ export function ResourceMap() {
   return (
     <div class="resource-map">
       <svg class="resource-pin" viewBox="0 0 222 232" aria-hidden="true">
-        <defs>
-          <linearGradient id="pin-fill" x1="0" y1="0" x2=".75" y2="1">
-            <stop stop-color="#00aa96" />
-            <stop offset="1" stop-color="#007d71" />
-          </linearGradient>
-        </defs>
-        <ellipse cx="127" cy="154" rx="74.4" ry="18" fill="var(--pin-shadow)" />
-        <g transform="translate(71.56 35.56) scale(2.52)">
+        <g transform="translate(72 46) scale(2.45)">
           <path
-            fill="url(#pin-fill)"
-            stroke="var(--pin-edge)"
-            stroke-width="1.7"
-            stroke-linejoin="round"
+            fill="var(--pin-fill)"
             d="M22 47C20 47 3 28 3 20a19 19 0 0 1 38 0c0 8-17 27-19 27"
           />
-          <path fill="white" d="M8 27 19 9l6 10 4-6 8 14H30l-2-4-4 6-5-9-4 7Z" />
+          <path fill="var(--pin-mark)" d="M8 27 19 9l6 10 4-6 8 14H30l-2-4-4 6-5-9-4 7Z" />
         </g>
       </svg>
       <div>
         <ul aria-label="Revision resources">
           <li>
-            <svg viewBox="-19 -19 38 38" stroke="#f99338" aria-hidden="true">
-              <rect x="-13.5" y="-11.5" width="27" height="25.5" rx="4.5" />
-              <path d="M-13 -4H13M-7 -15V-9M7 -15V-9M-5 4l3.5 3.5L6 0" />
+            <svg viewBox="-19 -19 38 38" stroke="var(--daily-icon)" aria-hidden="true">
+              <rect x="-14.5" y="-13" width="29" height="28" rx="4" />
+              <path d="M-14 -6.2H14 M-7 -16V-10M7 -16V-10 M4 -1H-3L-4 4Q1 1.6 3 4Q5.8 7 2.3 9.7Q-.5 11.5 -4 9" />
             </svg>
             Daily questions
           </li>
           <li>
-            <svg viewBox="-19 -19 38 38" stroke="#8a64dd" aria-hidden="true">
-              <path d="M0 -9Q-7 -14 -15 -11V11Q-6.5 8 0 13Q6 8 15 11V-11Q7 -14 0 -9V13" />
+            <svg viewBox="-19 -19 38 38" stroke="var(--topic-icon)" aria-hidden="true">
+              <path d="M-16 13V-14L16 13Z M-9 6V1L-3 6Z M-16 -6H-12 M-16 0H-12 M-16 6H-12" />
             </svg>
             Topic questions
           </li>
           <li>
-            <svg viewBox="-19 -19 38 38" stroke="#338fe0" aria-hidden="true">
-              <path d="M-8 -15H4L12 -7V11Q12 15 8 15H-8Q-12 15 -12 11V-11Q-12 -15 -8 -15ZM4 -15V-7H12M-5 0H5M-5 6H3" />
+            <svg viewBox="-19 -19 38 38" stroke="var(--exam-icon)" aria-hidden="true">
+              <path d="M-10 -16H4L14 -6V12Q14 16 10 16H-10Q-14 16 -14 12V-12Q-14 -16 -10 -16ZM4 -16V-6H14" />
+              <path stroke-width="2.1" d="M-8 .5 0 9M-8 9 0 .5M3 0Q4.8 -3.3 7 -.8C8.5 1 5 2.4 3 4.6H8" />
             </svg>
             Exam papers
           </li>
