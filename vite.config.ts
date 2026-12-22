@@ -3,7 +3,10 @@ import { defineConfig } from 'vite'
 
 export default defineConfig({
   base: './',
-  build: { license: { fileName: 'third-party.md' } },
+  build: {
+    license: { fileName: 'third-party.md' },
+    rolldownOptions: { input: ['index.html', 'youssef-bentley/index.html'] },
+  },
   plugins: [
     {
       name: 'site-files',
