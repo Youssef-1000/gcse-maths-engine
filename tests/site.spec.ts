@@ -75,6 +75,22 @@ test('creator credit and search metadata are available without JavaScript', asyn
   }
 })
 
+test('creator banner fills the page and keeps the whole summit in view', async ({ page }) => {
+  await page.goto('./youssef-bentley/')
+  const banner = page.locator('.skyline')
+  await banner.evaluate((image: HTMLImageElement) => image.decode())
+  for (const width of [320, 768, 1366, 2560]) {
+    await page.setViewportSize({ width, height: 850 })
+    const frame = await banner.evaluate((image: HTMLImageElement) => ({
+      width: image.clientWidth,
+      height: image.clientHeight,
+      fullHeight: image.clientWidth * image.naturalHeight / image.naturalWidth,
+    }))
+    expect(frame.width).toBe(width)
+    expect(frame.height).toBeGreaterThanOrEqual(frame.fullHeight - 1)
+  }
+})
+
 test('creator page respects theme and offers a route back to revision', async ({ page }) => {
   await page.locator('.theme').click()
   await page.getByRole('link', { name: 'Youssef Bentley', exact: true }).click()
