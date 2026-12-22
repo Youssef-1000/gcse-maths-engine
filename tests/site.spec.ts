@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test'
+import { test, expect, type Page } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 
 test.beforeEach(async ({ page }) => {
@@ -25,12 +25,25 @@ test('site title and link previews use the updated name and slogan', async ({ pa
   }
 })
 
+// Keep browser checks independent of the portrait host and use the source photo's aspect ratio.
+const portraitUrl =
+  'https://youssefmaths.com/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fyoussef-bentley-gcse-maths-tutor.1_0h1416th-h5.jpg&w=828&q=85'
+async function mockPortrait(page: Page) {
+  await page.route(portraitUrl, (route) =>
+    route.fulfill({
+      contentType: 'image/svg+xml',
+      body: '<svg xmlns="http://www.w3.org/2000/svg" width="960" height="1280"><rect width="960" height="1280" fill="navy"/></svg>',
+    }),
+  )
+}
+
 test('creator credit and search metadata are available without JavaScript', async ({
   browser,
   baseURL,
 }) => {
   const page = await browser.newPage({ javaScriptEnabled: false, baseURL })
   try {
+    await mockPortrait(page)
     await page.goto('./')
     await expect(page.getByRole('contentinfo')).toContainText('Created by Youssef Bentley')
     await expect(page.locator('meta[name="author"]')).toHaveAttribute('content', 'Youssef Bentley')
@@ -61,9 +74,12 @@ test('creator credit and search metadata are available without JavaScript', asyn
     expect(profile).toMatchObject({
       '@type': 'ProfilePage',
       url: site.creator.url,
-      mainEntity: site.creator,
+      mainEntity: { ...site.creator, image: portraitUrl },
       isPartOf: { '@id': site['@id'], creator: { '@id': site.creator['@id'] } },
     })
+    const photo = page.getByRole('img', { name: 'Youssef Bentley in his graduation gown' })
+    await expect(photo).toHaveAttribute('src', portraitUrl)
+    await photo.evaluate((img: HTMLImageElement) => img.decode())
     await expect(page.getByRole('link', { name: 'Youssef Maths' })).toHaveAttribute(
       'href',
       'https://youssefmaths.com/',
@@ -76,6 +92,7 @@ test('creator credit and search metadata are available without JavaScript', asyn
 })
 
 test('creator banner fills the page and keeps the whole summit in view', async ({ page }) => {
+  await mockPortrait(page)
   await page.goto('./youssef-bentley/')
   const banner = page.locator('.skyline')
   await banner.evaluate((image: HTMLImageElement) => image.decode())
@@ -88,13 +105,28 @@ test('creator banner fills the page and keeps the whole summit in view', async (
     }))
     expect(frame.width).toBe(width)
     expect(frame.height).toBeGreaterThanOrEqual(frame.fullHeight - 1)
+    const portrait = await page.locator('.portrait').boundingBox()
+    const boundary = (await banner.boundingBox())!.y + frame.height
+    expect(portrait!.width).toBe(portrait!.height)
+    expect(portrait!.y).toBeLessThan(boundary)
+    expect(portrait!.y + portrait!.height).toBeGreaterThan(boundary)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
   }
 })
 
 test('creator page respects theme and offers a route back to revision', async ({ page }) => {
+  const attempts: string[] = []
+  await page.route('https://youssefmaths.com/**', (route) => {
+    attempts.push(route.request().url())
+    return route.abort()
+  })
   await page.locator('.theme').click()
   await page.getByRole('link', { name: 'Youssef Bentley', exact: true }).click()
   await expect(page.locator('html')).toHaveCSS('color-scheme', 'dark')
+  await expect(page.locator('.portrait img')).toBeHidden()
+  await expect(page.getByText('YB', { exact: true })).toBeVisible()
+  const original = new URL(portraitUrl).searchParams.get('url')!
+  expect(attempts).toEqual([portraitUrl, new URL(original, portraitUrl).href])
   await expect(page.locator('article h2')).toHaveText(['Why build SpawnPoint Maths?'])
   await expect(page.locator('article details')).toHaveCount(0)
   const { violations } = await new AxeBuilder({ page })
