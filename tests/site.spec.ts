@@ -776,6 +776,7 @@ test('light mode is the default on a dark device and an explicit choice survives
   page,
 }) => {
   const root = page.locator('html')
+  const browserColour = page.locator('meta[name="theme-color"]')
   await page.emulateMedia({ colorScheme: 'dark' })
   await page.reload()
   await expect(root).toHaveCSS('color-scheme', 'light')
@@ -785,10 +786,12 @@ test('light mode is the default on a dark device and an explicit choice survives
   await expect(root).toHaveCSS('color-scheme', 'dark')
   await page.reload()
   await expect(root).toHaveCSS('color-scheme', 'dark')
+  await expect(browserColour).toHaveAttribute('content', '#0e141e')
   await page.emulateMedia({ colorScheme: 'dark' })
   await page.getByRole('button', { name: 'Switch to light mode' }).click()
   await page.reload()
   await expect(root).toHaveCSS('color-scheme', 'light')
+  await expect(browserColour).toHaveAttribute('content', '#fff')
 })
 
 test('changing exam level keeps the chosen board, series, paper type and valid year', async ({

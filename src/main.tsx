@@ -28,7 +28,7 @@ function ThemeButton() {
   useLayoutEffect(() => {
     root.dataset.theme = dark ? 'dark' : 'light'
     const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')
-    if (meta) meta.content = dark ? '#0c1929' : '#ffffff'
+    if (meta) meta.content = getComputedStyle(root).getPropertyValue('--page').trim()
   }, [dark])
 
   const label = dark ? 'Switch to light mode' : 'Switch to dark mode'

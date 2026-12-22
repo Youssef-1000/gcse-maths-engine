@@ -1,56 +1,79 @@
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --page: #0c1929;
-  --surface: #152639;
-  --ink: #eef6ff;
-  --body: #bed0df;
-  --teal: #5ee4ca;
-  --on-teal: #072d2b;
-  --hover: #8bf3de;
-  --focus: #9bcaff;
-  --line: #34495d;
-  --light: #15353e;
+  --page: #0e141e;
+  --surface: #18212f;
+  --ink: #f1f5fa;
+  --body: #b7c4d4;
+  --teal: #53d5bf;
+  --on-teal: #092c29;
+  --hover: #81e6d4;
+  --focus: #94ceff;
+  --line: #2c394b;
+  --light: #162f36;
+  --control: #63778d;
 
-  .tone0 { --color: #65e6ae; --border: #2c695c; --pale: #133b37 }
-  .tone1 { --color: #80caff; --border: #335f86; --pale: #153553 }
-  .tone2 { --color: #bea6ff; --border: #574b84; --pale: #2c294d }
-  .tone3 { --color: #ffae75; --border: #865544; --pale: #442c2a }
+  .tone0 { --color: #65dcb0; --border: #2c574e; --pale: #142e2c }
+  .tone1 { --color: #83c7ff; --border: #304e70; --pale: #15293f }
+  .tone2 { --color: #bda6ff; --border: #49416a; --pale: #26233e }
+  .tone3 { --color: #ffb481; --border: #654347; --pale: #34242d }
 
   header { border-color: var(--line) }
+  nav a[aria-current]::after { background: var(--teal) }
   .search, kbd { color: var(--body); background: var(--surface); border-color: var(--line) }
   .search:hover, .hero h1 span { color: var(--teal) }
-  .theme { color: #ffda83 }
-  .hero { background: #102c40 }
+  .theme { color: #ffd58a }
+  .hero { background: radial-gradient(ellipse at 72% 50%, #133138, transparent 65%), #121f2c }
   .resource-map {
-    --pin-fill: #64e0c6;
-    --pin-mark: #0a3641;
-    --daily-icon: #ffb16c;
-    --topic-icon: #c2a7ff;
-    --exam-icon: #78bdff;
+    --pin-fill: #099e8e;
+    --pin-mark: #fff;
+    --daily-icon: #ffab69;
+    --topic-icon: #b8a1fa;
+    --exam-icon: #75bcf5;
   }
   .hero p, .grades, footer { color: var(--body) }
-  .scene, .welcome img { filter: brightness(.74) saturate(.9) }
-  .sky-diagram { color: var(--color); --inverse: #f2c1fd; --cap: var(--pale) }
-  .level .sky-diagram text { stroke: var(--pale); stroke-width: 2; paint-order: stroke }
-  .round { background: #08182980 }
-  .diagnostic-callout { background: var(--light); border-color: #2a605f }
+
+  .level, .welcome {
+    background: linear-gradient(165deg, var(--surface), var(--pale) 80%);
+  }
+  .scene, .welcome img {
+    filter: saturate(1.25);
+    opacity: .65;
+  }
+  .scene { mask-image: linear-gradient(#0005, #000 88%) }
+  /* Keep the summit flag visible above the horizon. */
+  .tone3 .scene { mask-image: linear-gradient(#000b, #000 85%) }
+  @media (max-width: 700px) {
+    .welcome img { mask-image: linear-gradient(#000a, #000 85%) }
+  }
+  .sky-diagram { color: var(--color); --inverse: #edaef5; --cap: var(--pale) }
+  .sky-diagram text { stroke: var(--pale); stroke-width: 2; paint-order: stroke }
+  .round { background: color-mix(in srgb, var(--color) 12%, transparent) }
+  .level:hover .round { background: var(--color); color: var(--page) }
+  .diagnostic-callout { background: #12272e; border-color: #225050 }
+  .diagnostic-callout img { opacity: .84 }
+  .action .row { color: var(--color) }
+  .picker select, .topic-grade { color: var(--color) }
+  input, select:not(.picker select) { border-color: var(--control) }
   dialog::backdrop { background: #030b16b8 }
   input::placeholder { color: #a7bbce; opacity: 1 }
-  .solution, .qualification, .archive { background: var(--surface) }
+  .qualification, .archive { background: var(--surface) }
+  .solution { background: var(--page) }
   .qualification button:not([aria-pressed=true]):hover, .scheme-link:hover { background: #244954 }
   .answer-link { color: #95cbff }
   progress { background: var(--line) }
   progress::-webkit-progress-bar { background: var(--line) }
 
   .warmup, .daily-sheet {
-    --color: #ffda78;
-    --pale: #533f19;
-    background: #302918;
+    --color: #ffd17a;
+    --pale: #433524;
+    background: #25232a;
+    border-color: #a77e3b;
+    box-shadow: none;
   }
   .warmup:hover { border-color: var(--color) }
-  .daily-label { color: #ffda78 }
+  .recommended, .grade-recommended { background: #433524; color: #ffd17a; border-color: #a77e3b }
+  .daily-label { color: #ffd17a }
   .daily-date .badge { background: var(--pale); color: var(--color) }
-  .grade-recommended { color: #ffdc86; background: #453719 }
   .topic-percent.teal { color: #7af1c1; background: #104639 }
   .topic-percent.blue { color: #a6d2ff; background: #1a4068 }
   .topic-percent.amber { color: #ffdb83; background: #4b3816 }
