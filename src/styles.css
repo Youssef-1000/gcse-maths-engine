@@ -76,8 +76,11 @@ kbd { margin-left: 17px; font: 14px 'DM Sans', sans-serif; color: #657885; backg
   display: grid;
   grid-template-columns: 44.4% 1fr;
   align-items: start;
-  --pin-shadow: #b9ece4;
-  --pin-edge: #fff;
+  --pin-fill: #008477;
+  --pin-mark: #fff;
+  --daily-icon: #db690c;
+  --topic-icon: #7951c8;
+  --exam-icon: #1b79c3;
 }
 .resource-pin { width: 100% }
 .resource-map ul {
@@ -97,7 +100,7 @@ kbd { margin-left: 17px; font: 14px 'DM Sans', sans-serif; color: #657885; backg
 .resource-map li svg {
   width: 7.6cqw;
   fill: none;
-  stroke-width: 2.8;
+  stroke-width: 2.6;
   stroke-linejoin: round;
   stroke-linecap: round;
 }
