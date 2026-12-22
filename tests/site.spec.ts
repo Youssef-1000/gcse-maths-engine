@@ -38,15 +38,53 @@ test('creator credit and search metadata are available without JavaScript', asyn
     const url = 'https://spawnpointmaths.com/'
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', url)
     const data = await page.locator('script[type="application/ld+json"]').textContent()
-    expect(JSON.parse(data!)).toMatchObject({
+    const site = JSON.parse(data!)
+    expect(site).toMatchObject({
       '@type': 'WebSite',
       name: 'SpawnPoint Maths',
       url,
-      creator: { '@type': 'Person', name: 'Youssef Bentley' },
+      creator: {
+        '@type': 'Person',
+        '@id': 'https://youssefmaths.com/#person',
+        name: 'Youssef Bentley',
+        url: url + 'youssef-bentley/',
+      },
     })
+    await page.getByRole('link', { name: 'Created by Youssef Bentley' }).click()
+    await expect(page).toHaveURL(baseURL! + 'youssef-bentley/')
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(site.creator.name)
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', site.creator.url)
+    const profile = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!)
+    expect(profile).toMatchObject({
+      '@type': 'ProfilePage',
+      url: site.creator.url,
+      mainEntity: site.creator,
+      isPartOf: { '@id': site['@id'], creator: { '@id': site.creator['@id'] } },
+    })
+    await expect(page.getByRole('link', { name: 'Youssef Maths' })).toHaveAttribute(
+      'href',
+      'https://youssefmaths.com/#about-me',
+    )
+    await page.getByRole('link', { name: 'Home', exact: true }).click()
+    await expect(page).toHaveURL(baseURL!)
   } finally {
     await page.close()
   }
+})
+
+test('creator page respects theme and offers a route back to revision', async ({ page }) => {
+  await page.locator('.theme').click()
+  await page.getByRole('link', { name: 'Created by Youssef Bentley' }).click()
+  await expect(page.locator('html')).toHaveCSS('color-scheme', 'dark')
+  await page.locator('summary').click()
+  await expect(page.getByText(/Divide £68 by 0.85/)).toBeVisible()
+  const { violations } = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+    .analyze()
+  expect(violations.map((v) => v.id)).toEqual([])
+  await page.getByRole('link', { name: 'Find my starting level' }).click()
+  await expect(page).toHaveURL(/#diagnostic$/)
+  await expect(page.locator('h1')).toBeVisible()
 })
 
 test('homepage resource map loads with readable resource names', async ({ page }) => {
