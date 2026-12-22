@@ -53,7 +53,7 @@ export function Home({ select }: { select: (i: Level) => void }) {
           </button>
         </div>
         <div class="levels">
-          {levels.map(({ name, image, grades }, index) => (
+          {levels.map(({ name, image, Diagram, grades }, index) => (
             <a
               key={name}
               class={`level tone${index}`}
@@ -61,6 +61,7 @@ export function Home({ select }: { select: (i: Level) => void }) {
               onClick={() => select(index as Level)}
             >
               <img class="scene" src={image} alt="" />
+              <Diagram />
               <Signal index={index} />
               <span class="round">
                 <ArrowRight size={21} />

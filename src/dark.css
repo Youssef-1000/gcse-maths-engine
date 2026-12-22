@@ -23,6 +23,8 @@
   .hero { background: #102c40 }
   .hero p, .grades, footer { color: var(--body) }
   .scene, .welcome img { filter: brightness(.74) saturate(.9) }
+  .sky-diagram { color: var(--color); --inverse: #f2c1fd; --cap: var(--pale) }
+  .level .sky-diagram text { stroke: var(--pale); stroke-width: 2; paint-order: stroke }
   .round { background: #08182980 }
   .diagnostic-callout { background: var(--light); border-color: #2a605f }
   dialog::backdrop { background: #030b16b8 }
