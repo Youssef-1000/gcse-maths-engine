@@ -66,7 +66,7 @@ test('creator credit and search metadata are available without JavaScript', asyn
     })
     await expect(page.getByRole('link', { name: 'Youssef Maths' })).toHaveAttribute(
       'href',
-      'https://youssefmaths.com/#about-me',
+      'https://youssefmaths.com/',
     )
     await page.getByRole('link', { name: 'Home', exact: true }).click()
     await expect(page).toHaveURL(baseURL!)
