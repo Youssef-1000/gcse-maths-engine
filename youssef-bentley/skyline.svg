@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -20 2400 360">
+  <defs>
+    <linearGradient id="water" x2="0" y2="1">
+      <stop stop-color="#fff1b5"/>
+      <stop offset="1" stop-color="#ff9862"/>
+    </linearGradient>
+    <path id="cloud" d="M0 0l42-8q17-17 33-12 33-47 79-5 31-7 44 12l72 11Z"/>
+    <path id="bird" d="M0 0q9-1 15 4 5-9 19-10Q22-3 16 10 10 3 0 0"/>
+  </defs>
+  <!-- The banner keeps the summit near 70% of the width on every screen. -->
+  <g fill="#ffda83">
+    <circle cx="1572" cy="169" r="158" opacity=".22"/>
+    <circle cx="1572" cy="169" r="125" opacity=".7"/>
+    <circle cx="1572" cy="169" r="100" fill="#fff9d9"/>
+  </g>
+  <g fill="#fff9eb" opacity=".86">
+    <use href="#cloud" transform="translate(430 95) scale(1.35 .91)"/>
+    <use href="#cloud" transform="translate(897 144) scale(.9 .58)"/>
+    <use href="#cloud" transform="translate(1232 134) scale(1.15 .67)"/>
+    <use href="#cloud" transform="translate(1750 96) scale(1.6 1.04)"/>
+    <use href="#cloud" transform="translate(2126 147) scale(.66 .48)"/>
+  </g>
+  <g fill="#924432">
+    <use href="#bird" transform="translate(1335 58) scale(.92)"/>
+    <use href="#bird" transform="translate(1382 41) scale(.65)"/>
+    <use href="#bird" transform="translate(1389 77) scale(.5)"/>
+  </g>
+  <!-- Distant passes -->
+  <path fill="#ffbd80" d="M0 153 266 94 445 172 652 162 814 196 1015 116 1065 139 1090 135 1188 186 1221 177 1242 181 1318 156 1451 189 1531 155 1750 174 1890 112 1995 166 2180 87 2400 164V340H0Z"/>
+  <path fill="#f79864" d="M0 184 357 100 543 194 721 124 773 154 807 151 975 210 1112 169 1135 175 1162 160 1190 171 1211 165 1317 212 1481 176 1518 193 1790 163 1861 129 1879 134 2012 81 2130 126 2400 72V340H0Z"/>
+  <path fill="#ffe0a6" d="m953 142 62-26 50 23-44-12-9 9-6-11Zm-316 15 84-33 52 30-49-15-18 14 5-13Z"/>
+  <path fill="#e77850" d="M0 157 406 128 589 165 677 157 855 211 942 199 1060 230 1150 197 1298 232 1496 185 1638 210 1846 159 2035 192 2400 134V340H0Z"/>
+  <!-- Higher Plus peak and its shadow faces -->
+  <path fill="#f58648" d="m1190 265 181-52 72-32 38-7 86-35 34-7 59-50 51 41 21 4 51 42 52 10 110 57v65h-755Z"/>
+  <path fill="#d95736" d="m1313 259 109-38 84-18 74-48 27-12 53-61 51 41 21 4 51 42 52 10 110 57v65h-632Z"/>
+  <path fill="#b13a32" d="m1456 266 76-44 66-22 62-118 30 73 33 12 65 55 55-19 146 68Z"/>
+  <path fill="#8e343d" d="m1519 275 83-44 36-41 22-70 10 58 20 15 38 48 51-3 33 21Z"/>
+  <path fill="#fff2cd" d="m1481 174 86-35 34-7 59-50 51 41 21 4 51 42-69-28 23 30-55-41-3 10-19-31-41 66 9-35-35 26 9-21-36 15 9-11Z"/>
+  <path fill="#ffce94" d="m1660 82 51 41 21 4 51 42-69-28 23 30-55-41-3 10Z"/>
+  <!-- Pennant with the SpawnPoint mountain mark -->
+  <path stroke="#562c39" stroke-width="5" stroke-linecap="round" d="M1660 82V22"/>
+  <circle cx="1660" cy="21" r="4.5" fill="#562c39"/>
+  <path fill="#f04d22" d="M1663 24c30-14 48 13 85 1l-14 17 9 12c-33 13-52-10-80 2Z"/>
+  <path fill="#fff" d="m1671 48 11-20 7 11 5-7 10 17h-8l-2-5-5 7-7-10-4 7Z"/>
+  <!-- Valley, river and near ridges -->
+  <path fill="url(#water)" d="M743 229H1450L1710 340H900Z"/>
+  <path fill="#fff8ca" d="M1100 237h179l-96 2Zm131 19h148l-90 3Zm41 26h133l-34 3Zm-128-7h106l-57 3Z"/>
+  <path fill="#ca5037" d="M0 100 312 81 459 122 603 114 723 168 790 172 913 218 1117 238 1008 250 0 239Z
+    M2400 120 2115 64 1980 126 1926 118 1710 196 1626 223 1524 198 1420 228 1295 237 1510 257 2400 280Z"/>
+  <path fill="#a8403e" d="M0 147 265 185 483 134 619 174 739 230 956 238 1109 248 1302 253 1152 277 0 311Z
+    M2400 100 2181 182 2067 155 1927 190 1851 175 1677 235 1420 248 1532 267 2400 310Z"/>
+  <path fill="#833644" d="M0 216 343 142 407 179 517 183 740 253 995 266 1161 292 1441 321 1401 340H0Z
+    M2400 130 2157 136 1877 238 1772 244 1644 268 1430 270 1364 290 1690 340H2400Z"/>
+  <path fill="#662e42" d="M0 209 275 248 471 216 573 247 659 239 847 280 1015 295 1277 340H0Z
+    M2400 174 2270 210 2140 192 2021 242 1922 249 1797 286 1660 297 1500 316 1410 340H2400Z"/>
+  <path fill="#462942" d="M0 240 353 258 472 255 574 279 710 286 940 340H0Z
+    M2400 228 2225 237 2048 276 1951 278 1822 314 1635 340H2400Z"/>
+</svg>
