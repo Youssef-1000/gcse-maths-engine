@@ -25,6 +25,26 @@ const shortDate = new Intl.DateTimeFormat('en-GB', {
   weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC',
 })
 
+const calendarMonth = new Intl.DateTimeFormat('en-GB', { month: 'short', timeZone: 'UTC' })
+
+function ExamCalendar({ date }: { date: string }) {
+  const paper = new Date(date)
+  const month = calendarMonth.format(paper).toUpperCase()
+  return (
+    <svg class="exam-date" viewBox="0 0 116 100" aria-hidden="true">
+      <g transform="rotate(7 58 50)">
+        <rect x="19" y="17" rx="10" width="80" height="80" fill="#7da9cd" />
+        <rect x="16" y="13" rx="10" width="80" height="80" fill="white" stroke="#193956" stroke-width="2.4" />
+        <path d="M16 40V23Q16 13 26 13H86Q96 13 96 23V40Z" fill="#2168a6" stroke="#193956" stroke-width="2.4" />
+        <path d="M31 6V21 M81 6V21" fill="none" stroke="#193956" stroke-width="6" stroke-linecap="round" />
+        <text x="56" y="33" font-weight="850" fill="white" font-size="14" text-anchor="middle" letter-spacing="1.1">{month}</text>
+        <text x="56" y="81" font-weight="850" fill="#193956" font-size="45" text-anchor="middle">{paper.getUTCDate()}</text>
+      </g>
+      <path d="M4 28l5 3M10 16l4 6M106 72l6-4M104 80l6 1" stroke="#e3753b" stroke-width="3.4" stroke-linecap="round" />
+    </svg>
+  )
+}
+
 export function ExamCountdown({ study }: { study: Study }) {
   const [today, setToday] = useState(() => ukDate(new Date()))
   useEffect(() => {
@@ -59,14 +79,7 @@ export function ExamCountdown({ study }: { study: Study }) {
                 )}
               </h3>
             </div>
-            <svg class="checkpoint-route" viewBox="0 0 110 90" aria-hidden="true">
-              <path d="M10 75C17 48 78 80 64 55Q58 46 38 42C6 33 53 16 88 28" fill="none"
-                stroke="currentColor" stroke-width="2.5" stroke-dasharray="4 5" stroke-linecap="round" />
-              <circle cx="10" cy="75" r="6" fill="currentColor" />
-              <circle cx="64" cy="55" r="5" fill="var(--surface)" stroke="currentColor" stroke-width="3" />
-              <path d="M88 30V4" stroke="var(--ink)" stroke-width="3" />
-              <path d="M89 5q7-3 18 0l-4 6 3 6q-7-4-17 0Z" fill="#f0793f" />
-            </svg>
+            <ExamCalendar date={exam.papers[exam.next].date} />
           </div>
           <ol aria-label={boardNames[study.board] + ' ' + exam.name + ' papers'}>
             {exam.papers.map(({ date, session, type, duration }, i) => (

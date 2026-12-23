@@ -7,7 +7,9 @@
 }
 .countdown { margin-top: 36px }
 .countdown > .row { flex-wrap: wrap; margin-bottom: 16px }
+[data-theme=dark] .exam-calendar { --teal: #93ceff; --light: #152f49 }
 .exam-calendar {
+  --teal: #195c95; --light: #e5f3ff;
   display: grid; grid-template-columns: 43% 1fr;
   background: var(--surface); box-shadow: var(--card-shadow);
   border: 1px solid var(--line); border-radius: 19px; overflow: hidden
@@ -31,17 +33,16 @@
 .exam-source a:hover { text-decoration: underline }
 .next-exam {
   display: flex; align-items: center; justify-content: space-between; gap: 8px;
-  padding: 22px clamp(18px, 2.3vw, 34px); background: #dbf4ee;
+  padding: 22px clamp(18px, 2.3vw, 34px); background: var(--light);
   container-type: inline-size
 }
-[data-theme=dark] .next-exam { background: var(--light) }
 .next-exam p { color: var(--teal); font-weight: 730; font-size: 14px }
 .next-exam h3 { font-size: 21px; margin-top: 3px }
 .next-exam strong {
   display: block; font-weight: 800; font-size: clamp(36px, 14cqi, 60px); color: var(--teal);
   letter-spacing: -.055em; line-height: 1.14
 }
-.checkpoint-route { width: 35%; max-width: 156px; color: var(--teal) }
+.exam-date { width: 35%; max-width: 156px }
 .exam-calendar li + li { margin-top: 6px }
 .exam-calendar li::before {
   content: ''; position: absolute; left: 12px; width: 13px; height: 13px; z-index: 1;
