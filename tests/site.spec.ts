@@ -1377,3 +1377,28 @@ test('broad and mixed searches work in both search views and respect the active 
   await expect(topic('Volume of a Prism')).toBeVisible()
   await expect(topic('Cylinders')).toBeVisible()
 })
+
+test('calendar follows the highlighted paper through UK midnight, board changes and resits', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2027-05-14T22:59:00Z'))
+  await page.reload()
+  const date = page.locator('.exam-date text')
+  const current = page.locator('.countdown li[aria-current] time')
+  const advance = async (instant: string) => {
+    await page.clock.setFixedTime(new Date(instant))
+    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
+  }
+  await expect(date).toHaveText(['MAY', '14'])
+  await expect(page.locator('.next-exam')).toContainText('Paper 1 today')
+  await advance('2027-05-14T23:00:00Z')
+  await expect(date).toHaveText(['MAY', '27'])
+  await expect(current).toHaveAttribute('datetime', '2027-05-27')
+  await advance('2027-05-28T12:00:00Z')
+  await expect(date).toHaveText(['JUN', '14'])
+  await expect(current).toHaveAttribute('datetime', '2027-06-14')
+  await page.getByRole('combobox', { name: 'Exam board' }).selectOption('igcse')
+  await expect(date).toHaveText(['NOV', '3'])
+  await expect(current).toHaveAttribute('datetime', '2027-11-03')
+  await advance('2027-11-06T12:00:00Z')
+  await expect(page.locator('.exam-date')).toHaveCount(0)
+  await expect(page.locator('.countdown')).toContainText('next confirmed dates')
+})
