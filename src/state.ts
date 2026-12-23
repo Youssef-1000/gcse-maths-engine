@@ -1,14 +1,18 @@
 import { useState } from 'preact/hooks'
 import type { Level } from '../engine/index.ts'
+import { boardNames, type ExamBoard } from './timetables'
+import type { Course } from './igcse'
 
 // Preserve totals saved by versions that offered on-site practice.
 type Progress = { attempted: number; correct: number }
-type State = { level: Level | null; progress: Progress[] }
+type State = { level: Level | null; progress: Progress[]; board: ExamBoard; course: Course }
 const storageKey = 'spawnpointmaths.v1'
 
 function load(): State {
   const initial: State = {
     level: null,
+    board: 'edexcel',
+    course: 'Maths A',
     progress: Array.from({ length: 4 }, () => ({ attempted: 0, correct: 0 })),
   }
   try {
@@ -26,7 +30,11 @@ function load(): State {
           p.correct <= p.attempted,
       )
     )
-      return saved
+      return {
+        ...saved,
+        board: typeof saved.board === 'string' && Object.hasOwn(boardNames, saved.board) ? saved.board : initial.board,
+        course: saved.course === 'Maths B' ? saved.course : initial.course,
+      }
   } catch {
     /* Private browsing or invalid data. Keep progress in memory. */
   }
@@ -47,6 +55,9 @@ export function useStudy() {
   }
   return {
     level,
+    board: state.board,
+    course: state.course,
+    setBoard: (board: ExamBoard, course = state.course) => save({ ...state, board, course }),
     chosen: state.level !== null,
     temporary,
     select: (level: Level) => save({ ...state, level }),

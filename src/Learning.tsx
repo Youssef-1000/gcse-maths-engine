@@ -1,3 +1,4 @@
+import { boardNames, type ExamBoard } from './timetables'
 import { href } from './routes'
 import { ArrowRight, Asterisk, Flame, CalendarDays, Star, ScrollText, BookOpen } from 'lucide-preact'
 import type { Level, Question } from '../engine/index.ts'
@@ -6,7 +7,7 @@ import { resources } from './resources'
 
 const spicyQuestions = resources.find((r) => r.type === 'challenge')
 
-export function Dashboard({ level }: { level: Level }) {
+export function Dashboard({ level, board }: { level: Level; board: ExamBoard }) {
   const { name, grades, focus, image, Diagram } = levels[level]
   const cards = [
     {
@@ -25,7 +26,9 @@ export function Dashboard({ level }: { level: Level }) {
     },
     {
       title: 'Random exam questions',
-      description: 'Pick a grade and try an Edexcel question.',
+      description: board === 'edexcel'
+        ? 'Pick a grade and try an Edexcel question.'
+        : 'Try Edexcel GCSE questions for extra practice.',
       href: href('random'),
       tone: 'tone0',
       Icon: Asterisk,
@@ -42,7 +45,7 @@ export function Dashboard({ level }: { level: Level }) {
   }
   cards.push({
     title: 'Exam practice',
-    description: 'Find official papers and mark schemes.',
+    description: `Find ${boardNames[board]} papers and mark schemes.`,
     href: href('exam'),
     tone: 'tone2',
     Icon: ScrollText,
