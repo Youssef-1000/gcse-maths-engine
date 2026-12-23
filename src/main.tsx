@@ -131,7 +131,9 @@ const pages: Record<string, string> = {
   spicy: 'Spicy Questions',
 }
 
-function StudyPage({ page, slug, study }: { page: string; slug: string; study: Study }) {
+type StudyPageProps = { page: string; slug: string; booklet?: string; study: Study }
+
+function StudyPage({ page, slug, booklet, study }: StudyPageProps) {
   const { level, select } = study
   const legacy = topics.find((t) => t === slug)
   const code = legacy ? catalog[legacy].codes[level] : slug
@@ -172,7 +174,7 @@ function StudyPage({ page, slug, study }: { page: string; slug: string; study: S
       {page === 'question' && <TopicQuestion id={slug} />}
       {(page === 'topic' || page === 'drill' || page === 'edexcel') &&
         (topic ? (
-          <TopicPage key={topic.code} level={level} topic={topic} />
+          <TopicPage key={topic.code} level={level} topic={topic} booklet={booklet} />
         ) : (
           <Topics level={level} search={false} />
         ))}
@@ -188,10 +190,21 @@ function App() {
   const [route, setRoute] = useState(location.hash.slice(1) || 'home')
   const mounted = useRef(false)
   const study = useStudy()
-  const [page, slug] = route.split('/')
+  const [page, slug, booklet] = route.split('/')
   const home = page === 'home' || !Object.hasOwn(pages, page)
   useEffect(() => {
-    document.title = home ? pages.home : pages.home + ' • ' + pages[page]
+    const topicTitle = document.querySelector('.topic-page h1')?.textContent
+    document.title = home ? pages.home : pages.home + ' • ' + (topicTitle || pages[page])
+  }, [route, study.level])
+  useEffect(() => {
+    const saved = history.state?.topicList
+    const row = saved && document.getElementById('topic-' + saved.code)
+    if (row) {
+      row.focus({ preventScroll: true })
+      row.scrollIntoView({ block: 'center' })
+      mounted.current = true
+      return
+    }
     window.scrollTo(0, 0)
     if (mounted.current || page === 'search')
       document
@@ -241,7 +254,7 @@ function App() {
         {home ? (
           <Home select={study.select} />
         ) : (
-          <StudyPage key={route} page={page} slug={slug} study={study} />
+          <StudyPage key={route} page={page} slug={slug} booklet={booklet} study={study} />
         )}
       </main>
     </>
