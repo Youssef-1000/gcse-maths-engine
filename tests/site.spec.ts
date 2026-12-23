@@ -592,6 +592,8 @@ test('exam filters reflect board and calculator rules', async ({ page }) => {
 test('the Edexcel shortcut and paired PDF links follow all the exam filters', async ({ page }) => {
   await page.goto('./#exam')
   await expect(page.getByText(/Not sure which exam board/)).toBeVisible()
+  await expect(page.getByLabel('Exam board')).toHaveValue('Pearson Edexcel')
+  await page.getByLabel('Exam board').selectOption('All boards')
   await expect(page.getByLabel('Year')).toHaveValue('All years')
   await expect(page.locator('.paper-year h2')).toHaveText([
     'June 2025',
@@ -755,6 +757,7 @@ test('search can open a skill beyond the current level', async ({ page }) => {
 
 test('worked answers display the source and follow GCSE filters', async ({ page }) => {
   await page.goto('./#exam')
+  await page.getByLabel('Exam board').selectOption('All boards')
   await expect(page.locator('.answer-link')).toHaveCount(59)
   await expect(page.getByRole('button', { name: /model answers/i })).toHaveCount(0)
   await expect(page.locator('.paper-year').first()).not.toContainText(/model answers/i)
@@ -1156,4 +1159,70 @@ test('matched topics offer optional 1st Class Maths challenges just before next 
   await page.goto('./topics/place-value/')
   await expect(page.locator('h1')).toHaveText('Place Value')
   await expect(section).toHaveCount(0)
+})
+
+test('saved exam board controls the countdown, archive and all topic views', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2027-05-13T12:00:00Z'))
+  await page.reload()
+  const board = page.getByRole('combobox', { name: 'Exam board', exact: true })
+  const countdown = page.locator('.countdown')
+  await expect(board).toHaveValue('edexcel')
+  await expect(countdown).toContainText('1 day until Paper 1')
+  await expect(countdown.locator('li')).toHaveCount(3)
+  await board.selectOption('aqa')
+  await expect(countdown).toContainText('8300')
+  await expect(countdown.locator('.exam-source a')).toHaveAttribute('href', /^https:\/\/www.aqa.org.uk\//)
+  await countdown.getByText('Practise past papers').click()
+  await expect(board).toHaveValue('AQA')
+  await expect(page.locator('.archive').first()).toContainText('8300/1F')
+  await board.selectOption('OCR')
+  await page.goto('./topics/')
+  await expect(board).toHaveValue('aqa')
+  const stats = page.locator('.topic-percent, .appearance-note, .series-tier, .series-detail')
+  await expect(stats).toHaveCount(0)
+  await page.getByRole('searchbox').fill('4.1')
+  await page.locator('.topic-row').first().click()
+  await expect(page.locator('.topic-page')).toContainText('Compound Interest')
+  await expect(stats).toHaveCount(0)
+  await board.selectOption('edexcel')
+  await expect(page.locator('.series-detail')).toBeVisible()
+  await board.selectOption('igcse')
+  await page.reload()
+  await expect(board).toHaveValue('igcse')
+  await expect(stats).toHaveCount(0)
+  await page.goto('./search/')
+  await expect(page.locator('.topic-row').first()).toBeVisible()
+  await expect(stats).toHaveCount(0)
+  await page.locator('.brand').click()
+  await expect(countdown.locator('li')).toHaveCount(2)
+  await page.getByLabel('iGCSE specification').selectOption('Maths B')
+  await expect(countdown).toContainText('4MB1')
+  await expect(countdown).toContainText('25 days until Paper 1')
+  await page.locator('.level').nth(2).click()
+  await expect(page.locator('.dashboard-cards')).toContainText('Edexcel iGCSE papers')
+  await page.getByText('Exam practice').click()
+  await expect(page.getByLabel('Specification')).toHaveValue('Maths B')
+  await expect(page.locator('.archive').first()).toContainText('4MB1/01')
+  await page.getByRole('button', { name: 'GCSE', exact: true }).click()
+  await page.getByRole('button', { name: /Use Edexcel GCSE/ }).click()
+  await page.goto('./topics/')
+  await expect(board).toHaveValue('edexcel')
+  await expect(page.getByLabel('Practice level')).toHaveValue('2')
+  await expect(page.locator('.topic-percent').first()).toBeVisible()
+})
+
+test('existing level and counters survive missing or invalid board choices', async ({ page }) => {
+  for (const board of [undefined, 'unexpected', 'constructor']) {
+    await page.evaluate((board) => {
+      localStorage.setItem('spawnpointmaths.v1', JSON.stringify({
+        level: 3, board, progress: Array(4).fill({ attempted: 6, correct: 2 }),
+      }))
+    }, board)
+    await page.goto('./dashboard/')
+    await expect(page.getByLabel('Practice level')).toHaveValue('3')
+    await expect(page.getByLabel('Exam board')).toHaveValue('edexcel')
+    await page.getByLabel('Exam board').selectOption('aqa')
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem('spawnpointmaths.v1')!).progress[0]))
+      .toEqual({ attempted: 6, correct: 2 })
+  }
 })

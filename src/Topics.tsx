@@ -1,3 +1,4 @@
+import type { ExamBoard } from './timetables'
 import { navigate } from './navigation'
 import { pathways } from './pathways'
 import { href, topicHref } from './routes'
@@ -23,6 +24,11 @@ function Provider() {
       Maths Genie
     </a>
   )
+}
+
+// Static pages have no saved board. Only show a match after loading the preference.
+function hasSeries(board?: ExamBoard) {
+  return board === 'edexcel'
 }
 
 type TopicProps = { topic: GenieTopic; level: Level }
@@ -98,8 +104,8 @@ function SeriesDetail({ topic, level }: TopicProps) {
   )
 }
 
-function TopicLabel({ topic, level }: TopicProps) {
-  const tiers = seriesTiers(level)
+function TopicLabel({ topic, level, board }: TopicProps & { board?: ExamBoard }) {
+  const tiers = hasSeries(board) ? seriesTiers(level) : []
   return (
     <>
       <span class="topic-grade">{gradeLabel(topic.grade)}</span>
@@ -107,11 +113,13 @@ function TopicLabel({ topic, level }: TopicProps) {
         {topic.title}
         {topic.lesson && <small>Maths Genie · Lesson only</small>}
       </span>
-      <span class="frequency-pair">
-        {tiers.map((tier) => (
-          <Frequency key={tier} result={appearances(topic, tier)} dual={tiers.length === 2} />
-        ))}
-      </span>
+      {tiers.length > 0 && (
+        <span class="frequency-pair">
+          {tiers.map((tier) => (
+            <Frequency key={tier} result={appearances(topic, tier)} dual={tiers.length === 2} />
+          ))}
+        </span>
+      )}
     </>
   )
 }
@@ -229,7 +237,7 @@ function NextSteps({ topic }: { topic: GenieTopic }) {
   )
 }
 
-export function TopicPage({ topic, level, booklet }: TopicProps & { booklet?: string }) {
+export function TopicPage({ topic, level, booklet, board }: TopicProps & { booklet?: string; board?: ExamBoard }) {
   const back = globalThis.history?.state?.topicBack
   const index = Number(booklet) - 1
   return (
@@ -260,7 +268,7 @@ export function TopicPage({ topic, level, booklet }: TopicProps & { booklet?: st
           )}
         </section>
         <PastQuestions code={topic.code} level={level} />
-        <SeriesDetail topic={topic} level={level} />
+        {hasSeries(board) && <SeriesDetail topic={topic} level={level} />}
       </div>
       <TopicChallenges code={topic.code} />
       <NextSteps topic={topic} />
@@ -307,7 +315,7 @@ function searchText(topic: GenieTopic) {
   ].join(' ')
 }
 
-export function Topics({ level, search }: { level: Level; search: boolean }) {
+export function Topics({ level, search, board }: { level: Level; search: boolean; board?: ExamBoard }) {
   const saved: ListState | undefined = globalThis.history?.state?.topicList
   const [value, setValue] = useState(saved?.value ?? '')
   const [filter, setFilter] = useState(saved?.filter ?? 'all')
@@ -346,34 +354,38 @@ export function Topics({ level, search }: { level: Level; search: boolean }) {
             <Provider /> has a great selection of topic questions and solutions.{' '}
           </>
         )}
-        Choose a topic for a booklet or try a past Edexcel question with a worked solution.
+        {board && board !== 'edexcel'
+          ? 'Choose a topic for a booklet. Edexcel GCSE questions are also available for extra practice.'
+          : 'Choose a topic for a booklet or try a past Edexcel question with a worked solution.'}
       </p>
-      <div class="appearance-note">
-        <strong>Past series appearances</strong>
-        <p>
-          We checked {reviewedSeries.length} Edexcel GCSE Maths series from {reviewedSeries.at(-1)} to{' '}
-          {reviewedSeries[0]}. Choose a topic to see which papers included it.
-        </p>
-        <details>
-          <summary>How we counted</summary>
+      {hasSeries(board) && (
+        <div class="appearance-note">
+          <strong>Past series appearances</strong>
           <p>
-            We checked all three papers and mark schemes for each tier. A topic counts once per series,
-            even if it appears in several questions. June and November count separately. We round each
-            percentage to the nearest whole number.
+            We checked {reviewedSeries.length} Edexcel GCSE Maths series from {reviewedSeries.at(-1)} to{' '}
+            {reviewedSeries[0]}. Choose a topic to see which papers included it.
           </p>
-          <p>
-            <strong>Included series</strong>
-            <br />
-            {reviewedSeries.join(', ')}.
-          </p>
-          <p>
-            SpawnPoint Maths matched the skills assessed to Maths Genie topics with the help of text
-            analysis. Some questions cover several skills, and we may have missed a match. We exclude
-            series we couldn’t check in full. 0% means we found no match for that tier. These figures
-            can’t predict your next paper.
-          </p>
-        </details>
-      </div>
+          <details>
+            <summary>How we counted</summary>
+            <p>
+              We checked all three papers and mark schemes for each tier. A topic counts once per series,
+              even if it appears in several questions. June and November count separately. We round each
+              percentage to the nearest whole number.
+            </p>
+            <p>
+              <strong>Included series</strong>
+              <br />
+              {reviewedSeries.join(', ')}.
+            </p>
+            <p>
+              SpawnPoint Maths matched the skills assessed to Maths Genie topics with the help of text
+              analysis. Some questions cover several skills, and we may have missed a match. We exclude
+              series we couldn’t check in full. 0% means we found no match for that tier. These figures
+              can’t predict your next paper.
+            </p>
+          </details>
+        </div>
+      )}
       <div class="topic-filters">
         <label class="find">
           <Search size={20} aria-hidden="true" />
@@ -429,9 +441,11 @@ export function Topics({ level, search }: { level: Level; search: boolean }) {
                 Recommended for {levels[level].name}
               </span>
             )}
-            <span class="series-tier">
-              {level === 1 ? 'F = Foundation · H = Higher' : seriesTiers(level)[0] + ' papers'}
-            </span>
+            {hasSeries(board) && (
+              <span class="series-tier">
+                {level === 1 ? 'F = Foundation · H = Higher' : seriesTiers(level)[0] + ' papers'}
+              </span>
+            )}
           </div>
           <ul>
             {topics.map((topic) => (
@@ -448,7 +462,7 @@ export function Topics({ level, search }: { level: Level; search: boolean }) {
                     })
                   }
                 >
-                  <TopicLabel topic={topic} level={level} />
+                  <TopicLabel board={board} topic={topic} level={level} />
                   <ChevronRight size={17} aria-hidden="true" />
                 </a>
               </li>

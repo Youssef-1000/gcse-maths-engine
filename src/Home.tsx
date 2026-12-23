@@ -1,3 +1,5 @@
+import { ExamCountdown } from './ExamCountdown'
+import type { Study } from './state'
 import { href } from './routes'
 import type { Level } from '../engine/index.ts'
 import { ArrowRight, Info } from 'lucide-preact'
@@ -17,7 +19,7 @@ export function Signal({ index }: { index: number }) {
   )
 }
 
-export function Home({ select }: { select: (i: Level) => void }) {
+export function Home({ study }: { study: Study }) {
   const info = useRef<HTMLDialogElement>(null)
   return (
     <>
@@ -51,7 +53,7 @@ export function Home({ select }: { select: (i: Level) => void }) {
               key={name}
               class={`level tone${index}`}
               href={href('dashboard')}
-              onClick={() => select(index as Level)}
+              onClick={() => study.select(index as Level)}
             >
               <img class="scene" src={image} alt="" />
               <Diagram />
@@ -74,6 +76,7 @@ export function Home({ select }: { select: (i: Level) => void }) {
             Find my level <ArrowRight size={20} />
           </a>
         </div>
+        <ExamCountdown study={study} />
         <Modal dialogRef={info} title="How levels work">
           <p>
             These are practice levels, separate from the two official exam tiers. The grades are rough

@@ -36,7 +36,7 @@ These thresholds are starting heuristics without formal calibration. A student c
 - `src/Daily.tsx` opens the Corbettmaths 5-a-day worksheet and solutions for the selected level. Today follows the device’s local date. **Check other days** changes both links together and includes 29 February in every year because the provider uses a repeating calendar.
 - `src/Quiz.tsx` handles the diagnostic and withholds feedback until completion. Original practice generators remain available independently in the engine.
 - `index.html` uses light mode unless a student explicitly chose dark mode. It reads `spawnpointmaths.theme` before first paint. `ThemeButton` in `src/main.tsx` saves the selection. With storage disabled the choice lasts through navigation until reload. Test both palettes, including native selects and dialogs, when adding components.
-- `src/state.ts` stores the selected level under `spawnpointmaths.v1` and preserves counters from earlier versions. It falls back to memory when storage is blocked.
+- `src/state.ts` stores the selected level, board and iGCSE course under `spawnpointmaths.v1` and preserves counters from earlier versions. It falls back to memory when storage is blocked.
 - `src/Papers.tsx` filters the reviewed paper and mark scheme pairs in `src/exam-papers.ts` and `src/edexcel.ts`. The selected level suggests a tier. Students can change it or use the Edexcel shortcut without losing their other filters.
 
 ## Provider review
@@ -98,7 +98,15 @@ Each entry in `src/topic-exercises.ts` links to an original question in a Pearso
 
 To add a link, check the topic code against `src/question-topics.ts`. Use the [1MA1 index](https://github.com/tanyoganand-ops/edexcel-gcse-maths-1ma1-question-bank-index) for initial navigation, then verify the number and all parts against the original paper. Record the 1-based PDF page or a pair of first and last pages for a multi-page question. The viewer may ignore the page fragment and other questions may share a page, so show the full-paper notice and the page and question numbers. Write an independent worked solution and check it against the mark scheme.
 
+### Exam countdown
+
+`src/timetables.ts` lists final standard UK dates by specification, oldest series first. Check the [Pearson final timetables](https://qualifications.pearson.com/en/support/support-topics/exams/exam-timetables.html) and [AQA timetables](https://www.aqa.org.uk/exams-administration/dates-and-timetables) before adding each series. Verify both tiers, each session, duration and paper number against the linked PDFs. Update `tests/timetables.test.ts` when extending coverage. The countdown follows London calendar days, keeps today's paper highlighted and stops after the last verified exam. Regional and modular papers are outside its scope.
+
+Saved choices default to Edexcel GCSE and preserve older level and progress data. The archive can show other boards for extra practice. Only an explicit preference change updates the countdown. OCR remains available as an archive filter.
+
 ### Past series appearances
+
+Only Edexcel GCSE has a reviewed dataset. Static HTML omits the statistics until the browser applies the student's board. To support another board, add its own reviewed series, question mappings, methodology and tests before enabling the corresponding views in `src/Topics.tsx`.
 
 Maths Genie supplies the topic names, grade groupings and booklets. SpawnPoint Maths classifies the questions and calculates the estimates independently. Only standard Pearson Edexcel GCSE Maths (1MA1) papers contribute. The sample covers 11 complete series, 33 papers per tier. It includes June 2019, June 2022–2025 and November 2019–2024. There were no summer exams in 2020 or 2021. Exam practice still includes all 15 series. The four 2017–2018 sittings are excluded pending a full paired review. The previous estimates for three of these relied on text indicators alone.
 

@@ -3,6 +3,7 @@ import { render } from 'preact'
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { ChevronDown, LayoutDashboard, Menu, Moon, Search, Sun, X } from 'lucide-preact'
 import mark from './assets/mark.svg'
+import { BoardPicker } from './ExamCountdown'
 import { Home } from './Home'
 import { currentRoute, followLink, navigate, updateHead } from './navigation'
 import type { Level } from '../engine/index.ts'
@@ -119,7 +120,7 @@ function Header({ route, chosen }: { route: string; chosen: boolean }) {
 type StudyPageProps = { page: string; slug: string; booklet?: string; study: Study }
 
 function StudyPage({ page, slug, booklet, study }: StudyPageProps) {
-  const { level, select } = study
+  const { level, select, board } = study
   const topic = genieTopics.find((t) => t.code === slug)
   return (
     <div class="wrap study">
@@ -131,6 +132,7 @@ function StudyPage({ page, slug, booklet, study }: StudyPageProps) {
             <LayoutDashboard size={17} /> Dashboard
           </a>
         )}
+        {['dashboard', 'topics', 'search', 'topic'].includes(page) && <BoardPicker study={study} />}
         {page !== 'diagnostic' && (
           <label class={'picker tone' + level}>
             <select
@@ -149,17 +151,17 @@ function StudyPage({ page, slug, booklet, study }: StudyPageProps) {
         )}
       </div>
       {study.temporary && (
-        <p role="status">Browser storage unavailable. Your level will last for this visit.</p>
+        <p role="status">Browser storage unavailable. Your choices will last for this visit.</p>
       )}
-      {page === 'dashboard' && <Dashboard level={level} />}
-      {page === 'exam' && <Papers level={level} />}
-      {(page === 'topics' || page === 'search') && <Topics level={level} search={page === 'search'} />}
+      {page === 'dashboard' && <Dashboard level={level} board={board} />}
+      {page === 'exam' && <Papers level={level} study={study} />}
+      {(page === 'topics' || page === 'search') && <Topics board={board} level={level} search={page === 'search'} />}
       {page === 'question' && <TopicQuestion id={slug} />}
       {page === 'topic' &&
         (topic ? (
-          <TopicPage key={topic.code} level={level} topic={topic} booklet={booklet} />
+          <TopicPage board={board} key={topic.code} level={level} topic={topic} booklet={booklet} />
         ) : (
-          <Topics level={level} search={false} />
+          <Topics board={board} level={level} search={false} />
         ))}
       {page === 'random' && <RandomExam key={level} level={level} />}
       {page === 'spicy' && <Spicy />}
@@ -238,7 +240,7 @@ function App() {
       <Header key={route} route={home ? 'home' : page} chosen={study.chosen} />
       <main id="content" tabIndex={-1}>
         {home ? (
-          <Home select={study.select} />
+          <Home study={study} />
         ) : (
           <StudyPage key={route} page={page} slug={slug} booklet={booklet} study={study} />
         )}

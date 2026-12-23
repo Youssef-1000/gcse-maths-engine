@@ -5,6 +5,8 @@ import { edexcelPapers, edexcelSessions, sharedJuneYear } from './edexcel'
 import { boards, examPapers, type Tier } from './exam-papers'
 import { courses, internationalPapers, internationalYears, type Course } from './igcse'
 import { pmt, pmtIndex, type ModelAnswer } from './model-answers'
+import type { Study } from './state'
+import { boardNames } from './timetables'
 import { resources } from './resources'
 
 const available = boards.flatMap((name) => {
@@ -69,12 +71,18 @@ function PaperRow({ item, context, via }: { item: Paper; context: string; via?: 
 
 const allYears = 'All years'
 
-export function Papers({ level }: { level: Level }) {
+export function Papers({ level, study }: { level: Level; study?: Study }) {
   const boardPicker = useRef<HTMLSelectElement>(null)
-  const [international, setInternational] = useState(false)
-  const [course, setCourse] = useState<Course>('Maths A')
+  // Browsing another archive shouldn't change a student's countdown.
+  const [international, setInternational] = useState(study?.board === 'igcse')
+  const [course, setCourse] = useState<Course>(study?.course ?? 'Maths A')
   const [regional, setRegional] = useState(false)
-  const [board, setBoard] = useState('All boards')
+  const [board, setBoard] = useState<string>(
+    !study ? 'All boards' : study.board === 'aqa' ? 'AQA' : 'Pearson Edexcel',
+  )
+  const selected = international ? 'igcse' : board === 'AQA' ? 'aqa' : board === 'Pearson Edexcel' ? 'edexcel' : null
+  const canSave = selected && (!international || !regional) &&
+    (selected !== study?.board || (international && course !== study?.course))
   const initialTier = level >= 2 ? 'Higher' : 'Foundation'
   const [gcseTier, setGcseTier] = useState<Tier>(initialTier)
   const [igcseTier, setIgcseTier] = useState<Tier>(initialTier)
@@ -220,6 +228,14 @@ export function Papers({ level }: { level: Level }) {
           </label>
         )}
       </div>
+      {study && selected && canSave && (
+        <button
+          class="text-button"
+          onClick={() => study.setBoard(selected, international ? course : study.course)}
+        >
+          Use {boardNames[selected]}{international && ' ' + course} for my countdown and revision
+        </button>
+      )}
       <div aria-live="polite">
         {selectedSessions.map((session) => {
           const year = sharedJuneYear(session)
