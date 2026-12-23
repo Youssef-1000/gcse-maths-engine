@@ -1,16 +1,17 @@
+import { href, type Section } from './routes'
 import { render } from 'preact'
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { ChevronDown, LayoutDashboard, Menu, Moon, Search, Sun, X } from 'lucide-preact'
 import mark from './assets/mark.svg'
 import { Home } from './Home'
-import { topics, type Level } from '../engine/index.ts'
+import { currentRoute, followLink, navigate, updateHead } from './navigation'
+import type { Level } from '../engine/index.ts'
 import { levels } from './levels'
 import { useStudy, type Study } from './state'
 import { Dashboard } from './Learning'
 import { TopicQuestion } from './TopicQuestion'
 import { Topics, TopicPage } from './Topics'
 import { genieTopics } from './maths-genie'
-import { catalog } from './catalog'
 import { Papers } from './Papers'
 import { RandomExam } from './RandomExam'
 import { Spicy } from './Spicy'
@@ -52,9 +53,9 @@ function ThemeButton() {
 function Header({ route, chosen }: { route: string; chosen: boolean }) {
   const [open, setOpen] = useState(false)
   const toggle = useRef<HTMLButtonElement>(null)
-  const links = [
+  const links: [Section, string][] = [
     ['home', 'Home'],
-    ...(chosen ? [['dashboard', 'Dashboard']] : []),
+    ...(chosen ? [['dashboard', 'Dashboard'] as [Section, string]] : []),
     ['topics', 'Topics'],
     ['exam', 'Exam papers'],
   ]
@@ -71,7 +72,7 @@ function Header({ route, chosen }: { route: string; chosen: boolean }) {
       }}
     >
       <div class="wrap topbar">
-        <a class="brand" href="#home">
+        <a class="brand" href={href('home')}>
           <img src={mark} alt="" />
           SpawnPoint <span>Maths</span>
         </a>
@@ -87,7 +88,7 @@ function Header({ route, chosen }: { route: string; chosen: boolean }) {
         </button>
         <nav id="primary" aria-label="Main" class={open ? 'open' : ''} onClick={() => setOpen(false)}>
           {links.map(([key, name]) => (
-            <a key={key} href={'#' + key} aria-current={route === key ? 'page' : undefined}>
+            <a key={key} href={href(key)} aria-current={route === key ? 'page' : undefined}>
               {name}
             </a>
           ))}
@@ -95,7 +96,7 @@ function Header({ route, chosen }: { route: string; chosen: boolean }) {
         <div class="header-tools">
           <a
             class="search"
-            href="#search"
+            href={href('search')}
             aria-label="Search topics"
             onClick={(e) => {
               if (route === 'search') {
@@ -115,36 +116,18 @@ function Header({ route, chosen }: { route: string; chosen: boolean }) {
   )
 }
 
-const pages: Record<string, string> = {
-  home: 'SpawnPoint Maths',
-  dashboard: 'Dashboard',
-  diagnostic: 'Find your level',
-  topics: 'Topics',
-  search: 'Search topics',
-  topic: 'Topic support',
-  edexcel: 'Edexcel past questions',
-  question: 'Edexcel question',
-  drill: 'Topic support',
-  exam: 'Exam papers',
-  daily: 'Daily warm-up',
-  random: 'Random exam questions',
-  spicy: 'Spicy Questions',
-}
-
 type StudyPageProps = { page: string; slug: string; booklet?: string; study: Study }
 
 function StudyPage({ page, slug, booklet, study }: StudyPageProps) {
   const { level, select } = study
-  const legacy = topics.find((t) => t === slug)
-  const code = legacy ? catalog[legacy].codes[level] : slug
-  const topic = genieTopics.find((t) => t.code === code)
+  const topic = genieTopics.find((t) => t.code === slug)
   return (
     <div class="wrap study">
       <div class="row subnav">
         {page === 'dashboard' ? (
-          <a href="#home">Home</a>
+          <a href={href('home')}>Home</a>
         ) : (
-          <a href="#dashboard">
+          <a href={href('dashboard')}>
             <LayoutDashboard size={17} /> Dashboard
           </a>
         )}
@@ -172,7 +155,7 @@ function StudyPage({ page, slug, booklet, study }: StudyPageProps) {
       {page === 'exam' && <Papers level={level} />}
       {(page === 'topics' || page === 'search') && <Topics level={level} search={page === 'search'} />}
       {page === 'question' && <TopicQuestion id={slug} />}
-      {(page === 'topic' || page === 'drill' || page === 'edexcel') &&
+      {page === 'topic' &&
         (topic ? (
           <TopicPage key={topic.code} level={level} topic={topic} booklet={booklet} />
         ) : (
@@ -187,15 +170,12 @@ function StudyPage({ page, slug, booklet, study }: StudyPageProps) {
 }
 
 function App() {
-  const [route, setRoute] = useState(location.hash.slice(1) || 'home')
-  const mounted = useRef(false)
   const study = useStudy()
+  const [route, setRoute] = useState(() => currentRoute(study.level))
+  const mounted = useRef(false)
   const [page, slug, booklet] = route.split('/')
-  const home = page === 'home' || !Object.hasOwn(pages, page)
-  useEffect(() => {
-    const topicTitle = document.querySelector('.topic-page h1')?.textContent
-    document.title = home ? pages.home : pages.home + ' • ' + (topicTitle || pages[page])
-  }, [route, study.level])
+  const home = page === 'home'
+  useLayoutEffect(() => updateHead(route), [route])
   useEffect(() => {
     const saved = history.state?.topicList
     const row = saved && document.getElementById('topic-' + saved.code)
@@ -212,9 +192,9 @@ function App() {
         ?.focus({ preventScroll: true })
     mounted.current = true
   }, [route])
-  useEffect(() => {
-    function navigate() {
-      setRoute(location.hash.slice(1) || 'home')
+  useLayoutEffect(() => {
+    function syncRoute() {
+      setRoute(currentRoute(study.level))
     }
     function shortcut(e: KeyboardEvent) {
       if (
@@ -226,17 +206,23 @@ function App() {
         !document.activeElement?.matches('input,select,textarea')
       ) {
         e.preventDefault()
-        if (location.hash === '#search') document.querySelector<HTMLInputElement>('.find input')?.focus()
-        else location.hash = 'search'
+        if (page === 'search') document.querySelector<HTMLInputElement>('.find input')?.focus()
+        else navigate(href('search'))
       }
     }
-    window.addEventListener('hashchange', navigate)
+    document.addEventListener('click', followLink)
+    window.addEventListener('hashchange', syncRoute)
+    window.addEventListener('popstate', syncRoute)
+    window.addEventListener('app-navigation', syncRoute)
     window.addEventListener('keydown', shortcut)
     return () => {
-      window.removeEventListener('hashchange', navigate)
+      document.removeEventListener('click', followLink)
+      window.removeEventListener('hashchange', syncRoute)
+      window.removeEventListener('popstate', syncRoute)
+      window.removeEventListener('app-navigation', syncRoute)
       window.removeEventListener('keydown', shortcut)
     }
-  }, [])
+  }, [page, study.level])
   return (
     <>
       <a
@@ -261,4 +247,8 @@ function App() {
   )
 }
 
-render(<App />, document.getElementById('app')!)
+// Freeze the build's relative base before pushState changes the current path.
+document.querySelector('base')!.href = document.baseURI
+const root = document.getElementById('app')!
+root.replaceChildren()
+render(<App />, root)

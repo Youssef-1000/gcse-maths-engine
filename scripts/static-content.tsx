@@ -1,0 +1,39 @@
+import { renderToString } from 'preact-render-to-string'
+import { TopicPage, Topics } from '../src/Topics'
+import { TopicQuestion } from '../src/TopicQuestion'
+import { genieTopics, gradeLevel } from '../src/maths-genie'
+import { href, type Page } from '../src/routes'
+import { Spicy } from '../src/Spicy'
+import { Papers } from '../src/Papers'
+
+// Render the same resources as the interactive site. The browser applies saved
+// preferences on startup. No personal data or date-dependent PDFs enter the build.
+export function staticContent(page: Page) {
+  const [key, slug] = page.key.split('/')
+  function content() {
+    if (key === 'topic') {
+      const topic = genieTopics.find((t) => t.code === slug)!
+      return <TopicPage topic={topic} level={gradeLevel(topic.grade)} />
+    }
+    if (key === 'topics') return <Topics level={0} search={false} />
+    if (key === 'question') return <TopicQuestion id={slug} />
+    if (key === 'spicy') return <Spicy />
+    if (key === 'exam') return <Papers level={0} />
+    return (
+      <>
+        <h1>{page.title}</h1>
+        <p>{page.description}</p>
+      </>
+    )
+  }
+  return renderToString(
+    <main class="wrap study">
+      <nav class="subnav" aria-label="Revision">
+        <a href={href('home')}>SpawnPoint Maths</a>
+        <a href={href('topics')}>Topics</a>
+        <a href={href('exam')}>Past papers</a>
+      </nav>
+      {content()}
+    </main>,
+  )
+}

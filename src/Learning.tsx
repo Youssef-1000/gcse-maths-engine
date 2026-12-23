@@ -1,3 +1,4 @@
+import { href } from './routes'
 import { ArrowRight, Asterisk, Flame, CalendarDays, Star, ScrollText, BookOpen } from 'lucide-preact'
 import type { Level, Question } from '../engine/index.ts'
 import { levels } from './levels'
@@ -11,21 +12,21 @@ export function Dashboard({ level }: { level: Level }) {
     {
       title: 'Daily warm-up',
       description: 'Try today’s Corbettmaths 5-a-day.',
-      href: '#daily',
+      href: href('daily'),
       tone: 'warmup',
       Icon: CalendarDays,
     },
     {
       title: 'Topic support',
       description: 'Find topic questions and solutions from Maths Genie.',
-      href: '#topics',
+      href: href('topics'),
       tone: 'tone1',
       Icon: BookOpen,
     },
     {
       title: 'Random exam questions',
       description: 'Pick a grade and try an Edexcel question.',
-      href: '#random',
+      href: href('random'),
       tone: 'tone0',
       Icon: Asterisk,
     },
@@ -34,7 +35,7 @@ export function Dashboard({ level }: { level: Level }) {
     cards.push({
       title: spicyQuestions.title,
       description: `Take on harder problems from ${spicyQuestions.provider}.`,
-      href: '#spicy',
+      href: href('spicy'),
       tone: 'tone3',
       Icon: Flame,
     })
@@ -42,7 +43,7 @@ export function Dashboard({ level }: { level: Level }) {
   cards.push({
     title: 'Exam practice',
     description: 'Find official papers and mark schemes.',
-    href: '#exam',
+    href: href('exam'),
     tone: 'tone2',
     Icon: ScrollText,
   })
@@ -62,7 +63,7 @@ export function Dashboard({ level }: { level: Level }) {
       <div class="cards dashboard-cards">
         {cards.map(({ href, title, description, Icon, tone }) => (
           <a key={href} href={href} class={`panel action ${tone}`}>
-            {href === '#daily' && (
+            {tone === 'warmup' && (
               <span class="recommended">
                 <Star size={14} fill="currentColor" aria-hidden="true" /> Recommended
               </span>
