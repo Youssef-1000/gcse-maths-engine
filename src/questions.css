@@ -31,3 +31,18 @@
   .spicy-list li { padding: 4px 10px; font-size: 14px }
   .spicy-list a { gap: 5px }
 }
+
+.topic-spicy.panel { border-color: var(--border) }
+.challenge-heading { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px }
+.challenge-heading span {
+  display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px;
+  color: #91380f; background: var(--pale); font-size: 14px; font-weight: 720; border-radius: 20px
+}
+:root[data-theme="dark"] .challenge-heading span { color: var(--color) }
+.topic-spicy p { font-size: 15px }
+.topic-spicy .spicy-list { margin: 14px 0 0; border: none; border-radius: 0 }
+.topic-spicy .spicy-list li { padding-inline: 0; border-top: 1px solid var(--line) }
+@media (max-width: 380px) {
+  .topic-spicy .spicy-list a svg { display: none }
+  .topic-spicy .chillies { padding-left: 0 }
+}

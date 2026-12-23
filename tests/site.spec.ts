@@ -1134,3 +1134,26 @@ test('clean topic pages can be read without JavaScript and navigated from old bo
   await page.locator('.dashboard-cards .warmup').click()
   await expect(page).toHaveURL(baseURL + 'daily-warm-up/')
 })
+
+test('matched topics offer optional 1st Class Maths challenges just before next steps', async ({ page }) => {
+  await page.goto('./topics/averages-from-frequency-tables/')
+  const section = page.getByRole('region', { name: 'Spicy Questions' })
+  await expect(section).toContainText('Incredibly difficult')
+  await expect(section.getByRole('link', { name: '1st Class Maths' })).toHaveAttribute(
+    'href', 'https://www.1stclassmaths.com/spicy-questions',
+  )
+  await expect(page.locator('.topic-resources + .topic-spicy + .next-steps')).toBeVisible()
+  const row = section.locator('li').filter({ has: page.locator('#spicy-9') })
+  await expect(row.getByRole('img')).toHaveAccessibleName('2 out of 5 chillies')
+  await expect(row.getByRole('link', { name: 'Question 9 (PDF)' })).toHaveAttribute(
+    'href', 'https://www.1stclassmaths.com/_files/ugd/9f3fb0_96c8a1854a1847cbb1be8a3817743e31.pdf',
+  )
+  await expect(row.getByRole('link', { name: /Video solution/ })).toHaveAttribute(
+    'href', 'https://www.youtube.com/watch?v=LO4MULTQmoo',
+  )
+  await page.getByLabel('Practice level').selectOption('3')
+  await expect(section).toBeVisible()
+  await page.goto('./topics/place-value/')
+  await expect(page.locator('h1')).toHaveText('Place Value')
+  await expect(section).toHaveCount(0)
+})
