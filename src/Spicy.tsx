@@ -1,3 +1,5 @@
+import { href } from './routes'
+import { CopyLink } from './CopyLink'
 import { ArrowUpRight, CirclePlay, FileText, Flame } from 'lucide-preact'
 import { challengesFor } from './spicy-topics'
 import { resources } from './resources'
@@ -86,7 +88,10 @@ export function Spicy() {
       <a class="text-button" href={directory.url} {...links}>
         {directory.provider} <ArrowUpRight size={17} aria-hidden="true" />
       </a>
-      <h1>{directory.title}</h1>
+      <div class="share-row">
+        <h1>{directory.title}</h1>
+        <CopyLink path={href('spicy')} />
+      </div>
       <p>
         More chillies mean a harder question. All questions and videos are by {directory.provider} and
         open in a new tab.

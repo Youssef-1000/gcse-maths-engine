@@ -24,6 +24,11 @@ const sections = {
     'Daily warm-up',
     'Find today’s Corbettmaths 5-a-day GCSE maths worksheet and solutions, or choose a different date and practice level.',
   ],
+  boundaries: [
+    'grade-boundaries/',
+    'Grade boundary explorer',
+    'Calculate a GCSE Maths grade across a full set of papers and compare historical Edexcel, AQA and Edexcel iGCSE Maths A boundaries by tier and series.',
+  ],
   exam: [
     'past-papers/',
     'GCSE and IGCSE Maths past papers',

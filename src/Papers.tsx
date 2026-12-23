@@ -7,6 +7,7 @@ import { internationalPapers, internationalYears } from './igcse'
 import { pmt, pmtIndex, type ModelAnswer } from './model-answers'
 import type { Study } from './state'
 import { boardNames } from './timetables'
+import { href } from './routes'
 import { resources } from './resources'
 
 const available = boards.flatMap((name) => {
@@ -119,7 +120,17 @@ export function Papers({ level, study }: { level: Level; study?: Study }) {
 
   return (
     <>
-      <h1>Exam practice</h1>
+      <div class="share-row">
+        <h1>Exam practice</h1>
+        {(selected || board === 'All boards') && (
+          <a class="text-button" href={href('boundaries') + '?' + new URLSearchParams({
+            tier,
+            ...(selected && { board: selected }),
+            ...(international && regional && { variant: 'regional' }),
+            ...(selectedSessions.length === 1 && { series: selectedSessions[0] }),
+          })}>Grade boundary explorer →</a>
+        )}
+      </div>
       <p>Choose a past paper, mark scheme or model answers. Each PDF opens in a new tab.</p>
       <div class="qualification" role="group" aria-label="Qualification">
         <button aria-pressed={!international} onClick={() => setInternational(false)}>

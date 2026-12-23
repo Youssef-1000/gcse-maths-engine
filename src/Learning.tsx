@@ -84,6 +84,7 @@ export function Dashboard({ level, board }: { level: Level; board: ExamBoard }) 
           </a>
         ))}
       </div>
+      <a href={href('boundaries')} class="text-button">Grade boundary explorer <ArrowRight size={17} aria-hidden="true" /></a>
     </>
   )
 }

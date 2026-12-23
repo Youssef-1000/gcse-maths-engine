@@ -1,3 +1,4 @@
+import { CopyLink } from './CopyLink'
 import type { ExamBoard } from './timetables'
 import { navigate } from './navigation'
 import { pathways } from './pathways'
@@ -130,8 +131,7 @@ function TopicLabel({ topic, level, board }: TopicProps & { board?: ExamBoard })
   )
 }
 
-function BookletLinks({ topic, initial }: { topic: GenieTopic; initial: number }) {
-  const [index, setIndex] = useState(initial)
+function BookletLinks({ topic, index, setIndex }: { topic: GenieTopic; index: number; setIndex: (n: number) => void }) {
   function chooseBooklet(next: number) {
     setIndex(next)
     history.replaceState(history.state, '', topicHref(topic.code, next))
@@ -250,7 +250,7 @@ function NextSteps({ topic }: { topic: GenieTopic }) {
 export function TopicPage({ topic, level, booklet, board }: TopicProps & { booklet?: string; board?: ExamBoard }) {
   const international = internationalByCode.get(topic.code)
   const back = globalThis.history?.state?.topicBack
-  const index = Number(booklet) - 1
+  const [index, setIndex] = useState(() => topic.booklets[Number(booklet) - 1] ? Number(booklet) - 1 : 0)
   return (
     <div class="narrow topic-page">
       <a
@@ -264,7 +264,10 @@ export function TopicPage({ topic, level, booklet, board }: TopicProps & { bookl
       >
         <ArrowLeft size={16} aria-hidden="true" /> {back?.label || 'All topics'}
       </a>
-      <h1>{topic.title}</h1>
+      <div class="share-row">
+        <h1>{topic.title}</h1>
+        <CopyLink path={topicHref(topic.code, index)} />
+      </div>
       <TopicHint topic={topic} />
       <div class="topic-resources">
         <section class="panel booklets">
@@ -276,7 +279,7 @@ export function TopicPage({ topic, level, booklet, board }: TopicProps & { bookl
             </span>
           </h2>
           {directoryFor(!!international) ? (
-            <BookletLinks topic={topic} initial={topic.booklets[index] ? index : 0} />
+            <BookletLinks topic={topic} index={index} setIndex={setIndex} />
           ) : (
             <Unavailable />
           )}

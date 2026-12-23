@@ -14,6 +14,7 @@ export function examQuestions() {
         const paper = documents[i]
         const tags = questionTopics[session][tier][i].split(' ')
         return references.map(([number, grade, marks, paperPage, schemePage]) => ({
+          id: [session.replace(' ', '-'), paper.number + tier[0], number].join('-').toLowerCase(),
           session,
           tier,
           paper,

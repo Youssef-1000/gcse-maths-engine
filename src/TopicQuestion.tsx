@@ -1,4 +1,5 @@
-import { href, topicHref } from './routes'
+import { CopyLink } from './CopyLink'
+import { byKey, href, topicHref } from './routes'
 import { ArrowLeft, ArrowUpRight, ChevronDown, FileText } from 'lucide-preact'
 import { ExamSketch } from './ExamSketch'
 import { seriesTiers } from './appearances'
@@ -84,7 +85,10 @@ export function TopicQuestion({ id }: { id: string }) {
       <a href={topicHref(q.topic)} class="text-button">
         <ArrowLeft size={16} /> Back to topic
       </a>
-      <h1>{topic.title}</h1>
+      <div class="share-row">
+        <h1>{topic.title}</h1>
+        <CopyLink path={byKey.get('question/' + id)!.path} />
+      </div>
       <section class="panel">
         <h2>Pearson Edexcel · Question {q.number}</h2>
         <PearsonNote />
