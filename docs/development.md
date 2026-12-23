@@ -85,6 +85,8 @@ The link check compares booklet destinations with the published directory. Run `
 
 Show the grade group on each row. The decimal codes identify topics within a group and remain available for search, deep links and diagnostic recommendations.
 
+Topic support and search both use `src/topic-search.ts` in the browser. Add everyday descriptions to `src/topic-phrases.ts` under the matching GCSE skill code. Shared iGCSE skills inherit these phrases. Use the international code for an iGCSE-only skill. For a particular transformation booklet, add the phrase under its exact booklet name. Search keeps the directory titles, respects the current board and grade filter, and favours complete word matches over spelling guesses. Test a new phrase alongside a similar but distinct skill in `tests/topic-search.test.ts`.
+
 Topic links use `/topics/equation-of-a-line/` or `/topics/transformations/?booklet=reflections`. Changing the booklet updates the URL in place. Search terms, filters and return links stay in the current tab’s history. Old bookmarks like `#topic/3.17/2` resolve to the named booklet. Each topic has one canonical address across all practice levels and booklet choices.
 
 `src/routes.ts` defines paths, titles, descriptions and structured data. Preserve existing paths when renaming topics and disambiguate shared titles by grade. After Vite builds the assets, `scripts/generate-pages.ts` uses `scripts/static-content.tsx` to render HTML for direct visits. The relative base points to the site root, including under a repository prefix. The generated sitemap includes topics and public sections. It omits the personalised dashboard, search and individual question views. Use `npm run build` and `npm run preview` to test the generated files.

@@ -10,7 +10,7 @@ import { gradeLabel, gradeLevel, orderedGrades, genieTopics, type GenieTopic } f
 import { appearances, seriesTiers, reviewedSeries } from './appearances'
 import { TopicChallenges } from './Spicy'
 import { PastQuestions } from './TopicQuestion'
-import { catalog } from './catalog'
+import { searchTopics } from './topic-search'
 import {
   allTopics, igcseTopics, internationalByCode, topicHint,
 } from './igcse-topics'
@@ -290,48 +290,6 @@ export function TopicPage({ topic, level, booklet, board }: TopicProps & { bookl
   )
 }
 
-function normalise(text: string) {
-  return text
-    .toLowerCase()
-    .replace(/%/g, ' percent ')
-    .replace(/[^a-z0-9]+/g, ' ')
-    .trim()
-}
-
-// Keep familiar diagnostic terms searchable even where the directory uses
-// a different name, such as "similar solids" and "similar shapes".
-const aliases = Object.values(catalog).flatMap(({ codes, skills, category }) =>
-  codes.map((code, i) => ({ code, terms: [skills[i], category] })),
-)
-
-const searchTerms: Record<string, string> = {
-  '1.10': 'bodmas pemdas order of operations',
-  '1.12': 'co ordinates',
-  '2.14': 'mean mode median range',
-  '3.17': 'translation reflection rotation enlargement',
-  '4.3': 'highest common factor lowest least common multiple',
-  '4.7': 'arithmetic sequence',
-  '4.20': 'scatter plots correlation',
-  '5.15': 'forming line equations straight line y mx c',
-  '5.19': 'soh cah toa sine cosine tangent',
-  '5.22': 'tree diagrams',
-  '6.12': 'box and whisker diagrams quartiles',
-  'i7.13': 'length of a vector',
-  'i8.8': 'calculus derivatives gradient of a curve stationary points',
-}
-
-function searchText(topic: GenieTopic) {
-  const code = internationalByCode.get(topic.code)?.sharedSkill ?? topic.code
-  const terms = aliases.filter((alias) => alias.code === code).flatMap((alias) => alias.terms)
-  return [
-    topic.title,
-    gradeLabel(topic.grade),
-    searchTerms[code],
-    ...terms,
-    ...topic.booklets.map((b) => b.name),
-  ].join(' ')
-}
-
 export function Topics({ level, search, board }: { level: Level; search: boolean; board?: ExamBoard }) {
   const international = board === 'igcse'
   const topics = international ? igcseTopics : genieTopics
@@ -339,31 +297,12 @@ export function Topics({ level, search, board }: { level: Level; search: boolean
   const [value, setValue] = useState(saved?.value ?? '')
   const [filter, setFilter] = useState(saved?.filter ?? 'all')
   const query = value.trim()
-  const exactCode = /^\d+\.\d+$/.test(query)
-  const words = normalise(query).split(' ')
-  const matches = (text: string) => {
-    const normal = normalise(text)
-    return !query || words.every((word) => word && normal.includes(word))
-  }
   const recommended = (grade: number) => gradeLevel(grade) === level
-  const groups = orderedGrades(level)
-    .filter(
-      (grade) =>
-        filter === 'all' || (filter === 'recommended' ? recommended(grade) : String(grade) === filter),
-    )
-    .map((grade) => ({
-      grade,
-      topics: topics.filter(
-        (t) => t.grade === grade && (exactCode ? query === t.code.replace(/^i/, '') : matches(searchText(t))),
-      ),
-    }))
-    .filter((group) => group.topics.length > 0)
-  const count = groups.reduce((total, group) => total + group.topics.length, 0)
-  function resultHref(topic: GenieTopic) {
-    const index =
-      query && !exactCode ? topic.booklets.findIndex((b) => b.name && matches(b.name)) : 0
-    return topicHref(topic.code, index)
-  }
+  const grades = orderedGrades(level).filter((grade) =>
+    filter === 'all' || (filter === 'recommended' ? recommended(grade) : String(grade) === filter),
+  )
+  const groups = searchTopics(topics, grades, query)
+  const count = groups.reduce((total, group) => total + group.results.length, 0)
   return (
     <div class="topic-library">
       <h1>{search ? 'Search topics' : 'Topic support'}</h1>
@@ -455,7 +394,7 @@ export function Topics({ level, search, board }: { level: Level; search: boolean
           </button>
         )}
       </div>
-      {groups.map(({ grade, topics }) => (
+      {groups.map(({ grade, results }) => (
         <section key={grade} class={'grade-group tone' + gradeLevel(grade)}>
           <div class="grade-heading">
             <h2>{gradeLabel(grade)}</h2>
@@ -472,12 +411,12 @@ export function Topics({ level, search, board }: { level: Level; search: boolean
             )}
           </div>
           <ul>
-            {topics.map((topic) => (
+            {results.map(({ topic, booklet }) => (
               <li key={topic.code}>
                 <a
                   class="topic-row"
                   id={'topic-' + topic.code}
-                  href={resultHref(topic)}
+                  href={topicHref(topic.code, booklet)}
                   onClick={(e) =>
                     openTopic(e, search || query || filter !== 'all' ? 'Back to results' : 'All topics', {
                       value,
