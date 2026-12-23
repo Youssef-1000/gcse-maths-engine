@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowUpRight, ChevronDown } from 'lucide-preact'
+import { ArrowLeft, ArrowUpRight, ChevronDown, FileText } from 'lucide-preact'
 import { ExamSketch } from './ExamSketch'
 import { seriesTiers } from './appearances'
 import { genieTopics } from './maths-genie'
@@ -55,8 +55,8 @@ export function PastQuestions({ code, level }: { code: string; level: Level }) {
     .sort((a, b) => Number(tiers.includes(b.tier)) - Number(tiers.includes(a.tier)))
   if (!choices.length) return null
   return (
-    <section class="exam-choices">
-      <h3>Edexcel past questions</h3>
+    <section class="panel exam-choices">
+      <h2><FileText size={21} aria-hidden="true" /> Edexcel past questions</h2>
       <PearsonNote />
       {choices.map((q) => (
         <QuestionLink key={q.id} q={q} />
