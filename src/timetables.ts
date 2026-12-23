@@ -1,7 +1,7 @@
 export const boardNames = {
   edexcel: 'Edexcel GCSE',
-  igcse: 'Edexcel iGCSE A',
   aqa: 'AQA GCSE',
+  igcse: 'Edexcel iGCSE A',
 }
 export type ExamBoard = keyof typeof boardNames
 
