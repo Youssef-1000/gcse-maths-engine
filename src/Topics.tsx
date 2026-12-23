@@ -1,11 +1,12 @@
-import { useLayoutEffect, useRef, useState } from 'preact/hooks'
-import { ArrowLeft, ArrowUpRight, ChevronRight, Search, Star } from 'lucide-preact'
+import type { TargetedMouseEvent } from 'preact'
+import { useState } from 'preact/hooks'
+import { ArrowLeft, ArrowUpRight, ChevronRight, Lightbulb, Search, Star } from 'lucide-preact'
 import type { Level } from '../engine/index.ts'
 import { gradeLabel, gradeLevel, orderedGrades, genieTopics, type GenieTopic } from './maths-genie'
 import { appearances, seriesTiers, reviewedSeries } from './appearances'
 import { PastQuestions } from './TopicQuestion'
 import { catalog } from './catalog'
-import { Modal } from './Modal'
+import { prerequisites } from './prerequisites'
 import { levels } from './levels'
 import { resources } from './resources'
 import './topics.css'
@@ -111,18 +112,16 @@ function TopicLabel({ topic, level }: TopicProps) {
   )
 }
 
-function TopicOptions({ topic, level, initial = 0 }: TopicProps & { initial?: number }) {
-  return (
-    <>
-      {directory ? <BookletLinks topic={topic} initial={initial} /> : <Unavailable />}
-      <PastQuestions code={topic.code} level={level} />
-      <SeriesDetail topic={topic} level={level} />
-    </>
-  )
+function topicHref(code: string, index = 0) {
+  return '#topic/' + code + (index > 0 ? '/' + (index + 1) : '')
 }
 
 function BookletLinks({ topic, initial }: { topic: GenieTopic; initial: number }) {
   const [index, setIndex] = useState(initial)
+  function chooseBooklet(next: number) {
+    setIndex(next)
+    history.replaceState(history.state, '', topicHref(topic.code, next))
+  }
   if (topic.lesson)
     return (
       <div class="booklets">
@@ -143,7 +142,7 @@ function BookletLinks({ topic, initial }: { topic: GenieTopic; initial: number }
       {topic.booklets.length > 1 && (
         <label>
           Booklet
-          <select value={index} onChange={(e) => setIndex(Number(e.currentTarget.value))}>
+          <select value={index} onChange={(e) => chooseBooklet(Number(e.currentTarget.value))}>
             {topic.booklets.map(({ name }, i) => (
               <option key={i} value={i}>
                 {name}
@@ -169,15 +168,78 @@ function Unavailable() {
   return <p>Maths Genie links are currently under review. Please check back later.</p>
 }
 
-export function TopicPage({ topic, level }: TopicProps) {
+type LinkClick = TargetedMouseEvent<HTMLAnchorElement>
+type ListState = { value: string; filter: string; code: string }
+
+function plainClick(e: LinkClick) {
+  return e.button === 0 && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey
+}
+
+// Keep search terms and return links in the current tab's history, out of shared URLs.
+function openTopic(e: LinkClick, label: string, list?: ListState) {
+  if (!plainClick(e)) return
+  e.preventDefault()
+  if (list) history.replaceState({ topicList: list }, '')
+  const from = location.hash
+  location.hash = e.currentTarget.hash
+  history.replaceState({ topicBack: { from, label } }, '')
+}
+
+function TopicHint({ topic }: { topic: GenieTopic }) {
+  const [hint, ...codes] = prerequisites[topic.code]
   return (
-    <div class="narrow">
-      <a href="#topics" class="text-button">
-        <ArrowLeft size={16} /> All topics
+    <aside class="topic-hint" aria-labelledby="prerequisites-title">
+      <h2 id="prerequisites-title">
+        <Lightbulb size={20} aria-hidden="true" /> Topic prerequisites
+      </h2>
+      <p>{hint}</p>
+      {codes.length > 0 && (
+        <p>
+          If you’re stuck, revisit{' '}
+          {codes.map((code, index) => {
+            const skill = genieTopics.find((t) => t.code === code)!
+            return (
+              <span key={code}>
+                {index > 0 && ' or '}
+                <a href={topicHref(code)} onClick={(e) => openTopic(e, 'Back to ' + topic.title)}>
+                  {skill.title}
+                  {skill.title === topic.title && ' (' + gradeLabel(skill.grade) + ')'}
+                </a>
+              </span>
+            )
+          })}.
+        </p>
+      )}
+    </aside>
+  )
+}
+
+export function TopicPage({ topic, level, booklet }: TopicProps & { booklet?: string }) {
+  const back = history.state?.topicBack
+  const index = Number(booklet) - 1
+  return (
+    <div class="narrow topic-page">
+      <a
+        href={back?.from || '#topics'}
+        class="text-button"
+        onClick={(e) => {
+          if (!back || !plainClick(e)) return
+          e.preventDefault()
+          history.back()
+        }}
+      >
+        <ArrowLeft size={16} aria-hidden="true" /> {back?.label || 'All topics'}
       </a>
       <h1>{topic.title}</h1>
+      <TopicHint topic={topic} />
       <div class="panel">
-        <TopicOptions topic={topic} level={level} />
+        {directory ? (
+          <BookletLinks topic={topic} initial={topic.booklets[index] ? index : 0} />
+        ) : (
+          <Unavailable />
+        )}
+        <PastQuestions code={topic.code} level={level} />
+        <SeriesDetail topic={topic} level={level} />
       </div>
     </div>
   )
@@ -205,6 +267,7 @@ const searchTerms: Record<string, string> = {
   '4.3': 'highest common factor lowest least common multiple',
   '4.7': 'arithmetic sequence',
   '4.20': 'scatter plots correlation',
+  '5.15': 'forming line equations straight line y mx c',
   '5.19': 'soh cah toa sine cosine tangent',
   '5.22': 'tree diagrams',
   '6.12': 'box and whisker diagrams quartiles',
@@ -222,17 +285,9 @@ function searchText(topic: GenieTopic) {
 }
 
 export function Topics({ level, search }: { level: Level; search: boolean }) {
-  const [value, setValue] = useState('')
-  const [filter, setFilter] = useState('all')
-  const [selected, setSelected] = useState<GenieTopic>()
-  const dialog = useRef<HTMLDialogElement>(null)
-  useLayoutEffect(() => {
-    if (selected && dialog.current) {
-      dialog.current.showModal()
-      dialog.current.scrollTop = 0
-    }
-  }, [selected])
-
+  const saved: ListState | undefined = history.state?.topicList
+  const [value, setValue] = useState(saved?.value ?? '')
+  const [filter, setFilter] = useState(saved?.filter ?? 'all')
   const query = value.trim()
   const exactCode = /^\d+\.\d+$/.test(query)
   const words = normalise(query).split(' ')
@@ -254,8 +309,11 @@ export function Topics({ level, search }: { level: Level; search: boolean }) {
     }))
     .filter((group) => group.topics.length > 0)
   const count = groups.reduce((total, group) => total + group.topics.length, 0)
-  const initial =
-    query && !exactCode ? (selected?.booklets.findIndex((b) => b.name && matches(b.name)) ?? -1) : 0
+  function resultHref(topic: GenieTopic) {
+    const index =
+      query && !exactCode ? topic.booklets.findIndex((b) => b.name && matches(b.name)) : 0
+    return topicHref(topic.code, index)
+  }
   return (
     <div class="topic-library">
       <h1>{search ? 'Search topics' : 'Topic support'}</h1>
@@ -355,29 +413,26 @@ export function Topics({ level, search }: { level: Level; search: boolean }) {
           <ul>
             {topics.map((topic) => (
               <li key={topic.code}>
-                <button class="topic-row" aria-haspopup="dialog" onClick={() => setSelected(topic)}>
+                <a
+                  class="topic-row"
+                  id={'topic-' + topic.code}
+                  href={resultHref(topic)}
+                  onClick={(e) =>
+                    openTopic(e, search || query || filter !== 'all' ? 'Back to results' : 'All topics', {
+                      value,
+                      filter,
+                      code: topic.code,
+                    })
+                  }
+                >
                   <TopicLabel topic={topic} level={level} />
                   <ChevronRight size={17} aria-hidden="true" />
-                </button>
+                </a>
               </li>
             ))}
           </ul>
         </section>
       ))}
-      <Modal
-        dialogRef={dialog}
-        onClose={() => setSelected(undefined)}
-        title={selected?.title ?? 'Maths Genie'}
-      >
-        {selected && (
-          <TopicOptions
-            key={selected.code + '-' + initial}
-            topic={selected}
-            level={level}
-            initial={Math.max(0, initial)}
-          />
-        )}
-      </Modal>
     </div>
   )
 }

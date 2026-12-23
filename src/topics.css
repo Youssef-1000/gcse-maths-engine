@@ -92,12 +92,17 @@
   .exam-working ol, .exam-answer { font-size: 16px }
 }
 .topic-row:hover { background: var(--light); color: var(--teal) }
-/* Keep Close in reach when a topic has a long list of matching papers. */
-.topic-library dialog { scroll-padding-top: 7rem }
-.topic-library .modal-body { padding-top: 0 }
-.topic-library .modal-body > .row {
-  position: sticky; top: 0; background: var(--surface); padding-block: 18px 8px;
+.topic-page > .text-button { text-align: left; overflow-wrap: anywhere }
+.topic-hint {
+  background: var(--light);
+  border-radius: 14px;
+  padding: 17px 20px;
+  margin-top: 18px;
 }
+.topic-hint h2 { display: flex; align-items: center; gap: 8px }
+.topic-hint svg, .topic-hint a { color: var(--teal) }
+.topic-hint a { font-weight: 700; text-decoration: underline; text-underline-offset: 3px }
+.topic-hint p { line-height: 1.5 }
 .booklets label { display: block; margin-top: 14px; font-weight: 660 }
 .booklets select { display: block; margin-top: 5px; font-weight: 470 }
 .booklets p:first-child { margin-top: 8px }
@@ -124,8 +129,7 @@
   .series-tier { width: 100%; font-size: 13px }
   .topic-row { gap: 8px; min-height: 54px }
   .topic-grade { flex-basis: 68px; font-size: 12px }
-  .topic-library .modal-body { padding: 0 20px 20px }
-  .topic-library .modal-body h2 { font-size: 23px }
+  .topic-hint { padding: 14px 16px; font-size: 15px }
   .booklet-links { gap: 8px }
   .booklet-links .button { padding: 10px 6px; font-size: 15px; gap: 5px }
 }

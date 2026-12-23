@@ -359,25 +359,58 @@ test('keyboard, level help, search and independent study', async ({ page, isMobi
   await box.fill('zzzz')
   await page.getByText('Show all topics').click()
   await box.fill('surds')
-  const topic = page.getByRole('button', { name: /Surds/ })
+  const topic = page.getByRole('link', { name: /Surds/ })
   await topic.focus()
   await page.keyboard.press('Enter')
-  const dialog = page.getByRole('dialog', { name: 'Surds' })
-  await expect(dialog).toBeVisible()
-  await expect(dialog.getByText(/Maths Genie · Grade 7/)).toBeVisible()
-  await expect(dialog.getByRole('link', { name: 'Questions' })).toHaveAttribute(
+  const detail = page.locator('.topic-page')
+  await expect(page).toHaveURL(/#topic\/7\.1$/)
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await expect(detail.locator('h1')).toHaveText('Surds')
+  await expect(detail.getByText(/Maths Genie · Grade 7/)).toBeVisible()
+  await expect(detail.getByRole('link', { name: 'Questions' })).toHaveAttribute(
     'href',
     'https://old-asset.mathsgenie.co.uk/resources/7-surds.pdf',
   )
-  await expect(dialog.getByRole('link', { name: 'Solutions' })).toHaveAttribute(
+  await expect(detail.getByRole('link', { name: 'Solutions' })).toHaveAttribute(
     'href',
     'https://old-asset.mathsgenie.co.uk/resources/7-surdsans.pdf',
   )
-  await page.keyboard.press('Escape')
+  await page.goBack()
+  await expect(box).toHaveValue('surds')
   await expect(topic).toBeFocused()
   await expect(page.getByLabel('Practice level')).toHaveValue('0')
   await topic.click()
-  await expect(dialog).toBeVisible()
+  await expect(detail.locator('h1')).toHaveText('Surds')
+})
+
+test('prerequisite links lead back to the lesson and the filtered topic list', async ({ page }) => {
+  await page.goto('./#topics')
+  await page.getByLabel('Practice level').selectOption('1')
+  await page.getByLabel('Filter by grade').selectOption('5')
+  await page.getByRole('searchbox').fill('forming line equations')
+  const row = page.getByRole('link', { name: /Equation of a Line/ })
+  await expect(row).toHaveAttribute('href', '#topic/5.15')
+  await row.click()
+  await expect(page).toHaveTitle(/Equation of a Line/)
+  await expect(page.locator('h1')).toHaveText('Equation of a Line')
+  const hint = page.getByRole('complementary', { name: 'Topic prerequisites' })
+  await expect(hint).toContainText('m in y = mx + c')
+  await hint.getByRole('link', { name: 'Gradient of a Line' }).click()
+  await expect(page).toHaveURL(/#topic\/5\.14$/)
+  await expect(page.locator('h1')).toHaveText('Gradient of a Line')
+  await expect(page.getByLabel('Practice level')).toHaveValue('1')
+  await page.reload()
+  await page.getByRole('link', { name: 'Back to Equation of a Line' }).click()
+  await expect(page.locator('h1')).toHaveText('Equation of a Line')
+  await page.getByRole('link', { name: 'Back to results' }).click()
+  await expect(row).toBeFocused()
+  await expect(page.getByRole('searchbox')).toHaveValue('forming line equations')
+  await expect(page.getByLabel('Filter by grade')).toHaveValue('5')
+  await page.goto('./#topic/1.6')
+  await expect(hint).toContainText('counting')
+  await expect(hint.getByRole('link')).toHaveCount(0)
+  await page.goto('./#topic/3.17/999')
+  await expect(page.getByLabel('Booklet')).toHaveValue('0')
 })
 
 test('every level offers the full Maths Genie list with its own recommended groups first', async ({
@@ -397,7 +430,7 @@ test('every level offers the full Maths Genie list with its own recommended grou
     ['Grade 8/9'],
   ].entries()) {
     await page.getByLabel('Practice level').selectOption(String(level))
-    await expect(page.locator('button.topic-row')).toHaveCount(134)
+    await expect(page.locator('a.topic-row')).toHaveCount(134)
     const order = ['12345678', '45678123', '67812345', '87654321'][level]
     await expect(page.locator('.grade-heading h2')).toHaveText(
       [...order].map((g) => (g === '8' ? 'Grade 8/9' : 'Grade ' + g)),
@@ -410,14 +443,15 @@ test('every level offers the full Maths Genie list with its own recommended grou
   }
   await filter.selectOption('5')
   await expect(page.locator('.grade-heading h2')).toHaveText(['Grade 5'])
-  await page.getByRole('button', { name: /Midpoint of a Line Segment.*Lesson only/ }).click()
+  await page.getByRole('link', { name: /Midpoint of a Line Segment.*Lesson only/ }).click()
   await expect(page.getByRole('link', { name: 'Open lesson' })).toHaveAttribute(
     'href',
     'https://old.mathsgenie.co.uk/mid-point.php',
   )
-  await expect(page.getByRole('dialog')).toContainText('Past series appearances')
-  await page.keyboard.press('Escape')
-  await page.getByRole('button', { name: /Grade 5 Writing a Ratio/ }).click()
+  await expect(page.locator('.topic-page')).toContainText('Past series appearances')
+  await page.getByRole('link', { name: 'Back to results' }).click()
+  await expect(filter).toHaveValue('5')
+  await page.getByRole('link', { name: /Grade 5 Writing a Ratio/ }).click()
   await page.getByLabel('Booklet').selectOption('1')
   await expect(page.getByRole('link', { name: 'Questions' })).toHaveAttribute(
     'href',
@@ -427,7 +461,7 @@ test('every level offers the full Maths Genie list with its own recommended grou
     'href',
     /5-ratio-problems2ans\.pdf$/,
   )
-  await page.getByRole('button', { name: 'Close' }).click()
+  await page.getByRole('link', { name: 'Back to results' }).click()
   await expect(page.locator('.quiz, .question')).toHaveCount(0)
 })
 
@@ -436,7 +470,9 @@ test('multi-booklet topics keep questions and answers paired and open PDFs exter
 }) => {
   await page.goto('./#topics')
   await page.getByRole('searchbox').fill('reflections')
-  await page.getByRole('button', { name: /Transformations/ }).click()
+  await page.getByRole('link', { name: /Transformations/ }).click()
+  await expect(page).toHaveURL(/#topic\/3\.17\/2$/)
+  await page.reload()
   const picker = page.getByLabel('Booklet')
   await expect(picker).toHaveValue('1')
   for (const [i, file] of [
@@ -460,6 +496,10 @@ test('multi-booklet topics keep questions and answers paired and open PDFs exter
       await expect(link).toHaveAttribute('rel', /noreferrer/)
     }
   }
+  await expect(page).toHaveURL(/#topic\/3\.17\/5$/)
+  await page.locator('.topic-hint a').click()
+  await page.getByRole('link', { name: 'Back to Transformations' }).click()
+  await expect(picker).toHaveValue('4')
   const { violations } = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
     .analyze()
@@ -674,7 +714,7 @@ test('students can skip everything, see an explanation and restart', async ({ pa
 test('search can open a skill beyond the current level', async ({ page }) => {
   await page.goto('./#search')
   await page.getByRole('searchbox').fill('similar solids')
-  await page.getByRole('button', { name: /Similar Shapes .Area and Volume./ }).click()
+  await page.getByRole('link', { name: /Similar Shapes .Area and Volume./ }).click()
   await expect(page.getByLabel('Practice level')).toHaveValue('0')
   await expect(page.getByRole('link', { name: 'Questions' })).toHaveAttribute(
     'href',
@@ -781,13 +821,13 @@ test('whole grade labels and tier-specific frequencies follow Maths Genie topic 
   await page.getByText('How we counted').click()
   await expect(page.locator('.appearance-note')).toContainText('11 Edexcel GCSE Maths series')
   await page.getByRole('searchbox').fill('4.1')
-  const row = page.getByRole('button', { name: /Grade 4 Compound Interest/ })
+  const row = page.getByRole('link', { name: /Grade 4 Compound Interest/ })
   await expect(row.locator('.topic-percent')).toHaveText('64%')
   await row.click()
-  const dialog = page.getByRole('dialog')
-  await expect(dialog).toContainText('7 of 11 series')
-  await dialog.locator('.tier-detail summary').click()
-  await expect(dialog.locator('.series-links strong')).toHaveText([
+  const detail = page.locator('.topic-page')
+  await expect(detail).toContainText('7 of 11 series')
+  await detail.locator('.tier-detail summary').click()
+  await expect(detail.locator('.series-links strong')).toHaveText([
     'November 2024',
     'June 2024',
     'November 2023',
@@ -796,18 +836,19 @@ test('whole grade labels and tier-specific frequencies follow Maths Genie topic 
     'June 2022',
     'June 2019',
   ])
-  const evidence = dialog.locator('.series-links').nth(1)
+  const evidence = detail.locator('.series-links').nth(1)
   await expect(evidence).toContainText('Paper 3 · Q25')
   await expect(evidence.locator('a')).toHaveCount(0)
-  await expect(dialog.getByRole('group', { name: 'Question source' })).toHaveCount(0)
-  await expect(dialog.locator('.booklets + .exam-choices h3')).toHaveText('Edexcel past questions')
-  await expect(dialog.locator('.booklets').getByRole('link', { name: 'Questions' })).toBeVisible()
-  await expect(dialog.locator('.exam-choices a').first()).toContainText('Foundation')
-  await expect(dialog.getByRole('link', { name: /June 2024 · Paper 3F · Q25/ })).toHaveAttribute(
+  await expect(detail.getByRole('group', { name: 'Question source' })).toHaveCount(0)
+  await expect(detail.locator('.booklets + .exam-choices h3')).toHaveText('Edexcel past questions')
+  await expect(detail.locator('.booklets').getByRole('link', { name: 'Questions' })).toBeVisible()
+  await expect(detail.locator('.exam-choices a').first()).toContainText('Foundation')
+  await expect(detail.getByRole('link', { name: /June 2024 · Paper 3F · Q25/ })).toHaveAttribute(
     'href',
     /1ma1-3f-que-20240611\.pdf#page=21&view=Fit$/,
   )
-  await page.keyboard.press('Escape')
+  await page.goBack()
+  await expect(page.getByRole('searchbox')).toHaveValue('4.1')
   await page.getByLabel('Practice level').selectOption('2')
   await page.getByRole('searchbox').fill('Spheres and Cones')
   await expect(page.locator('.series-tier')).toHaveText('Higher papers')
@@ -831,22 +872,21 @@ test('Foundation Plus compares both tiers and opens a single Higher question wit
   )
   expect(colors[0]).not.toBe(colors[1])
   await expect(page.locator('main')).not.toContainText('OCR')
-  await page.getByRole('button', { name: /Compound Interest/ }).click()
-  const dialog = page.getByRole('dialog')
-  await dialog.locator('summary').filter({ hasText: 'Higher' }).click()
-  await expect(dialog.locator('details[open]')).toContainText('Paper 3 · Q12')
-  const link = dialog.getByRole('link', { name: /November 2024 · Paper 3H · Q12/ })
+  await page.getByRole('link', { name: /Compound Interest/ }).click()
+  const detail = page.locator('.topic-page')
+  await detail.locator('summary').filter({ hasText: 'Higher' }).click()
+  await expect(detail.locator('details[open]')).toContainText('Paper 3 · Q12')
+  const link = detail.getByRole('link', { name: /November 2024 · Paper 3H · Q12/ })
   const url = /1ma1-3h-que-20241112\.pdf#page=10&view=Fit$/
   await expect(link).toHaveAttribute('href', url)
   await expect(link).toHaveAttribute('target', '_blank')
   await expect(link).toContainText('Higher · Calculator · Page 10')
-  const entry = dialog.locator('.exam-entry').filter({ hasText: 'Paper 3H · Q12' })
+  const entry = detail.locator('.exam-entry').filter({ hasText: 'Paper 3H · Q12' })
   await expect(entry.locator('.exam-answer')).toBeHidden()
   await entry.getByText('Worked solution').click()
   await expect(entry.locator('.exam-answer')).toHaveText('Answer£4,775.38 and a 26% annual loss')
-  await expect(dialog.locator('.exam-working[open]')).toHaveCount(1)
-  await expect(dialog.getByRole('link', { name: 'Solutions' })).toBeVisible()
-  await page.keyboard.press('Escape')
+  await expect(detail.locator('.exam-working[open]')).toHaveCount(1)
+  await expect(detail.getByRole('link', { name: 'Solutions' })).toBeVisible()
   await page.goto('./#question/november-2024-3h-12')
   await expect(page.getByRole('heading', { name: /Question 12/ })).toBeVisible()
   await expect(page.locator('.panel a')).toHaveAttribute('href', url)
