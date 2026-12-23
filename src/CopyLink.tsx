@@ -27,9 +27,9 @@ export function CopyLink({ path }: { path: string }) {
 
   return (
     <div class="copy-link">
-      <button class="text-button" type="button" onClick={copy}>
+      <button class="text-button" type="button" onClick={copy} aria-live="polite">
         {state === 'copied' ? <Check size={17} aria-hidden="true" /> : <Link2 size={17} aria-hidden="true" />}
-        <span role="status">{state === 'copied' ? 'Copied!' : 'Copy link'}</span>
+        <span>{state === 'copied' ? 'Copied!' : 'Copy link'}</span>
       </button>
       {state === 'manual' && (
         <label>Copy this link manually
