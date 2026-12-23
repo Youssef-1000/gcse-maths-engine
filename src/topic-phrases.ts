@@ -15,7 +15,7 @@ export const phrases: Record<string, string[]> = {
   '1.12': ['co ordinates', 'plot points', 'x and y axis', 'quadrants', 'along the corridor up the stairs'],
   '1.13': ['picture graphs', 'symbols and key', 'picture charts'],
 
-  '2.1': ['word problems', 'money problems', 'multi step calculations', 'bills and change'],
+  '2.1': ['money', 'word problems', 'money problems', 'multi step calculations', 'bills and change'],
   '2.2': ['calculator buttons', 'type into calculator', 'calculator skills'],
   '2.3': ['list all possibilities', 'possible combinations', 'list outcomes', 'sample space'],
   '2.4': ['fraction of a number', 'fraction of a quantity', 'half a number', 'quarter of an amount'],
@@ -66,7 +66,7 @@ export const phrases: Record<string, string[]> = {
   '4.10': ['parallel line angles', 'z angles', 'f angles', 'c angles', 'alternate angles', 'corresponding angles', 'co interior angles', 'allied angles'],
   '4.11': ['interior angles', 'exterior angles', 'regular polygons', 'number of sides', 'angle sum of a polygon'],
   '4.12': ['area of all faces', 'total area of a 3d shape', 'outside of a 3d shape', 'nets of solids', 'area of a cuboid'],
-  '4.13': ['volume of a cuboid', 'volume of a cube', 'triangular prism', 'cross section', 'capacity of a tank'],
+  '4.13': ['cuboid', 'cube', 'volume of a cuboid', 'volume of a cube', 'triangular prism', 'cross section', 'capacity of a tank'],
   '4.14': ['volume of a cylinder', 'surface area of a cylinder', 'volume of a can', 'curved surface area'],
   '4.15': ['compass constructions', 'perpendicular bisector', 'angle bisector', 'locus', 'equidistant', 'ruler and compass'],
   '4.16': ['three figure bearings', 'clockwise from north', 'compass directions', 'north lines'],
@@ -93,7 +93,7 @@ export const phrases: Record<string, string[]> = {
   '5.16': ['volume of a sphere', 'volume of a cone', 'surface area of a sphere', 'hemisphere', 'volume of a ball'],
   '5.17': ['pizza slice', 'part of a circle', 'sector area', 'length of an arc', 'fraction of a circle'],
   '5.18': ['similar triangles', 'missing length scale factor', 'similar sides'],
-  '5.19': ['soh cah toa', 'sin cos tan', 'sine cosine tangent', 'missing angle in a right angled triangle', 'trig ratios', 'trigonometry in right angled triangles', 'trig', 'SOH CAH TOA triangle', 'opposite adjacent hypotenuse', 'find an angle in a right angled triangle'],
+  '5.19': ['sin', 'cos', 'tan', 'soh cah toa', 'sin cos tan', 'sine cosine tangent', 'missing angle in a right angled triangle', 'trig ratios', 'trigonometry in right angled triangles', 'trig', 'SOH CAH TOA triangle', 'opposite adjacent hypotenuse', 'find an angle in a right angled triangle'],
   '5.20': ['trig without a calculator', 'exact sin cos tan', 'special angles'],
   '5.21': ['column vectors', 'vector addition', 'vector arrows', 'resultant vectors'],
   '5.22': ['tree diagrams', 'tree diagrams with fractions', 'probability branches', 'probability tree diagram', 'branching probability', 'without replacement', 'pick two balls from a bag'],
@@ -150,8 +150,38 @@ export const phrases: Record<string, string[]> = {
 
 // A match can select a specific booklet when the provider offers several.
 export const transformations: Record<string, string[]> = {
-  Rotations: ['rotation', 'rotate a shape', 'turn a shape', 'turn a shape around', 'turn a triangle', 'centre of rotation', 'quarter turn'],
-  Reflections: ['reflection', 'reflect a shape', 'mirror line', 'mirror image', 'mirror a shape', 'flip a shape over a line', 'flip a shape'],
-  Enlargements: ['enlargement', 'enlarge a shape', 'make a shape bigger', 'make a shape smaller', 'resize a shape', 'centre of enlargement', 'scale factor'],
-  Translations: ['translation', 'translate a shape', 'slide a shape', 'move a shape with a vector'],
+  Rotations: ['rotate', 'rotation', 'rotate a shape', 'turn a shape', 'turn a shape around', 'turn a triangle', 'centre of rotation', 'quarter turn'],
+  Reflections: ['mirror', 'reflect', 'reflection', 'reflect a shape', 'mirror line', 'mirror image', 'mirror a shape', 'flip a shape over a line', 'flip a shape'],
+  Enlargements: ['enlarge', 'enlargement', 'enlarge a shape', 'make a shape bigger', 'make a shape smaller', 'resize a shape', 'centre of enlargement', 'scale factor'],
+  Translations: ['translate', 'translation', 'translate a shape', 'slide a shape', 'move a shape with a vector'],
 }
+
+// A student may remember the unit, but not the lesson title. These are
+// discovery links only. The selected syllabus still supplies the actual topics.
+export const topicFamilies = [
+  { terms: ['3d', '3d shapes', 'solid shapes', 'solid geometry'],
+    skills: ['4.12', '4.13', '4.14', '4.17', '5.16', '6.8', '7.15'] },
+  { terms: ['surface area', 'nets'], skills: ['4.12', '4.14', '5.16'] },
+  { terms: ['volume'], skills: ['4.13', '4.14', '5.16', '6.8'] },
+  { terms: ['geometry'], skills: [
+    '2.10', '2.11', '3.11', '3.16', '3.17', '3.18', '4.9', '4.10', '4.11', '4.12', '4.13',
+    '4.14', '4.15', '4.16', '4.17', '5.16', '5.17', '5.18', '5.19', '5.20', '5.21', '6.8',
+    '6.9', '6.10', '7.11', '7.12', '7.13', '7.14', '7.15', '8.8', '8.9', '8.10',
+  ] },
+  { terms: ['algebra'], skills: [
+    '2.6', '2.7', '2.8', '2.9', '3.13', '3.14', '3.15', '4.5', '4.6', '4.7', '4.8', '5.6',
+    '5.7', '5.8', '5.9', '5.10', '5.11', '5.12', '5.14', '5.15', '6.5', '6.6', '6.7',
+    '7.4', '7.5', '7.6', '7.7', '7.9', '7.10', '8.1', '8.2', '8.3', '8.4', '8.5', '8.6',
+  ] },
+  { terms: ['2d', '2d shapes', 'flat shapes', 'plane shapes'],
+    skills: ['2.10', '2.11', '3.16', '3.18', '4.11', '5.17', '5.18', '7.11', '7.14'] },
+  { terms: ['triangles'], skills: ['2.10', '2.11', '4.9', '5.18', '5.19', '7.11', '7.12', '7.13', '7.14'] },
+  { terms: ['circles', 'radius', 'diameter'], skills: ['3.16', '5.17', '6.10', '8.8', '8.9'] },
+  { terms: ['straight lines'], skills: ['3.15', '5.13', '5.14', '5.15', '6.6'] },
+  { terms: ['quadratics'], skills: ['5.7', '5.8', '5.9', '7.4', '7.5', '8.1', '8.4', '8.5', '8.6'] },
+  { terms: ['trig', 'trigonometry'], skills: ['5.19', '5.20', '7.8', '7.11', '7.12', '7.13', '7.15'] },
+  { terms: ['statistics', 'data handling'],
+    skills: ['1.13', '2.13', '2.14', '2.15', '2.16', '2.17', '3.20', '4.18', '4.20', '6.11', '6.12', '6.13', '7.16'] },
+  { terms: ['charts', 'data diagrams'],
+    skills: ['1.13', '2.13', '2.15', '2.16', '2.17', '4.20', '6.11', '6.12', '7.16'] },
+]

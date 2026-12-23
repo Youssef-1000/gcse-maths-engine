@@ -59,6 +59,14 @@ export function ExamCountdown({ study }: { study: Study }) {
                 )}
               </h3>
             </div>
+            <svg class="checkpoint-route" viewBox="0 0 110 90" aria-hidden="true">
+              <path d="M10 75C17 48 78 80 64 55Q58 46 38 42C6 33 53 16 88 28" fill="none"
+                stroke="currentColor" stroke-width="2.5" stroke-dasharray="4 5" stroke-linecap="round" />
+              <circle cx="10" cy="75" r="6" fill="currentColor" />
+              <circle cx="64" cy="55" r="5" fill="var(--surface)" stroke="currentColor" stroke-width="3" />
+              <path d="M88 30V4" stroke="var(--ink)" stroke-width="3" />
+              <path d="M89 5q7-3 18 0l-4 6 3 6q-7-4-17 0Z" fill="#f0793f" />
+            </svg>
           </div>
           <ol aria-label={boardNames[study.board] + ' ' + exam.name + ' papers'}>
             {exam.papers.map(({ date, session, type, duration }, i) => (

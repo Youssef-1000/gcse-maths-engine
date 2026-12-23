@@ -82,3 +82,40 @@ test('queries respect the syllabus, grade filters, empty searches and unrelated 
   assert.deepEqual(original.map(group => group.grade), orderedGrades(3))
   assert.equal(original.flatMap(g => g.results).length, genieTopics.length)
 })
+
+test('3D shape names cover every relevant skill available on the selected syllabus', () => {
+  for (const topics of [genieTopics, igcseTopics]) {
+    for (const text of ['3D Shapes', '3-d shape', 'Three dimensional shapes', 'solids']) {
+      const results = searchTopics(topics, grades, text).flatMap(g => g.results)
+      const skills = results.map(({ topic }) => internationalByCode.get(topic.code)?.sharedSkill ?? topic.code)
+      const expected = ['4.12', '4.13', '4.14', '5.16', '6.8', '7.15']
+      if (topics === genieTopics) expected.push('4.17')
+      assert.deepEqual(skills.sort(), expected.sort(), text)
+    }
+    const filtered = searchTopics(topics, [4], '3D shapes').flatMap(g => g.results)
+    assert.ok(filtered.every(r => r.topic.grade === 4))
+    assert.ok(filtered.some(r => r.topic.title === 'Cylinders'))
+  }
+})
+
+test('mixed descriptions keep explicit hints alongside the strongest topic and choose the correct booklet', () => {
+  const matches = (text: string) => searchTopics(genieTopics, grades, text).flatMap(g => g.results)
+  for (const [text, ...expected] of [
+    ['angles and probability', '2.10', '2.12'],
+    ['Can I practise a cuboid with ratios in it?', '4.13', '3.5'],
+    ['how to find the volume of a prism and a cylinder', '4.13', '4.14'],
+    ['simultaneous equations or maybe a gradient', '5.11', '5.14'],
+    ['probability with overlapping circles', '5.23', '2.12', '3.16'],
+    ['spheres with a graph and some fractions in the diagram', '5.16', '3.2', '3.15'],
+    ['triangle and a pie chart', '2.17', '7.11'],
+  ]) {
+    const codes = matches(text).map(r => r.topic.code)
+    for (const skill of expected) assert.ok(codes.includes(skill), text + ' missing ' + skill)
+    assert.equal(new Set(codes).size, codes.length)
+  }
+  assert.equal(matches('3D shapes cylinder')[0].topic.title, 'Cylinders')
+  assert.equal(matches('probability with overlapping circles')[0].topic.title, 'Venn Diagrams')
+  assert.equal(matches('a circle and a mirror').find(r => r.topic.title === 'Transformations')?.booklet, 1)
+  assert.equal(matches('chance of something happening').some(r => r.topic.title === 'Percentage Change'), false)
+  assert.deepEqual(matches('random stuff about a shape'), [])
+})

@@ -1359,3 +1359,21 @@ test('copy link reopens the exact rerolled question and falls back to manual cop
     'https://spawnpointmaths.com/topics/transformations/' + new URL(page.url()).search,
   )
 })
+
+test('broad and mixed searches work in both search views and respect the active syllabus', async ({ page }) => {
+  await page.goto('./search/')
+  const query = page.getByRole('searchbox')
+  const topic = (title: string) => page.locator('a.topic-row').filter({ hasText: title })
+  await query.fill('3D shapes')
+  await expect(topic('Volume of a Prism')).toBeVisible()
+  await expect(topic('Cylinders')).toBeVisible()
+  await expect(topic('Plans and Elevations')).toBeVisible()
+  await page.getByRole('combobox', { name: 'Exam board' }).selectOption('igcse')
+  await expect(topic('Plans and Elevations')).toHaveCount(0)
+  await topic('Cylinders').click()
+  await expect(page).toHaveURL(/topics\/igcse\/cylinders\/$/)
+  await page.goto('./topics/')
+  await query.fill('how do i find the volume of a prism and a cylinder')
+  await expect(topic('Volume of a Prism')).toBeVisible()
+  await expect(topic('Cylinders')).toBeVisible()
+})

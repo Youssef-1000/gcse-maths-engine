@@ -1,7 +1,7 @@
 import { catalog } from './catalog.ts'
 import { internationalByCode } from './igcse-topics.ts'
 import { gradeLabel, type GenieTopic } from './maths-genie.ts'
-import { phrases, transformations } from './topic-phrases.ts'
+import { phrases, topicFamilies, transformations } from './topic-phrases.ts'
 
 // Keep the words that describe the maths, including short labels such as x and y.
 const filler = new Set((
@@ -17,13 +17,15 @@ const variants: Record<string, string> = {
   solving: 'solve', flipping: 'flip', turning: 'turn', sliding: 'slide', moving: 'move',
   drawing: 'draw', plotting: 'plot', expanding: 'expand', simplifying: 'simplify',
   factorising: 'factorise', rearranging: 'rearrange', sharing: 'share', splitting: 'split',
-  chances: 'chance', sides: 'side', graphing: 'draw',
+  solids: '3d', chances: 'chance', sides: 'side', graphing: 'draw',
   converting: 'convert', percent: 'percentage', angled: 'angle', overlapping: 'overlap',
 }
 
 function words(text: string) {
   const cleaned = text.slice(0, 256).toLowerCase()
     .replace(/\d+(?:\.\d+)?\s*%\s+of\s+[£$]?\d+(?:\.\d+)?/g, 'percentage of an amount')
+    .replace(/\b(?:3|three)[ -]*(?:d|dimensional)\b/g, '3d')
+    .replace(/\b(?:2|two)[ -]*(?:d|dimensional)\b/g, '2d')
     .replace(/\bfind x[?.! ]*$/, 'solve x')
     .replace(/y\s*=\s*mx\s*\+\s*[bc]\b/g, 'y mx c')
     .replace(/a\s*\^?\s*[²2]\s*\+\s*b\s*\^?\s*[²2]/g, 'pythagoras')
@@ -39,6 +41,7 @@ function words(text: string) {
   return [...new Set(tokens.map((w) => Object.hasOwn(variants, w) ? variants[w] : w))]
 }
 
+const titlePriority = 5
 type Phrase = { tokens: string[]; booklet: number; priority: number }
 const index = new Map<string, Phrase[]>()
 
@@ -52,7 +55,7 @@ function vocabulary(topic: GenieTopic) {
     entries.push({ tokens: words(text), booklet, priority })
   }
   // Prefer the directory title in a tie and place broad diagnostic categories last.
-  add(topic.title, 0, 5)
+  add(topic.title, 0, titlePriority)
   add(gradeLabel(topic.grade))
   for (const phrase of phrases[skill] ?? []) add(phrase)
   for (const { codes, skills, category } of Object.values(catalog)) {
@@ -70,6 +73,11 @@ function vocabulary(topic: GenieTopic) {
     for (const [name, terms] of Object.entries(transformations)) {
       const booklet = topic.booklets.findIndex((b) => b.name === name)
       for (const term of terms) add(term, Math.max(0, booklet))
+    }
+  }
+  for (const { skills, terms } of topicFamilies) {
+    if (skills.includes(skill)) {
+      for (const term of terms) add(term, 0, -5)
     }
   }
   index.set(topic.code, entries)
@@ -95,6 +103,13 @@ function similarity(word: string, token: string) {
   return near(word, token) ? 0.75 : 0
 }
 
+// Words like 'shape' and 'number' are useful in a phrase but too vague
+// on their own to pull unrelated lessons into a longer search.
+const generic = new Set((
+  'shape shapes number numbers term terms step grade one two three value values other any change changing ' +
+  'real life harder draw writing write simple work problem problems rule rules method example examples'
+).split(' '))
+
 // A complete word match always beats a guess. For instance, searching for
 // 'chance' shouldn't also bring up percentage 'change'.
 const completeMatch = 110
@@ -102,14 +117,30 @@ const completeMatch = 110
 function match(topic: GenieTopic, query: string[]) {
   let score = 0
   let booklet = 0
+  let hint = 0
   for (const entry of vocabulary(topic)) {
     const { tokens } = entry
     if (!tokens.length) continue
     let total = 0
+    let exact = 0
     for (const word of query) {
       let best = 0
       for (const token of tokens) best = Math.max(best, similarity(word, token))
       total += best
+      if (best === 1 && word.length >= 2 && !generic.has(word)) exact++
+    }
+    // Preserve an explicitly named topic, booklet or familiar phrase even
+    // when another part of the question matches a different topic better.
+    if (query.length > 1 && exact) {
+      const named = tokens.every(token => query.some(word => similarity(word, token) === 1))
+      const title = entry.priority === titlePriority
+      if (named || title) {
+        const strength = (named ? 20 : 0) + 10 * exact + entry.priority
+        if (strength > hint) {
+          hint = strength
+          if (!score) booklet = entry.booklet
+        }
+      }
     }
     // Prefer a complete description, then the shortest matching phrase.
     // Allow a spare word in longer descriptions, never a lone weak match.
@@ -122,7 +153,9 @@ function match(topic: GenieTopic, query: string[]) {
       booklet = entry.booklet
     }
   }
-  return { score, booklet }
+  // Break partial ties in favour of an explicit name, e.g. "3D shapes cylinder".
+  const rank = score >= completeMatch ? score : Math.max(score, hint) + hint / 100
+  return { score: rank, booklet, hint }
 }
 
 export function searchTopics(topics: GenieTopic[], grades: number[], text: string) {
@@ -137,7 +170,7 @@ export function searchTopics(topics: GenieTopic[], grades: number[], text: strin
     for (const topic of topics) {
       if (topic.grade !== grade) continue
       if (!query || gradeOnly || (exactCode && query === topic.code.replace(/^i/, ''))) {
-        results.push({ topic, score: 1, booklet: 0 })
+        results.push({ topic, score: 1, booklet: 0, hint: 0 })
       } else if (!exactCode && terms.length) {
         const result = match(topic, terms)
         if (result.score) results.push({ topic, ...result })
@@ -148,7 +181,7 @@ export function searchTopics(topics: GenieTopic[], grades: number[], text: strin
   })
   if (groups.some((group) => group.results[0]?.score >= completeMatch)) {
     for (const group of groups) {
-      group.results = group.results.filter((result) => result.score >= completeMatch)
+      group.results = group.results.filter((result) => result.score >= completeMatch || result.hint)
     }
   }
   // Stable ties preserve the student's recommended grade order.
