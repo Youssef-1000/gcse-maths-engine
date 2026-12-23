@@ -840,7 +840,13 @@ test('whole grade labels and tier-specific frequencies follow Maths Genie topic 
   await expect(evidence).toContainText('Paper 3 · Q25')
   await expect(evidence.locator('a')).toHaveCount(0)
   await expect(detail.getByRole('group', { name: 'Question source' })).toHaveCount(0)
-  await expect(detail.locator('.booklets + .exam-choices h3')).toHaveText('Edexcel past questions')
+  const panels = detail.locator('.topic-resources > section.panel')
+  await expect(panels).toHaveCount(3)
+  await expect(panels.locator('h2')).toHaveText([
+    'Maths Genie · Grade 4',
+    'Edexcel past questions',
+    'Past series appearances',
+  ])
   await expect(detail.locator('.booklets').getByRole('link', { name: 'Questions' })).toBeVisible()
   await expect(detail.locator('.exam-choices a').first()).toContainText('Foundation')
   await expect(detail.getByRole('link', { name: /June 2024 · Paper 3F · Q25/ })).toHaveAttribute(

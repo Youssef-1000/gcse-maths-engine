@@ -1,6 +1,6 @@
 import type { TargetedMouseEvent } from 'preact'
 import { useState } from 'preact/hooks'
-import { ArrowLeft, ArrowUpRight, ChevronRight, Lightbulb, Search, Star } from 'lucide-preact'
+import { ArrowLeft, ArrowUpRight, BookOpen, ChartColumn, ChevronRight, Lightbulb, Search, Star } from 'lucide-preact'
 import type { Level } from '../engine/index.ts'
 import { gradeLabel, gradeLevel, orderedGrades, genieTopics, type GenieTopic } from './maths-genie'
 import { appearances, seriesTiers, reviewedSeries } from './appearances'
@@ -56,8 +56,8 @@ function Frequency({
 function SeriesDetail({ topic, level }: TopicProps) {
   const tiers = seriesTiers(level)
   return (
-    <div class="series-detail">
-      <h3>Past series appearances</h3>
+    <section class="panel series-detail">
+      <h2><ChartColumn size={21} aria-hidden="true" /> Past series appearances</h2>
       <p>Pearson Edexcel GCSE Maths · 1MA1</p>
       {tiers.map((tier) => {
         const result = appearances(topic, tier)
@@ -90,7 +90,7 @@ function SeriesDetail({ topic, level }: TopicProps) {
           </details>
         )
       })}
-    </div>
+    </section>
   )
 }
 
@@ -124,21 +124,16 @@ function BookletLinks({ topic, initial }: { topic: GenieTopic; initial: number }
   }
   if (topic.lesson)
     return (
-      <div class="booklets">
-        <p>
-          <Provider /> lists a lesson only for this topic.{' '}
-          <a class="text-button" href={topic.lesson} target="_blank" rel="noopener noreferrer">
-            Open lesson <ArrowUpRight size={18} aria-hidden="true" />
-          </a>
-        </p>
-      </div>
+      <p>
+        Only a lesson is available for this topic.{' '}
+        <a class="text-button" href={topic.lesson} target="_blank" rel="noopener noreferrer">
+          Open lesson <ArrowUpRight size={18} aria-hidden="true" />
+        </a>
+      </p>
     )
   const booklet = topic.booklets[index]
   return (
-    <div class="booklets">
-      <p>
-        <Provider /> · {gradeLabel(topic.grade)}
-      </p>
+    <>
       {topic.booklets.length > 1 && (
         <label>
           Booklet
@@ -160,7 +155,7 @@ function BookletLinks({ topic, initial }: { topic: GenieTopic; initial: number }
         </a>
       </div>
       <p>The exam questions booklet and solutions open as PDFs on Maths Genie in a new tab.</p>
-    </div>
+    </>
   )
 }
 
@@ -232,12 +227,18 @@ export function TopicPage({ topic, level, booklet }: TopicProps & { booklet?: st
       </a>
       <h1>{topic.title}</h1>
       <TopicHint topic={topic} />
-      <div class="panel">
-        {directory ? (
-          <BookletLinks topic={topic} initial={topic.booklets[index] ? index : 0} />
-        ) : (
-          <Unavailable />
-        )}
+      <div class="topic-resources">
+        <section class="panel booklets">
+          <h2>
+            <BookOpen size={21} aria-hidden="true" />
+            <span>{directory ? <Provider /> : 'Maths Genie'} · {gradeLabel(topic.grade)}</span>
+          </h2>
+          {directory ? (
+            <BookletLinks topic={topic} initial={topic.booklets[index] ? index : 0} />
+          ) : (
+            <Unavailable />
+          )}
+        </section>
         <PastQuestions code={topic.code} level={level} />
         <SeriesDetail topic={topic} level={level} />
       </div>
