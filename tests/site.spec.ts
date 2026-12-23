@@ -5,21 +5,24 @@ test.beforeEach(async ({ page }) => {
   page.on('pageerror', (error) => {
     throw error
   })
-  // Keep automated test visits out of the live Google Tag Manager container.
+  // Keep automated test visits out of the live Google Analytics property.
   await page.route('https://www.googletagmanager.com/**', (route) =>
     route.fulfill({ contentType: 'application/javascript', body: '' }),
   )
   await page.goto('./')
 })
 
-test('the Google container loads once per document and stays in place during navigation', async ({ page }) => {
-  const tag = page.locator('script[src*="googletagmanager.com/gtm.js"]')
+test('the GA4 tag is configured once per document and stays in place during navigation', async ({ page }) => {
+  const tag = page.locator('script[src*="googletagmanager.com/"]')
   const check = async () => {
     await expect(tag).toHaveCount(1)
     await expect(page.locator('head > script:first-child[async]')).toHaveAttribute(
-      'src', 'https://www.googletagmanager.com/gtm.js?id=GTM-W873ZW2J',
+      'src', 'https://www.googletagmanager.com/gtag/js?id=G-KGPJ7SLQWF',
     )
-    expect(await page.evaluate(() => Reflect.get(window, 'dataLayer').length)).toBe(1)
+    const commands = await page.evaluate(() =>
+      Reflect.get(window, 'dataLayer').map((args: unknown[]) => Array.from(args)),
+    )
+    expect(commands).toEqual([['js', expect.any(Date)], ['config', 'G-KGPJ7SLQWF']])
   }
   await check()
   await page.locator('.level').first().click()
