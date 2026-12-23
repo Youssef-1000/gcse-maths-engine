@@ -1,7 +1,8 @@
 import { renderToString } from 'preact-render-to-string'
 import { TopicPage, Topics } from '../src/Topics'
 import { TopicQuestion } from '../src/TopicQuestion'
-import { genieTopics, gradeLevel } from '../src/maths-genie'
+import { allTopics } from '../src/igcse-topics'
+import { gradeLevel } from '../src/maths-genie'
 import { href, type Page } from '../src/routes'
 import { Spicy } from '../src/Spicy'
 import { Papers } from '../src/Papers'
@@ -12,7 +13,7 @@ export function staticContent(page: Page) {
   const [key, slug] = page.key.split('/')
   function content() {
     if (key === 'topic') {
-      const topic = genieTopics.find((t) => t.code === slug)!
+      const topic = allTopics.find((t) => t.code === slug)!
       return <TopicPage topic={topic} level={gradeLevel(topic.grade)} />
     }
     if (key === 'topics') return <Topics level={0} search={false} />

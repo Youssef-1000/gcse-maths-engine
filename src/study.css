@@ -212,7 +212,14 @@ progress::-webkit-progress-value { background: var(--teal); border-radius: 8px }
 @media (max-width: 375px) {
   .scheme-link { font-size: 13px; padding: 8px 6px }
 }
+@media (min-width: 961px) {
+  .exam-filters.international { grid-template-columns: repeat(3, 1fr) }
+}
+@media (max-width: 960px) {
+  .exam-filters.international label:last-child { grid-column: 1/-1 }
+}
 @media (max-width: 365px) {
+  .exam-filters.international { grid-template-columns: 1fr }
   .exam-filters label:first-child, .exam-filters label:last-child { grid-column: 1/-1 }
 }
 @media (min-width: 1000px) {

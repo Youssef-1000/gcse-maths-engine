@@ -1,8 +1,6 @@
-import type { Course } from './igcse.ts'
-
 export const boardNames = {
   edexcel: 'Edexcel GCSE',
-  igcse: 'Edexcel iGCSE',
+  igcse: 'Edexcel iGCSE A',
   aqa: 'AQA GCSE',
 }
 export type ExamBoard = keyof typeof boardNames
@@ -64,24 +62,6 @@ const schedules: Record<string, Series[]> = {
       papers: mathsA('2027-11-03', '2027-11-05'),
     },
   ],
-  '4MB1': [
-    {
-      name: 'Summer 2027',
-      source: international + 'int-gcse-summer-2027-final.pdf',
-      papers: [
-        { date: '2027-06-07', session: 'Afternoon', duration: '1h 30m' },
-        { date: '2027-06-14', session: 'Morning', duration: '2h 30m' },
-      ],
-    },
-    {
-      name: 'November 2027',
-      source: international + 'intgcse-november2027-final.pdf',
-      papers: [
-        { date: '2027-10-29', session: 'Morning', duration: '1h 30m' },
-        { date: '2027-11-10', session: 'Morning', duration: '2h 30m' },
-      ],
-    },
-  ],
 }
 
 const london = new Intl.DateTimeFormat('en-GB', {
@@ -93,8 +73,8 @@ export function ukDate(now: Date) {
   return `${year}-${month}-${day}`
 }
 
-export function nextExam(board: ExamBoard, course: Course, today: string) {
-  const code = board === 'igcse' ? (course === 'Maths A' ? '4MA1' : '4MB1') : board === 'aqa' ? '8300' : '1MA1'
+export function nextExam(board: ExamBoard, today: string) {
+  const code = board === 'igcse' ? '4MA1' : board === 'aqa' ? '8300' : '1MA1'
   for (const series of schedules[code]) {
     const next = series.papers.findIndex(({ date }) => date >= today)
     if (next < 0) continue

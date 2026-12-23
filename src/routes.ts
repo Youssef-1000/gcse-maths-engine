@@ -1,4 +1,5 @@
 import { genieTopics, gradeLabel } from './maths-genie.ts'
+import { igcseTopics } from './igcse-topics.ts'
 import { topicExercises } from './topic-exercises.ts'
 
 export const site = 'https://spawnpointmaths.com/'
@@ -11,7 +12,7 @@ const sections = {
   topics: [
     'topics/',
     'GCSE Maths topics',
-    'Browse GCSE maths by grade. Find prerequisites, Maths Genie resources, Edexcel questions with worked solutions and suggested next steps.',
+    'Browse GCSE and Edexcel iGCSE Maths A by grade. Find prerequisites, Maths Genie resources, Edexcel questions with worked solutions and suggested next steps.',
   ],
   dashboard: [
     'dashboard/',
@@ -70,6 +71,12 @@ const topicPaths = new Map(
   }),
 )
 
+for (const { code, title, grade } of igcseTopics) {
+  const repeated = igcseTopics.some((t) => t.code !== code && t.title === title)
+  const suffix = repeated ? '-grade-' + grade : ''
+  topicPaths.set(code, 'topics/igcse/' + slug(title) + suffix + '/')
+}
+
 export function topicHref(code: string, index = 0) {
   const name = index > 0 && genieTopics.find((t) => t.code === code)?.booklets[index]?.name
   return './' + topicPaths.get(code) + (name ? '?booklet=' + slug(name) : '')
@@ -95,6 +102,12 @@ export const pages: Page[] = [
       ') with ' +
       (lesson ? 'a Maths Genie lesson' : 'Maths Genie questions and solutions') +
       ', Edexcel past questions, prerequisite skills and what to learn next.',
+  })),
+  ...igcseTopics.map(({ code, title, grade }) => ({
+    key: 'topic/' + code,
+    path: topicPaths.get(code)!,
+    title: title + ' – Edexcel iGCSE Maths A ' + gradeLabel(grade),
+    description: 'Revise ' + title + ' for Edexcel International GCSE Maths A with Maths Genie exam questions, solutions and suggested next steps.',
   })),
   ...topicExercises.map((q) => ({
     key: 'question/' + q.id,
@@ -132,7 +145,7 @@ export function metadata(page: Page) {
           url,
           description: page.description,
           inLanguage: 'en-GB',
-          educationalLevel: 'GCSE',
+          educationalLevel: page.path.startsWith('topics/igcse/') ? 'International GCSE' : 'GCSE',
           isAccessibleForFree: true,
           isPartOf: { '@id': site + '#website' },
           creator: { '@id': 'https://youssefmaths.com/#person' },

@@ -99,36 +99,33 @@ test('GCSE model answers match the published board, tier, paper and June series'
 
 test('Edexcel IGCSE papers stay within one specification, tier and regional variant', () => {
   const files = new Set<string>()
-  for (const course of ['Maths A', 'Maths B'] as const) {
-    const a = course === 'Maths A'
-    for (const tier of (a ? ['Foundation', 'Higher'] : ['Higher']) as Tier[]) {
-      for (const year of internationalYears) {
-        for (const regional of [false, true]) {
-          const series = internationalPapers(course, year, tier, regional)
-          assert.deepEqual(
-            series.map((p) => p.number),
-            [1, 2],
-          )
-          for (const { number, code, paper, scheme, answer } of series) {
-            const id = number + (a ? tier[0] : '')
-            assert.equal(code, (a ? '4MA1/' : '4MB1/0') + id + (regional ? 'R' : ''))
-            if (a && Number(year) <= 2023) assert.equal(answer?.provider, 'Physics & Maths Tutor')
-            else assert.equal(answer, undefined)
-            for (const [kind, url] of Object.entries({ QP: paper, MS: scheme, MA: answer?.url })) {
-              if (!url) continue
-              assert.ok(!files.has(url))
-              files.add(url)
-              assert.equal(new URL(url).origin, 'https://pmt.physicsandmathstutor.com')
-              assert.ok(
-                decodeURI(url).endsWith(
-                  `/Edexcel-IGCSE-${a ? 'A' : 'B'}/Paper-${id}/${kind}/June ${year}${regional ? ' (R)' : ''} ${kind}.pdf`,
-                ),
-              )
-            }
+  for (const tier of ['Foundation', 'Higher'] as Tier[]) {
+    for (const year of internationalYears) {
+      for (const regional of [false, true]) {
+        const series = internationalPapers(year, tier, regional)
+        assert.deepEqual(
+          series.map((p) => p.number),
+          [1, 2],
+        )
+        for (const { number, code, paper, scheme, answer } of series) {
+          const id = number + tier[0]
+          assert.equal(code, '4MA1/' + id + (regional ? 'R' : ''))
+          if (Number(year) <= 2023) assert.equal(answer?.provider, 'Physics & Maths Tutor')
+          else assert.equal(answer, undefined)
+          for (const [kind, url] of Object.entries({ QP: paper, MS: scheme, MA: answer?.url })) {
+            if (!url) continue
+            assert.ok(!files.has(url))
+            files.add(url)
+            assert.equal(new URL(url).origin, 'https://pmt.physicsandmathstutor.com')
+            assert.ok(
+              decodeURI(url).endsWith(
+                `/Edexcel-IGCSE-A/Paper-${id}/${kind}/June ${year}${regional ? ' (R)' : ''} ${kind}.pdf`,
+              ),
+            )
           }
         }
       }
     }
   }
-  assert.equal(files.size, 176)
+  assert.equal(files.size, 128)
 })

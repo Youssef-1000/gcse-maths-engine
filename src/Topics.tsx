@@ -11,16 +11,22 @@ import { appearances, seriesTiers, reviewedSeries } from './appearances'
 import { TopicChallenges } from './Spicy'
 import { PastQuestions } from './TopicQuestion'
 import { catalog } from './catalog'
-import { prerequisites } from './prerequisites'
+import {
+  allTopics, igcseTopics, internationalByCode, topicHint,
+} from './igcse-topics'
 import { levels } from './levels'
 import { resources } from './resources'
 import './topics.css'
 
-const directory = resources.find((r) => r.type === 'booklets')
+function directoryFor(international: boolean) {
+  return resources.find((r) => r.type === (international ? 'international-booklets' : 'booklets'))
+}
 
-function Provider() {
+function Provider({ international = false }: { international?: boolean }) {
+  const directory = directoryFor(international)
+  if (!directory) return <>Maths Genie</>
   return (
-    <a class="provider-credit" href={directory?.url} target="_blank" rel="noopener noreferrer">
+    <a class="provider-credit" href={directory.url} target="_blank" rel="noopener noreferrer">
       Maths Genie
     </a>
   )
@@ -162,7 +168,11 @@ function BookletLinks({ topic, initial }: { topic: GenieTopic; initial: number }
           Solutions <ArrowUpRight size={18} aria-hidden="true" />
         </a>
       </div>
-      <p>The exam questions booklet and solutions open as PDFs on Maths Genie in a new tab.</p>
+      <p>
+        {internationalByCode.has(topic.code)
+          ? 'The exam booklet and solutions open on Maths Genie in a new tab.'
+          : 'The exam questions booklet and solutions open as PDFs on Maths Genie in a new tab.'}
+      </p>
     </>
   )
 }
@@ -188,7 +198,7 @@ function openTopic(e: LinkClick, label: string, list?: ListState) {
 }
 
 function TopicHint({ topic }: { topic: GenieTopic }) {
-  const [hint, ...codes] = prerequisites[topic.code]
+  const [hint, ...codes] = topicHint(topic.code)
   return (
     <aside class="topic-hint" aria-labelledby="prerequisites-title">
       <h2 id="prerequisites-title">
@@ -199,7 +209,7 @@ function TopicHint({ topic }: { topic: GenieTopic }) {
         <p>
           If you’re stuck, revisit{' '}
           {codes.map((code, index) => {
-            const skill = genieTopics.find((t) => t.code === code)!
+            const skill = allTopics.find((t) => t.code === code)!
             return (
               <span key={code}>
                 {index > 0 && ' or '}
@@ -221,8 +231,8 @@ function NextSteps({ topic }: { topic: GenieTopic }) {
     <section class="next-steps" aria-labelledby="next-title">
       <h2 id="next-title">What to learn next</h2>
       <div>
-        {pathways[topic.code].map((code, i) => {
-          const target = genieTopics.find(t => t.code === code)!
+        {(internationalByCode.get(topic.code)?.onward ?? pathways[topic.code]).map((code, i) => {
+          const target = allTopics.find(t => t.code === code)!
           return (
             <a key={code} class="panel" href={topicHref(code)}
               onClick={(e) => openTopic(e, 'Back to ' + topic.title)}>
@@ -238,6 +248,7 @@ function NextSteps({ topic }: { topic: GenieTopic }) {
 }
 
 export function TopicPage({ topic, level, booklet, board }: TopicProps & { booklet?: string; board?: ExamBoard }) {
+  const international = internationalByCode.get(topic.code)
   const back = globalThis.history?.state?.topicBack
   const index = Number(booklet) - 1
   return (
@@ -259,18 +270,21 @@ export function TopicPage({ topic, level, booklet, board }: TopicProps & { bookl
         <section class="panel booklets">
           <h2>
             <BookOpen size={21} aria-hidden="true" />
-            <span>{directory ? <Provider /> : 'Maths Genie'} · {gradeLabel(topic.grade)}</span>
+            <span>
+              <Provider international={!!international} />
+              {international && ' · Edexcel iGCSE A'} · {gradeLabel(topic.grade)}
+            </span>
           </h2>
-          {directory ? (
+          {directoryFor(!!international) ? (
             <BookletLinks topic={topic} initial={topic.booklets[index] ? index : 0} />
           ) : (
             <Unavailable />
           )}
         </section>
-        <PastQuestions code={topic.code} level={level} />
-        {hasSeries(board) && <SeriesDetail topic={topic} level={level} />}
+        {!international && <PastQuestions code={topic.code} level={level} />}
+        {!international && hasSeries(board) && <SeriesDetail topic={topic} level={level} />}
       </div>
-      <TopicChallenges code={topic.code} />
+      <TopicChallenges code={international?.sharedSkill ?? topic.code} />
       <NextSteps topic={topic} />
     </div>
   )
@@ -302,20 +316,25 @@ const searchTerms: Record<string, string> = {
   '5.19': 'soh cah toa sine cosine tangent',
   '5.22': 'tree diagrams',
   '6.12': 'box and whisker diagrams quartiles',
+  'i7.13': 'length of a vector',
+  'i8.8': 'calculus derivatives gradient of a curve stationary points',
 }
 
 function searchText(topic: GenieTopic) {
-  const terms = aliases.filter((alias) => alias.code === topic.code).flatMap((alias) => alias.terms)
+  const code = internationalByCode.get(topic.code)?.sharedSkill ?? topic.code
+  const terms = aliases.filter((alias) => alias.code === code).flatMap((alias) => alias.terms)
   return [
     topic.title,
     gradeLabel(topic.grade),
-    searchTerms[topic.code],
+    searchTerms[code],
     ...terms,
     ...topic.booklets.map((b) => b.name),
   ].join(' ')
 }
 
 export function Topics({ level, search, board }: { level: Level; search: boolean; board?: ExamBoard }) {
+  const international = board === 'igcse'
+  const topics = international ? igcseTopics : genieTopics
   const saved: ListState | undefined = globalThis.history?.state?.topicList
   const [value, setValue] = useState(saved?.value ?? '')
   const [filter, setFilter] = useState(saved?.filter ?? 'all')
@@ -334,8 +353,8 @@ export function Topics({ level, search, board }: { level: Level; search: boolean
     )
     .map((grade) => ({
       grade,
-      topics: genieTopics.filter(
-        (t) => t.grade === grade && (exactCode ? query === t.code : matches(searchText(t))),
+      topics: topics.filter(
+        (t) => t.grade === grade && (exactCode ? query === t.code.replace(/^i/, '') : matches(searchText(t))),
       ),
     }))
     .filter((group) => group.topics.length > 0)
@@ -349,14 +368,19 @@ export function Topics({ level, search, board }: { level: Level; search: boolean
     <div class="topic-library">
       <h1>{search ? 'Search topics' : 'Topic support'}</h1>
       <p>
-        {directory && (
+        {international ? (
+          <>
+            Browse Edexcel iGCSE Maths A topics by grade. Open a topic for the exam booklet and
+            solutions from <Provider international />.
+          </>
+        ) : (
           <>
             <Provider /> has a great selection of topic questions and solutions.{' '}
           </>
         )}
-        {board && board !== 'edexcel'
+        {!international && (board === 'aqa'
           ? 'Choose a topic for a booklet. Edexcel GCSE questions are also available for extra practice.'
-          : 'Choose a topic for a booklet or try a past Edexcel question with a worked solution.'}
+          : 'Choose a topic for a booklet or try a past Edexcel question with a worked solution.')}
       </p>
       {hasSeries(board) && (
         <div class="appearance-note">

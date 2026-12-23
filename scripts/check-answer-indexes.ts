@@ -1,6 +1,6 @@
 import { setTimeout as delay } from 'node:timers/promises'
 import { boards, examPapers, years } from '../src/exam-papers.ts'
-import { courses, internationalPapers, internationalYears } from '../src/igcse.ts'
+import { internationalPapers, internationalYears } from '../src/igcse.ts'
 import { edexcelSessions, edexcelPapers } from '../src/edexcel.ts'
 import { genieIndex, pmtIndex, pmt } from '../src/model-answers.ts'
 
@@ -40,15 +40,13 @@ for (const session of edexcelSessions) {
     }
   }
 }
-for (const course of courses) {
-  for (const year of internationalYears) {
-    for (const tier of tiers) {
-      for (const regional of [false, true]) {
-        for (const { paper, scheme, answer } of internationalPapers(course, year, tier, regional)) {
-          files.add(paper)
-          files.add(scheme)
-          if (answer) files.add(answer.url)
-        }
+for (const year of internationalYears) {
+  for (const tier of tiers) {
+    for (const regional of [false, true]) {
+      for (const { paper, scheme, answer } of internationalPapers(year, tier, regional)) {
+        files.add(paper)
+        files.add(scheme)
+        if (answer) files.add(answer.url)
       }
     }
   }
@@ -56,7 +54,7 @@ for (const course of courses) {
 
 const listed = await index(genieIndex)
 for (const url of await index(pmtIndex)) {
-  if (url.startsWith(pmtIndex) && /\/(aqa|ocr|edexcel|edexcel-igcse-[ab])-paper-\d\/$/.test(url)) {
+  if (url.startsWith(pmtIndex) && /\/(aqa|ocr|edexcel|edexcel-igcse-a)-paper-\d\/$/.test(url)) {
     for (const link of await index(url)) listed.add(link)
     await delay(300)
   }

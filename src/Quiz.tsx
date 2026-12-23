@@ -10,6 +10,7 @@ import {
   type Question,
 } from '../engine/index.ts'
 import { catalog } from './catalog'
+import { internationalFor } from './igcse-topics'
 import { levels } from './levels'
 import { Solution } from './Learning'
 import type { Study } from './state'
@@ -121,6 +122,14 @@ function Results({ study, retry, answers }: { study: Study; retry: () => void; a
   function explore() {
     if (!study.chosen) study.select(suggested)
   }
+  function reviewLink(q: Question) {
+    const code = catalog[q.topic].codes[q.level]
+    if (study.board !== 'igcse') return topicHref(code)
+    // Successive percentage changes and changing ratios have no standalone iGCSE row.
+    const skill = code === '6.4' ? '4.1' : code === '5.1' ? '3.5' : code
+    const match = internationalFor(skill)
+    return match ? topicHref(match.code) : href('topics')
+  }
   const skillName = (q: Question) => catalog[q.topic].skills[q.level]
   const skills = (correct: boolean) =>
     questions.filter((_, i) => !!answers[i].value && answers[i].correct === correct).map(skillName)
@@ -165,7 +174,7 @@ function Results({ study, retry, answers }: { study: Study; retry: () => void; a
         {first ? (
           <a
             class="text-button"
-            href={topicHref(catalog[first.topic].codes[first.level])}
+            href={reviewLink(first)}
             onClick={explore}
           >
             Review {skillName(first)} on Maths Genie <ChevronRight size={17} />
@@ -187,7 +196,7 @@ function Results({ study, retry, answers }: { study: Study; retry: () => void; a
             <p class="question">{q.prompt}</p>
             {answers[i].value && <p>Your answer: {answers[i].value}</p>}
             <Solution q={q} />
-            <a class="text-button" href={topicHref(catalog[q.topic].codes[q.level])} onClick={explore}>
+            <a class="text-button" href={reviewLink(q)} onClick={explore}>
               Practise on Maths Genie <ChevronRight size={17} />
             </a>
           </details>
