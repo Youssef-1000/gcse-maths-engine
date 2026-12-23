@@ -31,7 +31,7 @@ These thresholds are starting heuristics without formal calibration. A student c
 
 ## Website
 
-- `src/main.tsx` handles hash routes, keyboard navigation and the level picker. Route changes end the current quiz. The Home page always offers all four levels.
+- `src/main.tsx` handles keyboard navigation and the level picker. `src/navigation.ts` handles link clicks, browser history and old hash bookmarks. Route changes end the current quiz. The Home page always offers all four levels.
 - `src/Learning.tsx` provides the dashboard and shared resource links. `src/Topics.tsx` searches the Maths Genie directory and renders each topic on its own page. `src/catalog.ts` connects diagnostic skills and existing bookmarks to the nearest topic codes.
 - `src/Daily.tsx` opens the Corbettmaths 5-a-day worksheet and solutions for the selected level. Today follows the device’s local date. **Check other days** changes both links together and includes 29 February in every year because the provider uses a repeating calendar.
 - `src/Quiz.tsx` handles the diagnostic and withholds feedback until completion. Original practice generators remain available independently in the engine.
@@ -78,7 +78,11 @@ Run `node scripts/check-answer-indexes.ts` with network access to both providers
 
 Show the grade group on each row. The decimal codes identify topics within a group and remain available for search, deep links and diagnostic recommendations.
 
-Topic links use `#topic/5.15` for Equation of a Line or `#topic/3.17/2` for the second Transformations booklet. The optional booklet number starts at 1. Changing the booklet updates the URL in place. Search terms, filters and return links stay in the current tab’s history.
+Topic links use `/topics/equation-of-a-line/` or `/topics/transformations/?booklet=reflections`. Changing the booklet updates the URL in place. Search terms, filters and return links stay in the current tab’s history. Old bookmarks like `#topic/3.17/2` resolve to the named booklet. Each topic has one canonical address across all practice levels and booklet choices.
+
+`src/routes.ts` defines paths, titles, descriptions and structured data. Preserve existing paths when renaming topics and disambiguate shared titles by grade. After Vite builds the assets, `scripts/generate-pages.ts` uses `scripts/static-content.tsx` to render HTML for direct visits. The relative base points to the site root, including under a repository prefix. The generated sitemap includes topics and public sections. It omits the personalised dashboard, search and individual question views. Use `npm run build` and `npm run preview` to test the generated files.
+
+For each topic, set two codes in `src/pathways.ts`. Choose an immediate application for **Next** and a longer-term goal for **Beyond**. At Grade 8/9, suggest related applications at the same level. Neither suggestion should repeat a prerequisite.
 
 Write one short teaching hint per topic in `src/prerequisites.ts`. Follow the hint with the codes of one or two useful earlier skills. Place Value gives students a starting exercise. Run `npm test` to check coverage, grade order and links, including circular paths.
 

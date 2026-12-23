@@ -1,3 +1,6 @@
+import { navigate } from './navigation'
+import { pathways } from './pathways'
+import { href, topicHref } from './routes'
 import type { TargetedMouseEvent } from 'preact'
 import { useState } from 'preact/hooks'
 import { ArrowLeft, ArrowUpRight, BookOpen, ChartColumn, ChevronRight, Lightbulb, Search, Star } from 'lucide-preact'
@@ -112,10 +115,6 @@ function TopicLabel({ topic, level }: TopicProps) {
   )
 }
 
-function topicHref(code: string, index = 0) {
-  return '#topic/' + code + (index > 0 ? '/' + (index + 1) : '')
-}
-
 function BookletLinks({ topic, initial }: { topic: GenieTopic; initial: number }) {
   const [index, setIndex] = useState(initial)
   function chooseBooklet(next: number) {
@@ -175,9 +174,8 @@ function openTopic(e: LinkClick, label: string, list?: ListState) {
   if (!plainClick(e)) return
   e.preventDefault()
   if (list) history.replaceState({ topicList: list }, '')
-  const from = location.hash
-  location.hash = e.currentTarget.hash
-  history.replaceState({ topicBack: { from, label } }, '')
+  const from = location.pathname + location.search
+  navigate(e.currentTarget.href, { topicBack: { from, label } })
 }
 
 function TopicHint({ topic }: { topic: GenieTopic }) {
@@ -209,13 +207,34 @@ function TopicHint({ topic }: { topic: GenieTopic }) {
   )
 }
 
+function NextSteps({ topic }: { topic: GenieTopic }) {
+  return (
+    <section class="next-steps" aria-labelledby="next-title">
+      <h2 id="next-title">What to learn next</h2>
+      <div>
+        {pathways[topic.code].map((code, i) => {
+          const target = genieTopics.find(t => t.code === code)!
+          return (
+            <a key={code} class="panel" href={topicHref(code)}
+              onClick={(e) => openTopic(e, 'Back to ' + topic.title)}>
+              <small>{i === 0 ? 'Next' : 'Beyond'} · {gradeLabel(target.grade)}</small>
+              <strong>{target.title}</strong>
+              <ChevronRight size={20} aria-hidden="true" />
+            </a>
+          )
+        })}
+      </div>
+    </section>
+  )
+}
+
 export function TopicPage({ topic, level, booklet }: TopicProps & { booklet?: string }) {
-  const back = history.state?.topicBack
+  const back = globalThis.history?.state?.topicBack
   const index = Number(booklet) - 1
   return (
     <div class="narrow topic-page">
       <a
-        href={back?.from || '#topics'}
+        href={back?.from || href('topics')}
         class="text-button"
         onClick={(e) => {
           if (!back || !plainClick(e)) return
@@ -242,6 +261,7 @@ export function TopicPage({ topic, level, booklet }: TopicProps & { booklet?: st
         <PastQuestions code={topic.code} level={level} />
         <SeriesDetail topic={topic} level={level} />
       </div>
+      <NextSteps topic={topic} />
     </div>
   )
 }
@@ -286,7 +306,7 @@ function searchText(topic: GenieTopic) {
 }
 
 export function Topics({ level, search }: { level: Level; search: boolean }) {
-  const saved: ListState | undefined = history.state?.topicList
+  const saved: ListState | undefined = globalThis.history?.state?.topicList
   const [value, setValue] = useState(saved?.value ?? '')
   const [filter, setFilter] = useState(saved?.filter ?? 'all')
   const query = value.trim()

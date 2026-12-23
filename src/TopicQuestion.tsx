@@ -1,3 +1,4 @@
+import { href, topicHref } from './routes'
 import { ArrowLeft, ArrowUpRight, ChevronDown, FileText } from 'lucide-preact'
 import { ExamSketch } from './ExamSketch'
 import { seriesTiers } from './appearances'
@@ -73,14 +74,14 @@ export function TopicQuestion({ id }: { id: string }) {
     return (
       <div class="narrow">
         <h1>Question unavailable</h1>
-        <a href="#topics" class="text-button">
+        <a href={href('topics')} class="text-button">
           <ArrowLeft size={16} /> Find another topic
         </a>
       </div>
     )
   return (
     <article class="narrow">
-      <a href={'#topic/' + q.topic} class="text-button">
+      <a href={topicHref(q.topic)} class="text-button">
         <ArrowLeft size={16} /> Back to topic
       </a>
       <h1>{topic.title}</h1>

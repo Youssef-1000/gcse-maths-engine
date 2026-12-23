@@ -1,3 +1,4 @@
+import { href } from './routes'
 import type { Level } from '../engine/index.ts'
 import { ArrowRight, Info } from 'lucide-preact'
 import { useRef } from 'preact/hooks'
@@ -49,7 +50,7 @@ export function Home({ select }: { select: (i: Level) => void }) {
             <a
               key={name}
               class={`level tone${index}`}
-              href="#dashboard"
+              href={href('dashboard')}
               onClick={() => select(index as Level)}
             >
               <img class="scene" src={image} alt="" />
@@ -69,7 +70,7 @@ export function Home({ select }: { select: (i: Level) => void }) {
             <h3>Not sure which level you're at?</h3>
             <p>Take our diagnostic assessment to find your recommended starting point.</p>
           </div>
-          <a class="button" href="#diagnostic">
+          <a class="button" href={href('diagnostic')}>
             Find my level <ArrowRight size={20} />
           </a>
         </div>
@@ -89,7 +90,7 @@ export function Home({ select }: { select: (i: Level) => void }) {
               </div>
             </div>
           ))}
-          <a class="text-button" href="#diagnostic">
+          <a class="text-button" href={href('diagnostic')}>
             Try the diagnostic <ArrowRight size={18} />
           </a>
         </Modal>

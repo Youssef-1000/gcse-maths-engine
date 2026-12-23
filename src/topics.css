@@ -137,3 +137,15 @@
   .booklet-links { grid-template-columns: 1fr }
   .frequency-summary { gap: 5px; font-size: 14px }
 }
+
+.next-steps > div { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px }
+.next-steps .panel {
+  display: grid; grid-template-columns: 1fr auto; gap: 4px 12px;
+  padding: 16px 18px; line-height: 1.35; align-content: center
+}
+.next-steps strong { grid-column: 1 }
+.next-steps svg { grid-area: 1 / 2 / 3; align-self: center; color: var(--teal) }
+.next-steps a:hover { border-color: var(--teal); color: var(--teal) }
+@media (max-width: 580px) {
+  .next-steps > div { grid-template-columns: 1fr; gap: 10px }
+}

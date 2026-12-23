@@ -10,7 +10,7 @@ SpawnPoint Maths is a free, independent GCSE maths revision site and an open-sou
 - A 12-question diagnostic with skips, reviewable solutions, suggested topics and a recommendation students can override.
 - Search the [Maths Genie GCSE directory](https://old.mathsgenie.co.uk/gcse.php) by topic or grade. Recommended grades appear first. Choose **Questions** or **Solutions** to open the corresponding exam booklet on Maths Genie.
 - Check past series appearances next to each grade-labelled topic. Explore [how we counted](docs/development.md#past-series-appearances) 1,683 numbered questions in 11 complete Edexcel GCSE series from June 2019 to June 2025. Compare both tiers on Foundation Plus. Expand a tier in a topic to see the paper and question numbers behind each percentage.
-- Each topic has a shareable page with a **Topic prerequisites** hint. Follow a link to brush up on an earlier skill, then return to the same booklet. Below the hint are Maths Genie resources and **Edexcel past questions**. The 165 links across 134 topics open the original pages in Pearson’s full PDFs so students can see the published wording, graphs and diagrams. Each link has an expandable worked solution by SpawnPoint Maths. Page and question numbers are visible if the PDF viewer ignores the link’s page setting.
+- Each topic has a shareable page with a **Topic prerequisites** hint. Follow a link to brush up on an earlier skill, then return to the same booklet. **What to learn next** suggests two follow-up topics at the end of each page. Below the hint are Maths Genie resources and **Edexcel past questions**. The 165 links across 134 topics open the original pages in Pearson’s full PDFs so students can see the published wording, graphs and diagrams. Each link has an expandable worked solution by SpawnPoint Maths. Page and question numbers are visible if the PDF viewer ignores the link’s page setting.
 - **Random exam questions** draws from 636 questions in 30 Pearson Edexcel GCSE papers. Practise at your level or choose an estimated grade from 1 to 9. Open the paper and mark scheme at the relevant pages or reroll for another question.
 - Higher Plus pairs each numbered [Spicy Question](https://www.1stclassmaths.com/spicy-questions) with its video solution. The question, video and one-to-five chilli rating are all from 1st Class Maths.
 - Daily warm-ups link directly to today’s Corbettmaths 5-a-day worksheet and solutions. **Check other days** lets students choose another date at the same level.
@@ -48,7 +48,7 @@ Every push to `main`, including a merged pull request, triggers **Test and build
 
 To redeploy manually, select **Actions → Test and build → Run workflow** and choose `main`. Automatic and manual runs on `main` share one concurrency group. An active run finishes before the next starts. If several changes arrive together, GitHub keeps the latest pending run.
 
-Keep **Settings → Pages → Build and deployment → Source** set to **GitHub Actions** and the custom domain set to `spawnpointmaths.com`. The build includes the repository’s `CNAME`. After deployment, refresh [Topic support](https://spawnpointmaths.com/#topics), search for Surds and check both Maths Genie links.
+Keep **Settings → Pages → Build and deployment → Source** set to **GitHub Actions** and the custom domain set to `spawnpointmaths.com`. The build includes the repository’s `CNAME`. After deployment, refresh [Topic support](https://spawnpointmaths.com/topics/), search for Surds and check both Maths Genie links.
 
 ## Development
 

@@ -207,7 +207,7 @@ test('only Higher Plus adds Spicy Questions and every level recommends the daily
       ...(i === 3 ? ['Spicy Questions'] : []),
       'Exam practice',
     ])
-    const exam = page.locator('.dashboard-cards a[href="#exam"]')
+    const exam = page.locator('.dashboard-cards a[href="./past-papers/"]')
     const grid = await page.locator('.dashboard-cards').boundingBox()
     const bottom = await exam.boundingBox()
     expect(bottom!.width).toBeCloseTo(grid!.width, 0)
@@ -215,13 +215,13 @@ test('only Higher Plus adds Spicy Questions and every level recommends the daily
     await expect(page.locator('nav a')).toHaveText(['Home', 'Dashboard', 'Topics', 'Exam papers'])
     const recommended = page.getByRole('link', { name: /Recommended/ })
     await expect(recommended).toBeVisible()
-    await expect(recommended).toHaveAttribute('href', '#daily')
+    await expect(recommended).toHaveAttribute('href', './daily-warm-up/')
     await page.locator('.brand').click()
   }
   await page.locator('.level').nth(3).click()
   const spicy = page.getByRole('link', { name: /Spicy Questions.*1st Class Maths/ })
   await expect(spicy).toBeVisible()
-  await expect(spicy).toHaveAttribute('href', '#spicy')
+  await expect(spicy).toHaveAttribute('href', './spicy-questions/')
   await level.selectOption('1')
   await expect(spicy).toHaveCount(0)
   await page.reload()
@@ -363,7 +363,7 @@ test('keyboard, level help, search and independent study', async ({ page, isMobi
   await topic.focus()
   await page.keyboard.press('Enter')
   const detail = page.locator('.topic-page')
-  await expect(page).toHaveURL(/#topic\/7\.1$/)
+  await expect(page).toHaveURL(/\/topics\/surds\/$/)
   await expect(page.getByRole('dialog')).toHaveCount(0)
   await expect(detail.locator('h1')).toHaveText('Surds')
   await expect(detail.getByText(/Maths Genie · Grade 7/)).toBeVisible()
@@ -389,14 +389,14 @@ test('prerequisite links lead back to the lesson and the filtered topic list', a
   await page.getByLabel('Filter by grade').selectOption('5')
   await page.getByRole('searchbox').fill('forming line equations')
   const row = page.getByRole('link', { name: /Equation of a Line/ })
-  await expect(row).toHaveAttribute('href', '#topic/5.15')
+  await expect(row).toHaveAttribute('href', './topics/equation-of-a-line/')
   await row.click()
   await expect(page).toHaveTitle(/Equation of a Line/)
   await expect(page.locator('h1')).toHaveText('Equation of a Line')
   const hint = page.getByRole('complementary', { name: 'Topic prerequisites' })
   await expect(hint).toContainText('m in y = mx + c')
   await hint.getByRole('link', { name: 'Gradient of a Line' }).click()
-  await expect(page).toHaveURL(/#topic\/5\.14$/)
+  await expect(page).toHaveURL(/\/topics\/gradient-of-a-line\/$/)
   await expect(page.locator('h1')).toHaveText('Gradient of a Line')
   await expect(page.getByLabel('Practice level')).toHaveValue('1')
   await page.reload()
@@ -471,7 +471,7 @@ test('multi-booklet topics keep questions and answers paired and open PDFs exter
   await page.goto('./#topics')
   await page.getByRole('searchbox').fill('reflections')
   await page.getByRole('link', { name: /Transformations/ }).click()
-  await expect(page).toHaveURL(/#topic\/3\.17\/2$/)
+  await expect(page).toHaveURL(/\/topics\/transformations\/\?booklet=reflections$/)
   await page.reload()
   const picker = page.getByLabel('Booklet')
   await expect(picker).toHaveValue('1')
@@ -496,7 +496,7 @@ test('multi-booklet topics keep questions and answers paired and open PDFs exter
       await expect(link).toHaveAttribute('rel', /noreferrer/)
     }
   }
-  await expect(page).toHaveURL(/#topic\/3\.17\/5$/)
+  await expect(page).toHaveURL(/\/topics\/transformations\/\?booklet=mixed-transformations$/)
   await page.locator('.topic-hint a').click()
   await page.getByRole('link', { name: 'Back to Transformations' }).click()
   await expect(picker).toHaveValue('4')
@@ -1062,4 +1062,48 @@ test('shared pages, diagrams and multi-page questions open at the original Pears
   await expect(page.getByText('Question unavailable')).toBeVisible()
   await page.getByText('Find another topic').click()
   await expect(page.getByRole('searchbox')).toBeVisible()
+})
+
+test('clean topic pages can be read without JavaScript and navigated from old bookmarks', async ({
+  page, browser, baseURL,
+}) => {
+  const path = 'topics/gradient-of-a-line/'
+  const plain = await browser.newPage({ baseURL, javaScriptEnabled: false })
+  try {
+    const response = await plain.goto('./' + path)
+    expect(response?.status()).toBe(200)
+    await expect(plain.locator('h1')).toHaveText('Gradient of a Line')
+    await expect(plain.locator('.topic-hint')).toContainText('change in y')
+    const data = JSON.parse((await plain.locator('#learning-resource').textContent())!)
+    expect(data).toMatchObject({ '@type': 'LearningResource', url: 'https://spawnpointmaths.com/' + path })
+    await expect(plain.locator('link[rel=canonical]')).toHaveAttribute('href', 'https://spawnpointmaths.com/' + path)
+    await plain.locator('.next-steps a').first().click()
+    await expect(plain.locator('h1')).toHaveText('Equation of a Line')
+    await expect(plain.locator('meta[property="og:url"]')).toHaveAttribute(
+      'content', 'https://spawnpointmaths.com/topics/equation-of-a-line/',
+    )
+    const sitemap = await plain.request.get('./sitemap.xml')
+    const xml = await sitemap.text()
+    expect(xml.match(/<loc>https:\/\/spawnpointmaths\.com\/topics\/[^/]+\/<\/loc>/g)).toHaveLength(134)
+    expect(xml).not.toContain('#')
+  } finally {
+    await plain.close()
+  }
+  await page.goto('./#topic/5.14')
+  await expect(page).toHaveURL(baseURL + path)
+  const steps = page.getByRole('region', { name: 'What to learn next' })
+  await expect(steps.locator('strong')).toHaveText(['Equation of a Line', 'Parallel and Perpendicular Lines'])
+  await steps.getByRole('link', { name: /Beyond/ }).click()
+  await expect(page).toHaveURL(baseURL + 'topics/parallel-and-perpendicular-lines/')
+  await expect(page.locator('link[rel=canonical]')).toHaveAttribute(
+    'href', 'https://spawnpointmaths.com/topics/parallel-and-perpendicular-lines/',
+  )
+  await page.reload()
+  await page.getByRole('link', { name: 'Back to Gradient of a Line' }).click()
+  await expect(page).toHaveURL(baseURL + path)
+  await page.getByRole('link', { name: 'Dashboard' }).last().click()
+  await expect(page).toHaveURL(baseURL + 'dashboard/')
+  await expect(page.locator('#learning-resource')).toHaveCount(0)
+  await page.locator('.dashboard-cards .warmup').click()
+  await expect(page).toHaveURL(baseURL + 'daily-warm-up/')
 })

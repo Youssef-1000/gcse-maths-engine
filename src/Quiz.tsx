@@ -1,3 +1,4 @@
+import { href, topicHref } from './routes'
 import { useRef, useState, useEffect } from 'preact/hooks'
 import { ArrowRight, ChevronRight, RotateCcw } from 'lucide-preact'
 import {
@@ -141,10 +142,10 @@ function Results({ study, retry, answers }: { study: Study; retry: () => void; a
           GCSE grade.
         </p>
         <div class="buttons">
-          <a class="button" href="#dashboard" onClick={() => study.select(suggested)}>
+          <a class="button" href={href('dashboard')} onClick={() => study.select(suggested)}>
             Start {levels[suggested].name} <ArrowRight size={18} />
           </a>
-          <a class="text-button" href="#home">
+          <a class="text-button" href={href('home')}>
             Choose another level
           </a>
         </div>
@@ -164,13 +165,13 @@ function Results({ study, retry, answers }: { study: Study; retry: () => void; a
         {first ? (
           <a
             class="text-button"
-            href={'#topic/' + catalog[first.topic].codes[first.level]}
+            href={topicHref(catalog[first.topic].codes[first.level])}
             onClick={explore}
           >
             Review {skillName(first)} on Maths Genie <ChevronRight size={17} />
           </a>
         ) : (
-          <a class="text-button" href="#topics" onClick={explore}>
+          <a class="text-button" href={href('topics')} onClick={explore}>
             Explore more topics <ArrowRight size={18} />
           </a>
         )}
@@ -186,7 +187,7 @@ function Results({ study, retry, answers }: { study: Study; retry: () => void; a
             <p class="question">{q.prompt}</p>
             {answers[i].value && <p>Your answer: {answers[i].value}</p>}
             <Solution q={q} />
-            <a class="text-button" href={'#topic/' + catalog[q.topic].codes[q.level]} onClick={explore}>
+            <a class="text-button" href={topicHref(catalog[q.topic].codes[q.level])} onClick={explore}>
               Practise on Maths Genie <ChevronRight size={17} />
             </a>
           </details>
@@ -197,7 +198,7 @@ function Results({ study, retry, answers }: { study: Study; retry: () => void; a
           <RotateCcw size={18} />
           Retake diagnostic
         </button>
-        <a class="text-button" href="#dashboard">
+        <a class="text-button" href={href('dashboard')}>
           Back to dashboard
         </a>
       </div>
