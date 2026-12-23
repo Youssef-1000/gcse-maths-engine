@@ -7,6 +7,7 @@ import { ArrowLeft, ArrowUpRight, BookOpen, ChartColumn, ChevronRight, Lightbulb
 import type { Level } from '../engine/index.ts'
 import { gradeLabel, gradeLevel, orderedGrades, genieTopics, type GenieTopic } from './maths-genie'
 import { appearances, seriesTiers, reviewedSeries } from './appearances'
+import { TopicChallenges } from './Spicy'
 import { PastQuestions } from './TopicQuestion'
 import { catalog } from './catalog'
 import { prerequisites } from './prerequisites'
@@ -18,7 +19,7 @@ const directory = resources.find((r) => r.type === 'booklets')
 
 function Provider() {
   return (
-    <a class="genie-credit" href={directory?.url} target="_blank" rel="noopener noreferrer">
+    <a class="provider-credit" href={directory?.url} target="_blank" rel="noopener noreferrer">
       Maths Genie
     </a>
   )
@@ -261,6 +262,7 @@ export function TopicPage({ topic, level, booklet }: TopicProps & { booklet?: st
         <PastQuestions code={topic.code} level={level} />
         <SeriesDetail topic={topic} level={level} />
       </div>
+      <TopicChallenges code={topic.code} />
       <NextSteps topic={topic} />
     </div>
   )

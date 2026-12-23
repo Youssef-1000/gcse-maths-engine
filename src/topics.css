@@ -1,6 +1,6 @@
 .topic-library { max-width: 1000px; margin: auto }
 .topic-library > p { max-width: 700px; font-size: 17px }
-.genie-credit { color: var(--teal); font-weight: 730; text-decoration: underline; text-underline-offset: 3px }
+.provider-credit { color: var(--teal); font-weight: 730; text-decoration: underline; text-underline-offset: 3px }
 .topic-filters { display: grid; grid-template-columns: 1fr 195px; gap: 12px; margin-top: 22px }
 .topic-filters .find { width: 100%; margin: 0 }
 .topic-filters select, .booklets select {

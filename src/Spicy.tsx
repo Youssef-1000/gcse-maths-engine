@@ -1,4 +1,5 @@
-import { ArrowUpRight, CirclePlay, FileText } from 'lucide-preact'
+import { ArrowUpRight, CirclePlay, FileText, Flame } from 'lucide-preact'
+import { challengesFor } from './spicy-topics'
 import { resources } from './resources'
 import { spicyQuestions } from './spicy-questions'
 
@@ -25,6 +26,56 @@ function Heat({ count }: { count: number }) {
         </svg>
       ))}
     </span>
+  )
+}
+
+function QuestionList({ questions }: { questions: typeof spicyQuestions }) {
+  return (
+    <ol class="spicy-list">
+      {questions.map(({ number, question, solution, chillies }) => (
+        <li key={number}>
+          <a
+            id={'spicy-' + number}
+            href={question}
+            {...links}
+            aria-label={'Question ' + number + ' (PDF)'}
+          >
+            <FileText size={18} aria-hidden="true" /> Question {number}
+          </a>
+          <Heat count={chillies} />
+          <a
+            href={solution}
+            {...links}
+            aria-label={'Video solution for question ' + number + ' on YouTube'}
+          >
+            <CirclePlay size={18} aria-hidden="true" /> Video solution
+          </a>
+        </li>
+      ))}
+    </ol>
+  )
+}
+
+export function TopicChallenges({ code }: { code: string }) {
+  const questions = challengesFor(code)
+  if (!directory || !questions.length) return null
+  return (
+    <section class="panel topic-spicy tone3" aria-labelledby="challenge-title">
+      <div class="challenge-heading">
+        <h2 id="challenge-title">{directory.title}</h2>
+        <span>
+          <Flame size={16} aria-hidden="true" /> Incredibly difficult
+        </span>
+      </div>
+      <p>
+        These optional challenges and video solutions are by{' '}
+        <a class="provider-credit" href={directory.url} {...links}>
+          {directory.provider}
+        </a>
+        . Try them once you’re confident with this topic. More chillies mean a harder question.
+      </p>
+      <QuestionList questions={questions} />
+    </section>
   )
 }
 
@@ -57,28 +108,7 @@ export function Spicy() {
             </button>
           ))}
       </div>
-      <ol class="spicy-list">
-        {spicyQuestions.map(({ number, question, solution, chillies }) => (
-          <li key={number}>
-            <a
-              id={'spicy-' + number}
-              href={question}
-              {...links}
-              aria-label={'Question ' + number + ' (PDF)'}
-            >
-              <FileText size={18} aria-hidden="true" /> Question {number}
-            </a>
-            <Heat count={chillies} />
-            <a
-              href={solution}
-              {...links}
-              aria-label={'Video solution for question ' + number + ' on YouTube'}
-            >
-              <CirclePlay size={18} aria-hidden="true" /> Video solution
-            </a>
-          </li>
-        ))}
-      </ol>
+      <QuestionList questions={spicyQuestions} />
     </div>
   )
 }
