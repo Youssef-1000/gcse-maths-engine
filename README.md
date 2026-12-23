@@ -2,7 +2,7 @@
 
 **Don't know where to begin? Start here.**
 
-SpawnPoint Maths is a free, independent GCSE maths revision site and an open-source TypeScript question engine. Students can choose a starting level or take a short diagnostic, then go directly to a Corbettmaths daily worksheet, a Maths Genie topic booklet or a past paper and its mark scheme. There are no accounts, adverts, paid APIs or analytics.
+SpawnPoint Maths is a free, independent GCSE maths revision site and an open-source TypeScript question engine. Students can choose a starting level or take a short diagnostic, then go directly to a Corbettmaths daily worksheet, a Maths Genie topic booklet or a past paper and its mark scheme. There are no accounts, adverts or paid APIs. The site loads Google Tag Manager container `GTM-W873ZW2J`.
 
 ## First release
 

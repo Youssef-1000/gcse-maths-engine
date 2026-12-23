@@ -5,7 +5,31 @@ test.beforeEach(async ({ page }) => {
   page.on('pageerror', (error) => {
     throw error
   })
+  // Keep automated test visits out of the live Google Tag Manager container.
+  await page.route('https://www.googletagmanager.com/**', (route) =>
+    route.fulfill({ contentType: 'application/javascript', body: '' }),
+  )
   await page.goto('./')
+})
+
+test('the Google container loads once per document and stays in place during navigation', async ({ page }) => {
+  const tag = page.locator('script[src*="googletagmanager.com/gtm.js"]')
+  const check = async () => {
+    await expect(tag).toHaveCount(1)
+    await expect(page.locator('head > script:first-child[async]')).toHaveAttribute(
+      'src', 'https://www.googletagmanager.com/gtm.js?id=GTM-W873ZW2J',
+    )
+    expect(await page.evaluate(() => Reflect.get(window, 'dataLayer').length)).toBe(1)
+  }
+  await check()
+  await page.locator('.level').first().click()
+  await expect(page.locator('.dashboard-cards')).toBeVisible()
+  await check()
+  await page.goto('./topics/gradient-of-a-line/')
+  await check()
+  await mockPortrait(page)
+  await page.goto('./youssef-bentley/')
+  await check()
 })
 
 test('site title and link previews use the updated name and slogan', async ({ page }) => {
