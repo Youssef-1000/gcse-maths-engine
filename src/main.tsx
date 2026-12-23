@@ -14,6 +14,7 @@ import { TopicQuestion } from './TopicQuestion'
 import { Topics, TopicPage } from './Topics'
 import { allTopics, internationalByCode, internationalFor } from './igcse-topics'
 import type { ExamBoard } from './timetables'
+import { Boundaries } from './Boundaries'
 import { Papers } from './Papers'
 import { RandomExam } from './RandomExam'
 import { Spicy } from './Spicy'
@@ -151,7 +152,7 @@ function StudyPage({ page, slug, booklet, study }: StudyPageProps) {
         {['dashboard', 'topics', 'search', 'topic'].includes(page) && (
           <BoardPicker board={pageBoard} setBoard={changeBoard} />
         )}
-        {page !== 'diagnostic' && (
+        {page !== 'diagnostic' && page !== 'boundaries' && (
           <label class={'picker tone' + level}>
             <select
               aria-label="Practice level"
@@ -172,6 +173,7 @@ function StudyPage({ page, slug, booklet, study }: StudyPageProps) {
         <p role="status">Browser storage unavailable. Your choices will last for this visit.</p>
       )}
       {page === 'dashboard' && <Dashboard level={level} board={board} />}
+      {page === 'boundaries' && <Boundaries defaultBoard={board} defaultTier={level >= 2 ? 'Higher' : 'Foundation'} />}
       {page === 'exam' && <Papers level={level} study={study} />}
       {(page === 'topics' || page === 'search') && <Topics board={board} level={level} search={page === 'search'} />}
       {page === 'question' && <TopicQuestion id={slug} />}

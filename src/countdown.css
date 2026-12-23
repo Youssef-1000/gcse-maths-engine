@@ -8,30 +8,55 @@
 .countdown { margin-top: 36px }
 .countdown > .row { flex-wrap: wrap; margin-bottom: 16px }
 .exam-calendar {
-  display: grid; grid-template-columns: 45% 1fr; align-items: center;
+  display: grid; grid-template-columns: 43% 1fr;
   background: var(--surface); box-shadow: var(--card-shadow);
   border: 1px solid var(--line); border-radius: 19px; overflow: hidden
 }
-.next-exam { padding: 24px clamp(18px, 3vw, 44px) }
-.next-exam p { font-weight: 650; font-size: 15px }
-.next-exam h3 { margin: 5px 0 13px; font-size: clamp(24px, 2.55vw, 36px); letter-spacing: -.045em }
-.next-exam strong { color: var(--teal); font-weight: 800 }
 .exam-calendar ol {
-  margin: 12px 0; list-style: none; padding: 0 clamp(16px, 2.5vw, 36px); border-left: 1px solid var(--line)
+  grid-column: 2; grid-row: 1; align-self: center; margin: 15px 0;
+  list-style: none; padding: 0 clamp(16px, 2.5vw, 36px)
 }
 .exam-calendar li {
   display: flex; align-items: center; justify-content: space-between; gap: 10px;
-  padding: 9px 14px; font-weight: 700; border-radius: 11px
+  position: relative; padding: 9px 14px 9px 34px; font-weight: 700; border-radius: 11px
 }
 .exam-calendar li[aria-current] { background: var(--light); color: var(--teal) }
 .exam-calendar time { text-align: right }
 .exam-calendar small { display: block; margin-top: 2px; font-weight: 500; color: var(--body) }
 .exam-source {
-  grid-column: 1/-1; border-top: 1px solid var(--line); padding: 13px clamp(18px, 3vw, 44px);
+  grid-column: 1/-1; border-top: 1px solid var(--line); padding: 12px clamp(18px, 2.4vw, 28px);
   display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px; font-size: 14px
 }
 .exam-source a { display: inline-flex; gap: 4px; align-items: center; color: var(--teal); font-weight: 700 }
 .exam-source a:hover { text-decoration: underline }
+.next-exam {
+  position: relative; isolation: isolate; padding: 23px 28px 72px;
+  background: linear-gradient(120deg, #fff1d8, #ffdfbd);
+  color: #3c2731
+}
+.next-exam::before {
+  content: ''; position: absolute; inset: auto 0 0; height: 69%; z-index: -1;
+  background: url('./assets/summit.svg') center bottom / 100% 100% no-repeat
+}
+.next-exam p { color: #784635; font-weight: 730; font-size: 14px }
+.next-exam h3 { font-size: 21px; margin: 3px 0 0; letter-spacing: -.03em }
+.next-exam strong {
+  display: block; font-weight: 800; font-size: clamp(42px, 4vw, 60px); color: #a53d19; letter-spacing: -.055em;
+  line-height: 1.14
+}
+[data-theme=dark] .next-exam { background: linear-gradient(120deg, #302331, #663739); color: #fff4e9 }
+[data-theme=dark] .next-exam strong { color: #ffb686 }
+[data-theme=dark] .next-exam p { color: #ffdeca }
+[data-theme=dark] .next-exam::before { filter: brightness(.8) }
+.exam-calendar li::before {
+  content: ''; position: absolute; left: 13px; width: 8px; height: 8px;
+  border-radius: 50%; background: var(--control)
+}
+.exam-calendar li[aria-current]::before { background: var(--teal); box-shadow: 0 0 0 4px color-mix(in srgb, var(--teal) 15%, transparent) }
+.exam-actions {
+  display: flex; grid-column: 1/-1; justify-content: space-between; flex-wrap: wrap; gap: 0 14px;
+  padding: 6px clamp(18px, 2.4vw, 28px); border-top: 1px solid var(--line)
+}
 @media (max-width: 760px) {
   .subnav:has(.board-picker) { flex-wrap: wrap; gap: 8px }
   .subnav .board-picker { order: 1; width: 100%; justify-content: space-between }
@@ -39,9 +64,7 @@
   .countdown { margin-top: 26px }
   .countdown > .row { gap: 12px }
   .exam-calendar { grid-template-columns: 1fr }
-  .next-exam { padding: 18px 20px 0 }
-  .next-exam h3 { margin-bottom: 6px }
-  .exam-calendar ol { padding: 0 10px; border: none }
-  .exam-calendar li { padding: 9px 10px }
-  .exam-source { padding: 12px 20px }
+  .exam-calendar ol { grid-column: 1; grid-row: 2; margin: 10px 0; padding: 0 10px }
+  .next-exam { padding: 20px 20px 65px }
+  .next-exam::before { height: 64% }
 }

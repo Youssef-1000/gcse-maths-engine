@@ -5,6 +5,7 @@ import { allTopics } from '../src/igcse-topics'
 import { gradeLevel } from '../src/maths-genie'
 import { href, type Page } from '../src/routes'
 import { Spicy } from '../src/Spicy'
+import { Boundaries } from '../src/Boundaries'
 import { Papers } from '../src/Papers'
 
 // Render the same resources as the interactive site. The browser applies saved
@@ -19,6 +20,7 @@ export function staticContent(page: Page) {
     if (key === 'topics') return <Topics level={0} search={false} />
     if (key === 'question') return <TopicQuestion id={slug} />
     if (key === 'spicy') return <Spicy />
+    if (key === 'boundaries') return <Boundaries defaultBoard="edexcel" defaultTier="Foundation" />
     if (key === 'exam') return <Papers level={0} />
     return (
       <>

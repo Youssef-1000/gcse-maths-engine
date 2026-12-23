@@ -702,6 +702,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
       'question/november-2024-3h-12',
       'drill/equations',
       'diagnostic',
+      'boundaries',
       'exam',
       'search',
       'daily',
@@ -1291,4 +1292,70 @@ test('everyday descriptions open the official topic and relevant booklet across 
   await expect(page.locator('.topic-percent')).toHaveCount(0)
   await field.fill('pythagorus')
   await expect(first.locator('.topic-name')).toHaveText('Pythagoras')
+})
+
+async function copiedPath(page: Page) {
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText: (value: string) => document.body.dataset.copied = value },
+    })
+  })
+  await page.getByRole('button', { name: 'Copy link' }).click()
+  await expect(page.getByText('Copied!')).toBeVisible()
+  const link = new URL((await page.locator('body').getAttribute('data-copied'))!)
+  expect(link.origin).toBe('https://spawnpointmaths.com')
+  return '.' + link.pathname + link.search
+}
+
+test('grade explorer checks whole sets and shares only the selected boundaries', async ({ page }) => {
+  await page.locator('.countdown').getByText('Grade boundary explorer').click()
+  const select = (name: string) => page.getByRole('combobox', { name, exact: true })
+  const paper = (i: number) => page.getByLabel('Paper ' + i, { exact: true })
+  const feedback = page.locator('#mark-feedback')
+  await select('Tier').selectOption('Higher')
+  await select('Exam series').selectOption('June 2026')
+  await paper(3).fill('42')
+  await expect(feedback).toContainText('when all marks are in')
+  await paper(1).fill('81')
+  await expect(feedback).toContainText('whole numbers')
+  await paper(1).fill('50')
+  await paper(2).fill('53')
+  await expect(feedback).toContainText('1 more mark for grade 7')
+  await expect(page.locator('tr.achieved th')).toHaveText('6')
+  await select('Exam board').selectOption('aqa')
+  await expect(paper(3)).toHaveValue('')
+  await expect(page.locator('.boundary-history li')).toHaveCount(5)
+  await select('Exam board').selectOption('igcse')
+  await select('Paper version').selectOption('regional')
+  await expect(paper(3)).toHaveCount(0)
+  await select('Target grade').selectOption('9')
+  await paper(1).fill('85')
+  await paper(2).fill('85')
+  await expect(feedback).toContainText('1 more mark for grade 9')
+  const path = await copiedPath(page)
+  expect(path).toBe('./grade-boundaries/?board=igcse&tier=Higher&series=June+2026&grade=9&variant=regional')
+  await page.goto(path)
+  await expect(paper(1)).toHaveValue('')
+  await expect(select('Paper version')).toHaveValue('regional')
+  await expect(select('Target grade')).toHaveValue('9')
+  await page.getByRole('button', { name: /June 2025/ }).click()
+  await expect(select('Exam series')).toHaveValue('June 2025')
+  await expect(page.locator('tbody tr').first()).toContainText('167')
+})
+
+test('copy link reopens the exact rerolled question and falls back to manual copy for a booklet', async ({ page }) => {
+  await page.goto('./random-exam-questions/')
+  await page.getByRole('button', { name: 'Reroll' }).click()
+  const result = page.locator('.draw-result')
+  const text = await result.textContent()
+  await page.goto(await copiedPath(page))
+  await expect(result).toHaveText(text!)
+  await page.goto('./topics/transformations/')
+  await page.getByLabel('Booklet').selectOption('1')
+  await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', { value: undefined }))
+  await page.getByRole('button', { name: 'Copy link' }).click()
+  await expect(page.getByLabel('Copy this link manually')).toHaveValue(
+    'https://spawnpointmaths.com/topics/transformations/' + new URL(page.url()).search,
+  )
 })

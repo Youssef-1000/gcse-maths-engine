@@ -59,9 +59,6 @@ export function ExamCountdown({ study }: { study: Study }) {
                 )}
               </h3>
             </div>
-            <a class="text-button" href={href('exam')}>
-              Practise past papers <ArrowRight size={17} aria-hidden="true" />
-            </a>
           </div>
           <ol aria-label={boardNames[study.board] + ' ' + exam.name + ' papers'}>
             {exam.papers.map(({ date, session, type, duration }, i) => (
@@ -74,6 +71,14 @@ export function ExamCountdown({ study }: { study: Study }) {
               </li>
             ))}
           </ol>
+          <div class="exam-actions">
+            <a class="text-button" href={href('exam')}>
+              Practise past papers <ArrowRight size={17} aria-hidden="true" />
+            </a>
+            <a class="text-button" href={href('boundaries')}>
+              Grade boundary explorer <ArrowRight size={17} aria-hidden="true" />
+            </a>
+          </div>
           <div class="exam-source">
             <p>Check your school timetable for your exact start time.{study.board === 'igcse' && ' Standard UK papers only.'}</p>
             <a href={exam.source} target="_blank" rel="noopener noreferrer">
@@ -82,7 +87,8 @@ export function ExamCountdown({ study }: { study: Study }) {
           </div>
         </div>
       ) : (
-        <p>We’re waiting for the next confirmed dates for {boardNames[study.board]}. Check your school timetable.</p>
+        <p>We’re waiting for the next confirmed dates for {boardNames[study.board]}. Check your school timetable.{' '}
+          <a class="text-button" href={href('boundaries')}>Grade boundary explorer</a></p>
       )}
     </section>
   )

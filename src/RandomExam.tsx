@@ -1,3 +1,5 @@
+import { href } from './routes'
+import { CopyLink } from './CopyLink'
 import { useState } from 'preact/hooks'
 import { ArrowUpRight, Shuffle } from 'lucide-preact'
 import type { Level } from '../engine/index.ts'
@@ -6,12 +8,19 @@ import { drawQuestion, examQuestions } from './exam-draw'
 
 export function RandomExam({ level }: { level: Level }) {
   const [pool] = useState(examQuestions)
-  const [draw, setDraw] = useState(() => drawQuestion(pool, level, 0))
+  const [draw, setDraw] = useState(() => {
+    const id = new URLSearchParams(location.search).get('question')
+    const current = id && pool.find(q => q.id === id)
+    return current ? { grade: current.grade, current, seen: [current] } : drawQuestion(pool, level, 0)
+  })
   const q = draw.current
   const links = { target: '_blank', rel: 'noopener noreferrer' }
   return (
     <div class="narrow random-exam">
-      <h1>Random exam questions</h1>
+      <div class="share-row">
+        <h1>Random exam questions</h1>
+        <CopyLink path={href('random') + '?question=' + encodeURIComponent(q.id)} />
+      </div>
       <p>Try a Pearson Edexcel GCSE Maths question at {levels[level].name} level or choose a grade.</p>
       <section class="panel">
         <div class="draw-controls">

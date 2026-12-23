@@ -7,6 +7,8 @@ SpawnPoint Maths is a free, independent GCSE maths revision site and an open-sou
 ## First release
 
 - Four practice levels, from Foundation through Higher Plus. Grade ranges are approximate guides. Only Foundation and Higher are exam tiers.
+- The [grade boundary explorer](https://spawnpointmaths.com/grade-boundaries/) checks complete sets of marks against Pearson and AQA qualification boundaries. Select a target grade to compare historical marks and percentages. Its median and range include all listed series for that tier and paper version. They are a guide for revision, not a prediction.
+- Copy links to a particular topic booklet, exam question, Spicy Questions or grade comparison. Marks stay in memory and never appear in shared links.
 - Choose Edexcel GCSE (default), AQA GCSE or Edexcel iGCSE Maths A. The homepage counts down to the next paper using the final UK summer and November 2027 timetables. The archive opens on your saved board. Browsing other papers leaves your preference in place unless you explicitly save a change.
 - A 12-question diagnostic with skips, reviewable solutions, suggested topics and a recommendation students can override.
 - With Edexcel iGCSE A selected, topic support and search use the 119 topics in [Maths Genie’s Edexcel iGCSE directory](https://mathsgenie.co.uk/igcse/maths/edexcel/worksheets). Open a topic for its exam booklet, solutions, prerequisites and suggested next steps.
@@ -55,3 +57,12 @@ Keep **Settings → Pages → Build and deployment → Source** set to **GitHub 
 ## Development
 
 Read the [developer guide](docs/development.md), [contribution guidelines](CONTRIBUTING.md) and [roadmap](docs/roadmap.md). The original code, questions and illustrations are available under the [MIT licence](LICENSE). Third-party sites retain their own rights. Bundled icons, Preact and the locally served DM Sans font carry separate notices in the build.
+
+
+## Maintaining the grade boundary explorer
+
+The archive in `src/boundary-data.ts` contains 17 Edexcel GCSE series from June 2017, five AQA GCSE series from June 2024 and 17 Edexcel International GCSE Maths A series from June 2018, all through June 2026. Thirteen of the international series also have separate regional paper boundaries.
+
+Check each new series against the **subject** table in the [Pearson](https://qualifications.pearson.com/en/support/support-topics/results-certification/grade-boundaries.html) or [AQA](https://www.aqa.org.uk/exams-administration/results-days/grade-boundaries) publication. Save the official PDF URL with the thresholds, newest series first. Confirm the specification, maximum mark, tier and paper codes. Record 5 through 1 for Foundation and 9 through 3 for Higher in descending order. Omit unavailable grades, the U column and notional component boundaries. For 4MA1, match both paper codes and keep R rows separate. Never substitute standard rows for missing regional results.
+
+Check the entries against the source again before review. Run `npm test` to exercise every threshold and the mark immediately below it. Revisit the calculation in `src/boundaries.ts` before adding qualifications with different weightings or paper formats.
