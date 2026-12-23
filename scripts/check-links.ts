@@ -1,3 +1,5 @@
+import { igcseTopics } from '../src/igcse-topics.ts'
+import { setTimeout as delay } from 'node:timers/promises'
 import { checkSpicy, checkSpicyDestinations } from './check-spicy.ts'
 import { execFile } from 'node:child_process'
 import { promisify } from 'node:util'
@@ -84,6 +86,20 @@ for (const resource of registry) {
       if (process.argv.includes('--booklets') || process.argv.includes('--spicy')) {
         await checkSpicyDestinations()
         report(true, 'PASS 1st Class Maths numbered question PDFs and video titles')
+      }
+    }
+    if (resource.type === 'international-booklets') {
+      for (const { title, booklets } of igcseTopics) {
+        const { questions, solutions } = booklets[0]
+        if (!html.includes('href="' + new URL(questions).pathname + '"'))
+          throw Error('Review iGCSE booklet for ' + title)
+        if (!process.argv.includes('--booklets')) continue
+        for (const [url, kind] of [[questions, 'Exam Booklet'], [solutions, 'Solutions']]) {
+          await delay(300)
+          const page = await checkPage(url, /Edexcel IGCSE Maths/)
+          if (!page.title.startsWith(title + ' - Edexcel IGCSE Maths ' + kind))
+            throw Error('Review iGCSE ' + kind + ' for ' + title)
+        }
       }
     }
     if (resource.type === 'booklets') {

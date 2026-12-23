@@ -1,17 +1,16 @@
 import { useEffect, useState } from 'preact/hooks'
 import { ArrowRight, ArrowUpRight, ChevronDown } from 'lucide-preact'
-import { courses, type Course } from './igcse'
 import { href } from './routes'
 import type { Study } from './state'
 import { boardNames, nextExam, ukDate, type ExamBoard } from './timetables'
 import './countdown.css'
 
-export function BoardPicker({ study }: { study: Study }) {
+export function BoardPicker({ board, setBoard }: Pick<Study, 'board' | 'setBoard'>) {
   return (
     <label class="board-picker">
       Exam board
       <span class="picker">
-        <select value={study.board} onChange={(e) => study.setBoard(e.currentTarget.value as ExamBoard)}>
+        <select value={board} onChange={(e) => setBoard(e.currentTarget.value as ExamBoard)}>
           {Object.entries(boardNames).map(([id, name]) => (
             <option key={id} value={id}>{name}</option>
           ))}
@@ -37,26 +36,12 @@ export function ExamCountdown({ study }: { study: Study }) {
       document.removeEventListener('visibilitychange', refresh)
     }
   }, [])
-  const exam = nextExam(study.board, study.course, today)
+  const exam = nextExam(study.board, today)
   return (
     <section class="countdown" aria-labelledby="countdown-title">
       <div class="row">
         <h2 id="countdown-title">Exam countdown</h2>
-        <div class="exam-preferences">
-          <BoardPicker study={study} />
-          {study.board === 'igcse' && (
-            <label class="picker">
-              <select
-                aria-label="iGCSE specification"
-                value={study.course}
-                onChange={(e) => study.setBoard('igcse', e.currentTarget.value as Course)}
-              >
-                {courses.map((course) => <option key={course}>{course}</option>)}
-              </select>
-              <ChevronDown size={17} aria-hidden="true" />
-            </label>
-          )}
-        </div>
+        <BoardPicker board={study.board} setBoard={study.setBoard} />
       </div>
       {study.temporary && (
         <p role="status">Browser storage unavailable. Your choices will last for this visit.</p>

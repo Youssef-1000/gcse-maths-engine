@@ -36,7 +36,7 @@ These thresholds are starting heuristics without formal calibration. A student c
 - `src/Daily.tsx` opens the Corbettmaths 5-a-day worksheet and solutions for the selected level. Today follows the device’s local date. **Check other days** changes both links together and includes 29 February in every year because the provider uses a repeating calendar.
 - `src/Quiz.tsx` handles the diagnostic and withholds feedback until completion. Original practice generators remain available independently in the engine.
 - `index.html` uses light mode unless a student explicitly chose dark mode. It reads `spawnpointmaths.theme` before first paint. `ThemeButton` in `src/main.tsx` saves the selection. With storage disabled the choice lasts through navigation until reload. Test both palettes, including native selects and dialogs, when adding components.
-- `src/state.ts` stores the selected level, board and iGCSE course under `spawnpointmaths.v1` and preserves counters from earlier versions. It falls back to memory when storage is blocked.
+- `src/state.ts` stores the selected level and board under `spawnpointmaths.v1` and preserves counters from earlier versions. It falls back to memory when storage is blocked.
 - `src/Papers.tsx` filters the reviewed paper and mark scheme pairs in `src/exam-papers.ts` and `src/edexcel.ts`. The selected level suggests a tier. Students can change it or use the Edexcel shortcut without losing their other filters.
 
 ## Provider review
@@ -66,11 +66,18 @@ Run `node scripts/check-papers.ts` to check HTTP status and PDF content type wit
 | AQA, June | 2018, 2019, 2022, 2023, 2024 |
 | OCR, June | 2018, 2019 |
 | Edexcel IGCSE Maths A, June | 2018, 2019, 2022, 2023 |
-| Edexcel IGCSE Maths B | None listed |
 
-`src/igcse.ts` covers standard and regional papers for the six shared June series. Match 4MA1 to its tier and treat 4MB1 as a separate specification without a tier choice. Match the regional suffix on all documents. Extend each coverage list only after reviewing the directory for every affected paper. A missing answer should leave the paper and mark scheme usable.
+`src/igcse.ts` covers standard and regional papers for the six shared June series. Match 4MA1 to its tier. Match the regional suffix on all documents. Extend each coverage list only after reviewing the directory for every affected paper. A missing answer should leave the paper and mark scheme usable.
 
 Run `node scripts/check-answer-indexes.ts` with network access to both providers. It verifies directory membership and checks each unique PDF with HEAD, including the additional Edexcel GCSE pairs. The dedicated workflow runs for registry changes, weekly and on demand. All documents remain on the external websites and are subject to their providers’ terms.
+
+### Edexcel iGCSE Maths A topics
+
+With the saved board set to `igcse`, both topic support and search use the [Maths Genie Edexcel iGCSE directory](https://mathsgenie.co.uk/igcse/maths/edexcel/worksheets). The 119 rows in `src/igcse-topics.ts` record grade groups and exact provider slugs. The local codes begin with `i` to avoid collisions. Keep provider paths independent of these codes. The two ordinary public links for each topic end in `/booklet` and `/solutions`. Check the public page titles and avoid paid variants.
+
+Each page has a canonical URL under `/topics/igcse/`. The last three fields of each entry specify the next two iGCSE topics and an optional GCSE skill code for reusing original teaching hints, search terms and challenge links. Add a dedicated hint for a new skill. Keep prerequisite and onward links within the iGCSE directory. The GCSE paper frequencies and individual 1MA1 exercises do not apply here.
+
+The link check compares booklet destinations with the published directory. Run `npm run check:links -- --booklets` for individual page title checks. The browser ignores obsolete course selectors in older preferences, retaining the board, practice level and progress.
 
 ### Maths Genie topics
 

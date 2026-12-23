@@ -19,7 +19,9 @@ export function Dashboard({ level, board }: { level: Level; board: ExamBoard }) 
     },
     {
       title: 'Topic support',
-      description: 'Find topic questions and solutions from Maths Genie.',
+      description: board === 'igcse'
+        ? 'Find iGCSE Maths A questions and solutions from Maths Genie.'
+        : 'Find topic questions and solutions from Maths Genie.',
       href: href('topics'),
       tone: 'tone1',
       Icon: BookOpen,

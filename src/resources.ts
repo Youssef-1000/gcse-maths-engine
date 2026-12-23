@@ -1,3 +1,5 @@
+import { igcseDirectory } from './igcse-topics.ts'
+
 // Third-party destinations only. A link stays hidden until a successful check is reviewed.
 export type Board = 'AQA' | 'Pearson Edexcel' | 'OCR'
 export type Resource = {
@@ -6,7 +8,7 @@ export type Resource = {
   url: string
   topic: string
   difficulty: string
-  type: 'daily' | 'booklets' | 'lessons' | 'tool' | 'challenge' | 'papers' | 'terms'
+  type: 'daily' | 'booklets' | 'international-booklets' | 'lessons' | 'tool' | 'challenge' | 'papers' | 'terms'
   attribution: string
   terms: string
   expectedTitle: RegExp
@@ -65,6 +67,18 @@ export const registry: Resource[] = [
     terms: linkOnly,
     expectedTitle: /Maths Genie/i,
     verified: '2026-12-14',
+  },
+  {
+    title: 'Edexcel iGCSE Maths A exam questions and solutions by grade',
+    provider: 'Maths Genie',
+    url: igcseDirectory,
+    topic: 'All topics',
+    difficulty: 'Grades 1–9',
+    type: 'international-booklets',
+    attribution: 'Maths Genie',
+    terms: linkOnly,
+    expectedTitle: /Edexcel IGCSE Maths Exam Booklets.*MathsGenie/i,
+    verified: '2026-12-23',
   },
   {
     title: 'Spicy Questions',

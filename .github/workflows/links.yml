@@ -10,6 +10,7 @@ on:
       - 'scripts/check-papers.ts'
       - 'src/corbett-calendar.ts'
       - 'src/maths-genie.ts'
+      - 'src/igcse-topics.ts'
       - 'scripts/check-links.ts'
       - 'scripts/check-topics.ts'
       - '.github/workflows/links.yml'

@@ -3,7 +3,7 @@ import { ArrowUpRight, Info, BookOpen } from 'lucide-preact'
 import type { Level } from '../engine/index.ts'
 import { edexcelPapers, edexcelSessions, sharedJuneYear } from './edexcel'
 import { boards, examPapers, type Tier } from './exam-papers'
-import { courses, internationalPapers, internationalYears, type Course } from './igcse'
+import { internationalPapers, internationalYears } from './igcse'
 import { pmt, pmtIndex, type ModelAnswer } from './model-answers'
 import type { Study } from './state'
 import { boardNames } from './timetables'
@@ -75,14 +75,12 @@ export function Papers({ level, study }: { level: Level; study?: Study }) {
   const boardPicker = useRef<HTMLSelectElement>(null)
   // Browsing another archive shouldn't change a student's countdown.
   const [international, setInternational] = useState(study?.board === 'igcse')
-  const [course, setCourse] = useState<Course>(study?.course ?? 'Maths A')
   const [regional, setRegional] = useState(false)
   const [board, setBoard] = useState<string>(
     !study ? 'All boards' : study.board === 'aqa' ? 'AQA' : 'Pearson Edexcel',
   )
   const selected = international ? 'igcse' : board === 'AQA' ? 'aqa' : board === 'Pearson Edexcel' ? 'edexcel' : null
-  const canSave = selected && (!international || !regional) &&
-    (selected !== study?.board || (international && course !== study?.course))
+  const canSave = selected && (!international || !regional) && selected !== study?.board
   const initialTier = level >= 2 ? 'Higher' : 'Foundation'
   const [gcseTier, setGcseTier] = useState<Tier>(initialTier)
   const [igcseTier, setIgcseTier] = useState<Tier>(initialTier)
@@ -100,7 +98,6 @@ export function Papers({ level, study }: { level: Level; study?: Study }) {
   const visible = available.filter(({ name }) => board === 'All boards' || board === name)
   const requestedYear = international ? igcseYear : gcseYear
   const setYear = international ? setIgcseYear : setGcseYear
-  const mathsB = international && course === 'Maths B'
   const variant = regional ? 'Regional (R)' : 'Standard'
   const showEdexcel = !international && visible.some(({ name }) => name === 'Pearson Edexcel')
   const sessions = edexcelSessions.filter((session) => {
@@ -129,15 +126,14 @@ export function Papers({ level, study }: { level: Level; study?: Study }) {
           GCSE
         </button>
         <button aria-pressed={international} onClick={() => setInternational(true)}>
-          Edexcel IGCSE
+          Edexcel iGCSE A
         </button>
       </div>
       <p class="board-tip">
         <Info size={19} aria-hidden="true" />
         {international ? (
           <span>
-            Check your paper code. <strong>4MA1</strong> is Maths A and <strong>4MB1</strong> is Maths B.
-            Choose Regional if the code ends in R.
+            Edexcel International GCSE Maths A · <strong>4MA1</strong>. Choose Regional if the code ends in R.
           </span>
         ) : (
           <span>
@@ -158,17 +154,8 @@ export function Papers({ level, study }: { level: Level; study?: Study }) {
           </span>
         )}
       </p>
-      <div class={'filters exam-filters' + (showEdexcel ? ' with-series' : '')}>
-        {international ? (
-          <label>
-            Specification
-            <select value={course} onChange={(e) => setCourse(e.currentTarget.value as Course)}>
-              {courses.map((c) => (
-                <option key={c}>{c}</option>
-              ))}
-            </select>
-          </label>
-        ) : (
+      <div class={'filters exam-filters' + (international ? ' international' : showEdexcel ? ' with-series' : '')}>
+        {!international && (
           <label>
             Exam board
             <select ref={boardPicker} value={board} onChange={(e) => setBoard(e.currentTarget.value)}>
@@ -178,15 +165,13 @@ export function Papers({ level, study }: { level: Level; study?: Study }) {
             </select>
           </label>
         )}
-        {!mathsB && (
-          <label>
-            Exam tier
-            <select value={tier} onChange={(e) => setTier(e.currentTarget.value as Tier)}>
-              <option>Foundation</option>
-              <option>Higher</option>
-            </select>
-          </label>
-        )}
+        <label>
+          Exam tier
+          <select value={tier} onChange={(e) => setTier(e.currentTarget.value as Tier)}>
+            <option>Foundation</option>
+            <option>Higher</option>
+          </select>
+        </label>
         <label>
           Year
           <select value={yearFilter} onChange={(e) => setYear(e.currentTarget.value)}>
@@ -231,9 +216,9 @@ export function Papers({ level, study }: { level: Level; study?: Study }) {
       {study && selected && canSave && (
         <button
           class="text-button"
-          onClick={() => study.setBoard(selected, international ? course : study.course)}
+          onClick={() => study.setBoard(selected)}
         >
-          Use {boardNames[selected]}{international && ' ' + course} for my countdown and revision
+          Use {boardNames[selected]} for my countdown and revision
         </button>
       )}
       <div aria-live="polite">
@@ -245,17 +230,17 @@ export function Papers({ level, study }: { level: Level; study?: Study }) {
               <div class="paper-groups">
                 {international && year ? (
                   <section class="archive">
-                    <h3>Edexcel IGCSE {course}</h3>
+                    <h3>Edexcel IGCSE Maths A</h3>
                     <p>
-                      {!mathsB && tier + ' · '}
+                      {tier} ·{' '}
                       {variant} · via {pmt}
                     </p>
                     <ul>
-                      {internationalPapers(course, year, tier, regional).map((item) => (
+                      {internationalPapers(year, tier, regional).map((item) => (
                         <PaperRow
                           key={item.code}
                           item={item}
-                          context={`Edexcel IGCSE ${course} June ${year} ${mathsB ? '' : tier} ${variant}`}
+                          context={`Edexcel IGCSE Maths A June ${year} ${tier} ${variant}`}
                         />
                       ))}
                     </ul>

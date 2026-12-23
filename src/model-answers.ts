@@ -8,7 +8,7 @@ export const pmt = 'Physics & Maths Tutor'
 export type ModelAnswer = { provider: 'Maths Genie' | typeof pmt; url: string }
 
 export function pmtDocument(
-  course: 'AQA' | 'OCR' | 'Edexcel-IGCSE-A' | 'Edexcel-IGCSE-B',
+  course: 'AQA' | 'OCR' | 'Edexcel-IGCSE-A',
   id: string,
   year: ExamYear,
   kind: 'QP' | 'MS' | 'MA',

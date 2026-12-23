@@ -1,4 +1,4 @@
-import { href, type Section } from './routes'
+import { href, topicHref, type Section } from './routes'
 import { render } from 'preact'
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { ChevronDown, LayoutDashboard, Menu, Moon, Search, Sun, X } from 'lucide-preact'
@@ -12,7 +12,8 @@ import { useStudy, type Study } from './state'
 import { Dashboard } from './Learning'
 import { TopicQuestion } from './TopicQuestion'
 import { Topics, TopicPage } from './Topics'
-import { genieTopics } from './maths-genie'
+import { allTopics, internationalByCode, internationalFor } from './igcse-topics'
+import type { ExamBoard } from './timetables'
 import { Papers } from './Papers'
 import { RandomExam } from './RandomExam'
 import { Spicy } from './Spicy'
@@ -121,7 +122,22 @@ type StudyPageProps = { page: string; slug: string; booklet?: string; study: Stu
 
 function StudyPage({ page, slug, booklet, study }: StudyPageProps) {
   const { level, select, board } = study
-  const topic = genieTopics.find((t) => t.code === slug)
+  const topic = page === 'topic' ? allTopics.find((t) => t.code === slug) : undefined
+  const international = internationalByCode.get(slug)
+  // A shared topic URL identifies a particular syllabus. Opening the link alone
+  // should never overwrite a saved preference.
+  const pageBoard = international ? 'igcse' : topic && board === 'igcse' ? 'edexcel' : board
+  function changeBoard(next: ExamBoard) {
+    study.setBoard(next)
+    if (!topic || (next === 'igcse') === !!international) return
+    const target = international ? international.sharedSkill : internationalFor(topic.code)?.code
+    if (!target) {
+      navigate(href('topics'))
+      return
+    }
+    history.replaceState(history.state, '', topicHref(target))
+    window.dispatchEvent(new Event('app-navigation'))
+  }
   return (
     <div class="wrap study">
       <div class="row subnav">
@@ -132,7 +148,9 @@ function StudyPage({ page, slug, booklet, study }: StudyPageProps) {
             <LayoutDashboard size={17} /> Dashboard
           </a>
         )}
-        {['dashboard', 'topics', 'search', 'topic'].includes(page) && <BoardPicker study={study} />}
+        {['dashboard', 'topics', 'search', 'topic'].includes(page) && (
+          <BoardPicker board={pageBoard} setBoard={changeBoard} />
+        )}
         {page !== 'diagnostic' && (
           <label class={'picker tone' + level}>
             <select
