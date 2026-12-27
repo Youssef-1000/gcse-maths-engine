@@ -1,4 +1,5 @@
-import { random, type Level } from '../core.ts'
+import { estimate } from './estimate.ts'
+import { random } from '../core.ts'
 import { bank, type Item } from './bank.ts'
 import { facts } from './recall.ts'
 
@@ -208,14 +209,6 @@ export function plan(m: Model) {
     strengths = ranked(secure).reverse()
   const check = ranked((s) => !secure(s) && !needsWork(s) && s.misses > 0)
   const emerging = ranked((s) => !secure(s) && !needsWork(s) && !s.misses).reverse()
-  const ready =
-    m.count >= 12 && m.rating.weight >= 9 && codes.length >= 6 && Object.keys(m.areas).length >= 3
-  const established = Object.values(m.areas).filter((a) => a.weight >= 3)
-  const r =
-    established.length >= 3
-      ? 0.66 * m.rating.value +
-        (0.34 * established.reduce((n, a) => n + a.value, 0)) / established.length
-      : m.rating.value
-  const level: Level | undefined = ready ? (r < 3.65 ? 0 : r < 5.65 ? 1 : r < 7.65 ? 2 : 3) : undefined
+  const level = estimate(m)
   return { weak, strengths, check, emerging, level }
 }

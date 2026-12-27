@@ -24,27 +24,9 @@ main:has(.sr-app) {
 .sr-app > :not(.sr-viewport) {
   flex-shrink: 0;
 }
-.sr-scene0 {
-  --sky: #c4f1da;
-  --scene: url(../assets/foothills.svg);
-  --mist: #c2f6f5;
-}
-.sr-scene1 {
-  --sky: #b4e2fa;
-  --scene: url(../assets/lakes.svg);
-  --mist: #c8f6ed;
-}
-.sr-scene2 {
-  --sky: #d6cdf9;
-  --scene: url(../assets/heights.svg);
-  --mist: #cceaff;
-}
-.sr-scene3 {
-  --sky: #ffdbb0;
-  --scene: url(../assets/summit.svg);
-  --mist: #ffe3e5;
-}
 .sr-horizon {
+  --sky: #a9dcff;
+  --mist: #adf3df;
   position: absolute;
   inset: 0;
   z-index: -1;
@@ -58,7 +40,7 @@ main:has(.sr-app) {
   inset: 0;
 }
 .sr-horizon::after {
-  background: var(--scene) center bottom / 100% clamp(320px, 55vw, 73%) no-repeat;
+  background: url(../assets/lakes.svg) center bottom / 100% clamp(320px, 55vw, 73%) no-repeat;
   opacity: 0.82;
 }
 .sr-horizon::before {
@@ -81,7 +63,7 @@ main:has(.sr-app) {
   display: flex;
   flex-direction: column;
   overflow: auto;
-  overscroll-behavior-y: contain;
+  overscroll-behavior-y: none;
   scrollbar-width: thin;
   gap: 8px;
   padding: 8px 5px;
@@ -177,7 +159,8 @@ main:has(.sr-app) {
   flex-direction: column;
   gap: 19px;
   margin-block: auto;
-  animation: srIn 0.26s ease-out;
+  transition: translate 180ms ease-out;
+  animation: srIn 240ms cubic-bezier(.2,.75,.25,1);
   --enter: 34px;
   box-shadow:
     0 8px 24px #18325412,
@@ -434,7 +417,6 @@ main:has(.sr-app) {
   background: var(--surface);
   font-size: 16px;
 }
-.sr-planlink small,
 .sr-pick small {
   display: block;
   color: var(--teal);
@@ -529,6 +511,7 @@ main:has(.sr-app) {
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .sr-window { translate: none !important; }
   .sr-app * {
     animation: none !important;
     transition: none !important;
@@ -685,9 +668,6 @@ main:has(.sr-app) {
   }
 }
 @media (max-height: 725px) {
-  .sr-planlink small {
-    display: none;
-  }
   .sr-app {
     padding-block: 4px;
     gap: 4px;
@@ -724,16 +704,6 @@ main:has(.sr-app) {
   }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .sr-horizon {
-    animation: sr-scene-in 0.4s ease-out;
-  }
-  @keyframes sr-scene-in {
-    from {
-      opacity: 0.65;
-    }
-  }
-}
 @media (max-height: 420px) {
   .sr-bar {
     display: none;

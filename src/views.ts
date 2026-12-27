@@ -1,7 +1,8 @@
 import { activityFor, sectionPages } from './sections'
 
-// Keep the level picker and dashboard eager. Load activity data only on its own routes.
+// Keep the level picker eager. Load activity data only on its own routes.
 const loaders = {
+  Learning: () => import('./Learning').then(m => m.Dashboard),
   ScrollRevision: () => import('./ScrollRevision').then(m => m.ScrollRevision),
   RevisionPlan: () => import('./RevisionPlan').then(m => m.RevisionPlan),
   Connections: () => import('./Connections').then(m => m.Connections),

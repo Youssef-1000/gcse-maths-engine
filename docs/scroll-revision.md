@@ -8,11 +8,11 @@
 | `/scroll-revision/formula-recall/` | Choose Foundation or Higher. Change tier from the question card. Each has its own review history. |
 | `/scroll-revision/plan/` | Reopen via My plan on the homepage. Browse topic suggestions, explore linked resources and use Print / Save PDF. Saving a file uses the device print dialog. |
 
-The existing four levels remain manual choices. The original quiz stays at `/find-your-level/` during validation. The new feature uses GCSE content, including when a student has an iGCSE preference elsewhere. The plan names Edexcel papers explicitly, including when AQA is selected. These questions have topic matches and worked solutions in the local catalogue.
+Once For You has enough evidence, the practice level follows its estimate across pages and open tabs on this browser. A saved level or an explicit choice on the homepage, quiz results or practice picker takes priority. Choose Auto in the picker or revision plan to resume updates. Reset removes the estimate and keeps manual choices. The original quiz stays at `/find-your-level/` during validation. The new feature uses GCSE content, including when a student has an iGCSE preference elsewhere. The plan names Edexcel papers explicitly, including when AQA is selected. These questions have topic matches and worked solutions in the local catalogue.
 
 ## Navigating the feed
 
-The question scrolls inside `.sr-viewport`. At the lower edge swipe up to advance. At the top swipe down to return. A wheel gesture scrolls a long card before moving between cards. Back, Forward, Latest, Page Up and Page Down also work. A new answer to a skipped card counts once. Previously answered cards are read-only. Scenic background colours change with question difficulty without displaying grades or ratings.
+The question scrolls inside `.sr-viewport`. At the lower edge swipe up to advance. At the top swipe down to return. A wheel gesture scrolls a long card before moving between cards. Back, Forward, Latest, Page Up and Page Down also work. A new answer to a skipped card counts once. Previously answered cards are read-only. Short, fast flicks also turn a card. The card follows an edge drag and springs back on cancellation unless reduced motion is enabled. Both feeds use the same lakeside scene at every difficulty.
 
 ## Evidence and recommendations
 

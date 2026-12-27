@@ -121,7 +121,7 @@ function Results({ study, retry, answers }: { study: Study; retry: () => void; a
   const first = questions.find((_, i) => !answers[i].correct)
   // Opening a resource should never silently change a previously chosen level.
   function explore() {
-    if (!study.chosen) study.select(suggested)
+    if (!study.chosen) study.suggest(suggested)
   }
   function reviewLink(q: Question) {
     const code = catalog[q.topic].codes[q.level]
