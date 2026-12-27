@@ -5,6 +5,11 @@ const sections = {
     'SpawnPoint Maths',
     'SpawnPoint Maths offers free GCSE maths revision with daily practice, topic questions and past papers for your level. Created by Youssef Bentley.',
   ],
+  forge: [
+    'equation-forge/',
+    'Equation Forge – Daily GCSE maths game',
+    'Can you turn a story into an equation? Play the free daily GCSE maths puzzle, then practise forming equations with hints and worked solutions.',
+  ],
   websites: [
     'recommended-websites/',
     'Recommended websites for GCSE and iGCSE Maths',
@@ -61,6 +66,7 @@ export type Section = keyof typeof sections
 
 // Shared by the browser loader and the static-page preload generator.
 const activities = {
+  forge: 'EquationForge',
   websites: 'Websites',
   topics: 'Topics',
   search: 'Topics',
@@ -94,10 +100,10 @@ export function metadata(page: Page) {
   return {
     title,
     url,
-    resource: page.key.startsWith('topic/')
+    resource: page.key.startsWith('topic/') || page.key === 'forge'
       ? JSON.stringify({
           '@context': 'https://schema.org',
-          '@type': 'LearningResource',
+          '@type': page.key === 'forge' ? ['Game', 'LearningResource'] : 'LearningResource',
           name: page.title,
           url,
           description: page.description,
@@ -108,7 +114,9 @@ export function metadata(page: Page) {
           creator: { '@id': 'https://youssefmaths.com/#person' },
         }).replaceAll('<', '\\u003c')
       : '',
+    image: page.key === 'forge' ? site + 'equation-forge-share.png' : '',
     tags: {
+      'twitter:card': page.key === 'forge' ? 'summary_large_image' : 'summary',
       description: page.description,
       'og:url': url,
       'og:title': home ? "Don't know where to begin?" : title,

@@ -15,6 +15,7 @@
     "test:browser": "playwright test",
     "check:links": "node scripts/check-links.ts",
     "report:solutions": "node scripts/solution-coverage.ts",
+    "verify:forge": "node scripts/verify-forge.ts",
     "report:resources": "node scripts/inventory.ts"
   },
   "dependencies": {

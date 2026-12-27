@@ -14,7 +14,9 @@ export default defineConfig({
         codeSplitting: {
           includeDependenciesRecursively: false,
           groups: [
-            { name: 'activity-ui', test: /CopyLink\.tsx|icons\/(chevron-right|file-text|link-horizontal|check|copy)\.mjs/ },
+            // Keep the shared maths helpers with the already eager dependencies.
+            { name: 'runtime', tags: ['$initial'], test: /node_modules|engine\/core\.ts/ },
+            { name: 'activity-ui', test: /CopyLink\.tsx|icons\/(chevron-right|file-text|link-horizontal|check|copy|arrow-left|lightbulb)\.mjs/ },
             { name: 'syllabus', test: /\/(igcse-topics|topic-links)\.ts$/ },
             { name: 'frequencies', test: /\/(question-topics|appearances)\.ts$|\/topic-ui\.tsx$/ },
           ],

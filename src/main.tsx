@@ -116,6 +116,7 @@ function Header({ route, chosen }: { route: string; chosen: boolean }) {
 type StudyPageProps = { page: string; slug: string; booklet?: string; study: Study }
 
 function StudyPage({ page, slug, booklet, study }: StudyPageProps) {
+  if (page === 'forge' && views.EquationForge) return <views.EquationForge />
   const { level, select, board } = study
   const {
     Websites, Daily, Boundaries, Papers, RandomExam, Spicy, Quiz: Diagnostic, Topics, TopicPage, TopicQuestion, directory,

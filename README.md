@@ -6,6 +6,8 @@ SpawnPoint Maths is a free, independent GCSE maths revision site and an open-sou
 
 ## First release
 
+- **[Equation Forge](docs/equation-forge.md)** at `/equation-forge/` challenges students to uncover a clue, define the unknown, build an equation and solve it. There's one shared daily game and unlimited practice across 27 puzzle families. Results and streaks stay on the device.
+
 - Four practice levels, from Foundation through Higher Plus. Grade ranges are approximate guides. Only Foundation and Higher are exam tiers.
 - The [grade boundary explorer](https://spawnpointmaths.com/grade-boundaries/) checks complete sets of marks against Pearson and AQA qualification boundaries. Select a target grade to compare historical marks and percentages. Its median and range include all listed series for that tier and paper version. They are a guide for revision, not a prediction.
 - Copy links to a particular topic booklet, exam question, Spicy Questions or grade comparison. Marks stay in memory and never appear in shared links.
@@ -39,6 +41,7 @@ Use the address Vite prints. Choose **Find my level** to try the diagnostic, or 
 
 ```sh
 npm test
+npm run verify:forge
 npm run build
 npm run test:browser
 npm run report:solutions

@@ -15,6 +15,16 @@ import { Papers } from '../src/Papers'
 export function staticContent(page: Page) {
   const [key, slug] = page.key.split('/')
   function content() {
+    if (key === 'forge') return (
+      <article class="narrow">
+        <h1>Equation Forge</h1>
+        <p>{page.description}</p>
+        <h2>How to play</h2>
+        <p>Find the missing number, then choose what the unknown means. Build an equation from the story and solve it.
+          A new puzzle arrives at midnight UK time. Your daily results stay in this browser.</p>
+        <p>Enable JavaScript to play. You can also <a href={href('topics')}>browse revision topics</a>.</p>
+      </article>
+    )
     if (key === 'websites') return <Websites />
     if (key === 'topic') {
       const topic = topicByCode(slug)!
@@ -29,6 +39,7 @@ export function staticContent(page: Page) {
       <>
         <h1>{page.title}</h1>
         <p>{page.description}</p>
+        {key === 'home' && <a href={href('forge')}>Play Equation Forge</a>}
       </>
     )
   }

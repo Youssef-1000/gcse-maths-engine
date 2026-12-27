@@ -1,0 +1,295 @@
+/* Equation Forge is its own lazy route. Colours follow the site's light and dark tokens. */
+.ef {
+  --heat: #ab4b09;
+  --cream: #fff4e2;
+  --edge: #efc88b;
+  --glow: #ffb549;
+  --muted: #526882;
+  --chip: #f0f5f9;
+  width: min(94%, 1032px);
+  margin: clamp(24px, 4vw, 48px) auto 60px;
+}
+[data-theme=dark] .ef {
+  --heat: #ffc474;
+  --cream: #382a24;
+  --edge: #885934;
+  --chip: #202f42;
+  --muted: #acbbcf;
+}
+.ef h2 { font-size: clamp(24px, 2.2vw, 30px); letter-spacing: -.042em; line-height: 1.16 }
+.ef h2:focus { outline: none }
+.ef .ef-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+.ef-top, .ef-top h1, .ef-switch, .ef-tools, .ef button, .ef-bottom, .ef-meta,
+.ef-stages, .ef-stages li, .ef-clue, .ef-edit-tools, .ef-input, .ef-hintrow,
+.ef-more, .ef-finish, .ef-bar, .ef-confirmed { display: flex; align-items: center }
+.ef-top, .ef-bottom, .ef-meta, .ef-hintrow { justify-content: space-between }
+.ef-top { margin-bottom: 25px; gap: 18px }
+.ef-top h1 { font-size: clamp(26px, 3vw, 36px); letter-spacing: -.055em; font-weight: 850; white-space: nowrap }
+.ef-top h1 span { color: var(--teal); margin-left: .21em }
+.ef-top img { width: 56px; margin-right: 11px }
+[data-theme=dark] .ef-top img { filter: drop-shadow(0 1px 0 #f3bb70) }
+.ef button { justify-content: center; gap: 8px; line-height: 1.25; transition: background-color .15s, border-color .15s, transform .15s }
+.ef button:disabled { cursor: default }
+.ef-switch { border: 1px solid var(--line); background: var(--chip); padding: 4px; border-radius: 14px; gap: 2px }
+.ef-switch button { min-height: 37px; border-radius: 10px; padding: 0 17px; color: var(--body); font-weight: 730; font-size: 15px }
+.ef-switch button[aria-pressed=true] { color: var(--teal); background: var(--surface); box-shadow: 0 1px 5px #0e29451f, 0 0 0 1px #0e294506 }
+.ef-tools { gap: 22px; color: var(--body); font-weight: 680; font-size: 15px }
+.ef-tools button { min-height: 42px }
+.ef-tools button:hover, .ef-switch button:hover { color: var(--teal) }
+.ef-body { scroll-margin: 24px }
+.ef-board, .ef-setup {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: 0 9px 28px #142c4d09, 0 2px 6px #142c4d05;
+  border-radius: 26px;
+}
+.ef-board { display: grid; grid-template-columns: minmax(0, .88fr) minmax(0, 1.12fr) }
+.ef-story {
+  margin: -1px 0 -1px -1px;
+  position: relative; isolation: isolate; overflow: hidden;
+  border-radius: 26px 0 0 26px;
+  background: #132744;
+  color: #fff;
+  display: flex; flex-direction: column; justify-content: space-between;
+}
+.ef-story::before {
+  content: ''; position: absolute; inset: 0; z-index: -1;
+  background-image: radial-gradient(circle, #84a1cc30 1px, transparent 1.2px);
+  background-size: 19px 19px;
+  mask-image: radial-gradient(ellipse at 92% 10%, #000, transparent 66%);
+}
+.ef-story-inner { padding: clamp(24px, 3vw, 38px) clamp(24px, 3vw, 36px) 0 }
+.ef-meta { color: #ffcc78; text-transform: uppercase; font-weight: 790; font-size: 14px; letter-spacing: .095em }
+.ef-level {
+  border-radius: 30px; border: 1px solid #486279; padding: 5px 13px;
+  font-size: 13px; font-weight: 690; text-transform: none; color: #cde2f5; letter-spacing: .01em; background: #203854;
+}
+.ef-story h2 { font-size: clamp(28px, 2.8vw, 36px); margin: clamp(22px, 2.7vw, 33px) 0 14px }
+.ef-story p { color: #e4ecfc; font-size: clamp(18px, 1.6vw, 21px); letter-spacing: -.012em; line-height: 1.55; text-wrap: pretty; font-weight: 470 }
+.ef-story strong { color: #ffd58a; font-weight: 740 }
+.ef-model { border-left: 3px solid #53d5bf; border-radius: 0 10px 10px 0; background: #64c8dc15; padding: 11px 16px; margin: 18px 0 6px; font-size: 19px; font-weight: 680; overflow-wrap: anywhere }
+.ef-model span { color: #82e9d8; font-size: 14px; display: flex; align-items: center; gap: 5px; margin-bottom: 5px }
+.ef-blank {
+  display: inline-block; min-width: 1.75em; text-align: center; color: #ffd47c;
+  border: 1.5px dashed #ffc06d; border-radius: 7px; background: #f29a3621; font-weight: 800; line-height: 1.32;
+}
+.ef-valley { display: block; width: 100%; height: auto; margin: auto auto 0; animation: ef-rise .42s ease-out }
+.ef-work { padding: clamp(25px, 3.2vw, 44px); scroll-margin: 20px; align-self: center }
+.ef-stages { padding: 0; margin: 0 0 32px; color: var(--muted); font-weight: 690; font-size: 14px; list-style: none }
+.ef-stages li { gap: 6px }
+.ef-stages li:not(:last-child) { flex: 1 }
+.ef-stages li:not(:last-child)::after { content: ''; margin: 0 9px 0 3px; flex: 1; background: var(--line); height: 2px }
+.ef-stages b { background: var(--chip); border-radius: 50%; display: grid; place-items: center; width: 26px; height: 26px; font-size: 13px; font-weight: 790 }
+.ef-stages li[aria-current] { color: var(--ink) }
+.ef-stages li[aria-current] b { background: var(--glow); color: #39280d; box-shadow: 0 0 0 4px var(--cream) }
+.ef-stages li.done { color: var(--teal) }
+.ef-stages li.done b { color: var(--on-teal); background: var(--teal) }
+.ef-round { animation: ef-rise .24s ease-out }
+.ef-instruction, .ef-definition { margin-top: 9px; font-size: 16px; line-height: 1.5 }
+.ef-clue { margin: 24px 0 18px; background: var(--cream); color: var(--heat); padding: 15px 17px; border-radius: 13px; gap: 12px; font-weight: 720; font-size: 17px }
+.ef-numbers { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 13px }
+.ef-numbers button, .ef-key {
+  font-variant-numeric: tabular-nums; min-height: 65px; font-size: clamp(20px, 2vw, 26px);
+  font-weight: 760; background: var(--surface); border: 1.5px solid var(--line);
+  box-shadow: 0 3px var(--line); border-radius: 13px; gap: 3px;
+}
+.ef-numbers button:active, .ef-key:active { transform: translateY(3px); box-shadow: none }
+.ef-numbers button:disabled { background: var(--chip); border-color: transparent; box-shadow: none; color: var(--muted); opacity: .43 }
+.ef-numbers button.tried { color: var(--heat); background: var(--cream); border-color: var(--edge); opacity: 1; font-size: 19px }
+.ef-guide { margin: 24px 0 0; text-align: center; font-size: 15px; color: var(--muted) }
+.ef-guide.guessed { color: var(--heat); font-weight: 700 }
+.ef-level, .ef-numbers, .ef-clue, .ef-tools { user-select: none }
+.ef-bottom { margin: 17px 3px 0; color: var(--muted); font-size: 14px; gap: 10px }
+.ef-score { font-weight: 750; color: var(--ink); min-height: 38px }
+.ef-score svg, .ef-difficulties svg, .ef-finish svg { fill: var(--glow); color: var(--heat) }
+.ef-bottom button:hover { text-decoration: underline; text-underline-offset: 3px }
+.ef-letter { display: inline-flex; position: relative; color: var(--teal); align-items: center }
+.ef-letter select { appearance: none; background: var(--light); border: 1px solid var(--teal); font: italic 700 1em Georgia, serif; border-radius: 10px; padding: 1px 23px 4px 11px }
+.ef-letter svg { position: absolute; right: 4px; pointer-events: none }
+.ef-choices { margin-top: 22px; display: grid; gap: 11px }
+.ef-choices button { justify-content: start; padding: 14px; border: 1.5px solid var(--line); text-align: left; gap: 13px; border-radius: 13px; font-size: 16px; font-weight: 640; min-height: 61px }
+.ef-choices b { align-self: center; background: var(--chip); color: var(--body); border-radius: 7px; font-size: 14px; padding: 6px 9px }
+.ef-choices span { flex: 1 }
+.ef-choices svg { color: var(--teal) }
+.ef-choices button:disabled { opacity: .55; text-decoration: line-through }
+.ef-definition { color: var(--teal); font-weight: 650 }
+.ef-confirmed { margin-top: 12px; background: var(--light); border-radius: 10px; padding: 8px 14px; gap: 12px; overflow-wrap: anywhere; font-weight: 670; font-size: 19px }
+.ef-confirmed svg { color: var(--teal) }
+.ef-input {
+  margin-bottom: 9px; background: var(--canvas); border: 1.5px solid var(--line);
+  box-shadow: inset 0 1px 3px #152b4405; padding: 0 15px; gap: 9px; border-radius: 12px;
+}
+.ef-input small { color: var(--muted) }
+.ef-input.active { border-color: var(--teal) }
+.ef-input:focus-within { box-shadow: 0 0 0 3px var(--light); border-color: var(--teal) }
+.ef-input input {
+  flex: 1; width: 0; height: 55px; border: 0; background: none; text-align: center;
+  font-weight: 670; font-size: 25px; letter-spacing: .035em; caret-color: var(--teal); outline: none;
+}
+.ef-input input::placeholder { font-size: 16px; font-weight: 450; color: var(--muted); letter-spacing: normal }
+.ef-edit-tools { gap: 12px; margin: 8px 0 5px; font-size: 14px; color: var(--body); font-weight: 650 }
+.ef-edit-tools span { margin-right: auto }
+.ef-edit-tools button { min-width: 29px; min-height: 32px; font-weight: 670; font-size: 14px; gap: 3px }
+.ef-edit-tools button:disabled { opacity: .52 }
+.ef-edit-tools .ef-key { color: var(--teal); box-shadow: none; background: var(--light); border: 0; border-radius: 7px; font-size: 17px }
+.ef-pad { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); gap: 9px; margin: 15px 0 17px }
+.ef-key { min-height: 44px; border-radius: 10px; font-size: 20px; box-shadow: 0 2px var(--line) }
+.ef-key.op, .ef-key.tool { background: var(--chip); font-weight: 700 }
+.ef-key.special { background: var(--cream); color: var(--heat); border-color: var(--edge); box-shadow: 0 2px var(--edge); font-size: 23px }
+.ef-action, .ef-quiet { border-radius: 12px; min-height: 48px; padding: 10px 15px; font-weight: 730 }
+.ef-action { background: var(--teal); color: var(--on-teal); width: 100% }
+.ef-action:hover { background: var(--hover) }
+.ef-quiet { color: var(--teal); background: var(--light) }
+.ef-quiet:hover { box-shadow: inset 0 0 0 1px var(--teal) }
+.ef-hintrow { margin-top: 14px; font-size: 14px; color: var(--muted) }
+.ef-hintrow button { min-height: 39px; color: var(--heat); font-weight: 730 }
+.ef-hintrow button:enabled:hover { text-decoration: underline; text-underline-offset: 4px }
+.ef-feedback, .ef-hint, .ef-warning { border-radius: 10px; font-size: 15px; padding: 10px 14px; background: var(--cream); color: var(--heat); font-weight: 580; line-height: 1.45 }
+.ef-feedback { margin-top: 14px; animation: ef-rise .25s ease-out }
+.ef-warning { margin-bottom: 14px }
+.ef-hint { margin-top: 6px; background: var(--chip); color: var(--body) }
+.ef-diagram { display: block; width: min(100%, 300px); margin: 12px auto; font-size: 15px; text-anchor: middle; fill: #fff; font-weight: 700 }
+.ef-diagram path { stroke: #77f2d9; stroke-width: 2.2; fill: #51d7c423 }
+.ef-split { display: flex; gap: 5px; margin-top: 16px; text-align: center }
+.ef-split span { background: #24586a; border: 1px solid #419c9e; padding: 9px; border-radius: 8px; flex: 1 }
+.ef-split span + span { background: #37476e; border-color: #6984bc }
+.ef-setup { padding: clamp(20px,4vw,48px); max-width: 820px; margin: auto }
+.ef-setup p { margin-top: 6px }
+.ef-difficulties { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 24px 0 }
+.ef-difficulties button { display: block; padding: 18px; text-align: left; line-height: 1.45; color: var(--body); font-size: 15px; border: 1.5px solid var(--line); border-radius: 14px }
+.ef-difficulties b { display: block; font-size: 20px; margin: 6px 0; color: var(--ink) }
+.ef-difficulties button[aria-pressed=true] { border-color: var(--teal); box-shadow: inset 0 0 0 1px var(--teal); background: var(--light) }
+.ef-setup label { display: block; font-weight: 720; margin-bottom: 20px }
+.ef-setup select { display: block; width: 100%; padding: 12px; font-size: 16px; margin-top: 8px; border: 1px solid var(--control); border-radius: 12px; background: var(--surface); font-weight: 500 }
+.ef-setup .text-button { margin: 10px auto 0 }
+.ef-finish { gap: 11px }
+.ef-finish svg { animation: ef-win .55s ease-out }
+.ef-answer { margin: 9px 0 0; font-size: 18px; color: var(--teal); font-weight: 660 }
+.ef-report { display: grid; grid-template-columns: repeat(3,1fr); background: var(--chip); border-radius: 12px; padding: 14px 0; text-align: center; margin: 18px 0; row-gap: 16px; color: var(--body); font-size: 14px }
+.ef-report div:not(:nth-child(3n)) { border-right: 1px solid var(--line) }
+.ef-report b { display: block; font-weight: 790; font-size: 22px; color: var(--ink) }
+.ef-pattern { padding: 0; margin: 20px 0 12px; list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); text-align: center; font-size: 13px; font-weight: 720; color: var(--body) }
+.ef-pattern div { display: flex; gap: 3px; align-items: center; justify-content: center; margin-bottom: 5px }
+.ef-pattern i { width: clamp(10px, 3vw, 15px); aspect-ratio: 1; background: var(--glow); border-radius: 3px; box-shadow: inset 0 -2px #86401442 }
+.ef-pattern i.hit { background: var(--teal); box-shadow: inset 0 -2px #0e294542; animation: ef-win .45s backwards }
+.ef-detail strong { color: var(--teal) }
+.ef-detail { color: var(--muted); font-size: 14px; text-align: center; margin-top: 6px }
+.ef-share { display: grid; grid-template-columns: 1fr auto; gap: 0 9px; margin-top: 14px }
+.ef-share div, .ef-share textarea { grid-column: 1/-1; text-align: center; font: inherit; margin-top: 6px }
+.ef-share div:empty { margin: 0 }
+.ef-solution, .ef-stats details { border-block: 1px solid var(--line); margin: 16px 0; padding: 12px 0 }
+.ef-solution strong { display: block; font-size: 20px; letter-spacing: .01em; margin: 7px 0; overflow-wrap: anywhere }
+.ef summary { color: var(--teal); font-size: 16px; font-weight: 730; padding: 5px 0 }
+.ef-solution ol, .ef-guidebook ol { padding-left: 22px; color: var(--body); line-height: 1.52; margin: 8px 0 }
+.ef li::marker { color: var(--teal); font-weight: 780 }
+.ef-solution li + li, .ef-guidebook li + li { margin-top: 7px }
+.ef-more { gap: 8px; flex-wrap: wrap }
+.ef-more button { flex: 1 1 auto; width: auto; font-size: 15px }
+.ef-stats .ef-switch { margin-top: 16px }
+.ef-stats .ef-switch button { flex: 1 }
+.ef-stats p, .ef-guidebook p { margin: 10px 0; font-size: 15px }
+.ef-bar { gap: 12px; margin-bottom: 6px; font-size: 15px }
+.ef-bar span { min-width: 23px }
+.ef-bar div { flex: 1; background: var(--chip); border-radius: 4px; overflow: hidden }
+.ef-bar i { display: block; background: var(--teal); min-height: 14px }
+.ef-guidebook h3 { margin-top: 16px; font-size: 19px }
+@media (hover: hover) {
+  .ef-numbers button:enabled:hover, .ef-choices button:enabled:hover, .ef-key:hover, .ef-difficulties button:hover {
+    border-color: var(--teal); background: var(--light); color: var(--teal);
+  }
+  .ef-numbers button:enabled:hover { transform: translateY(-2px); box-shadow: 0 4px var(--teal) }
+}
+@keyframes ef-rise { from { opacity: .4; transform: translateY(6px) } }
+@keyframes ef-win { 0% { transform: scale(.2) rotate(-30deg) } 60% { transform: scale(1.25) rotate(6deg) } }
+@media (max-width: 940px) {
+  .ef-stages { font-size: 12px }
+  .ef-stages li:not(:last-child)::after { margin: 0 7px 0 1px }
+  .ef-tools { gap: 8px }
+  .ef-tools span { display: none }
+  .ef-tools button { width: 40px; background: var(--surface); border-radius: 12px; border: 1px solid var(--line) }
+  .ef-top img { width: 46px; margin-right: 5px }
+  .ef-story p { font-size: 17px }
+  .ef-work { padding: 23px }
+  .ef-numbers { gap: 10px }
+  .ef-numbers button.tried { font-size: 16px }
+}
+@media (max-width: 760px) {
+  .ef { width: min(94%, 540px); margin-top: 15px; margin-bottom: 25px }
+  .ef-top { flex-wrap: wrap; margin-bottom: 14px; gap: 12px }
+  .ef-top .ef-switch { order: 1; width: 100%; border-radius: 12px; padding: 3px }
+  .ef-switch button { flex: 1; min-height: 34px; font-size: 14px }
+  .ef-top h1 { font-size: clamp(21px, 6.6vw, 29px) }
+  .ef-top img { width: clamp(34px, 10.4vw, 50px) }
+  .ef-tools button { width: 36px; min-height: 36px }
+  .ef-board { grid-template-columns: minmax(0,1fr); border-radius: 19px }
+  .ef-story { margin: -1px -1px 0; border-radius: 19px 19px 0 0; position: relative; display: block }
+  .ef-story-inner { padding: 18px 20px 20px }
+  .ef-meta { font-size: 12px; justify-content: start; gap: 9px }
+  .ef-level { padding: 3px 8px; font-size: 11px }
+  .ef-story h2 { font-size: 24px; margin: 10px 0 7px; padding-right: 64px }
+  .ef-story p { font-size: 16px; line-height: 1.48 }
+  .ef-valley { display: none }
+  .ef-story::after {
+    content: ''; display: block; position: absolute; z-index: -1; width: 154px; height: 87px;
+    background: center/cover url('../assets/forge-valley.svg'); right: -26px; top: 0;
+    mask-image: radial-gradient(ellipse closest-side, #000 65%, transparent);
+  }
+  .ef-work { padding: 19px 20px 17px; scroll-margin-top: 10px }
+  .ef-work h2 { font-size: 22px }
+  .ef-instruction, .ef-definition { font-size: 15px; margin-top: 6px }
+  .ef-stages { margin-bottom: 21px }
+  .ef-stages b { width: 22px; height: 22px; font-size: 12px }
+  .ef-stages li { gap: 4px }
+  .ef-numbers button { min-height: 55px; border-radius: 11px; font-size: 21px }
+  .ef-numbers button.tried { font-size: 15px }
+  .ef-numbers button.tried svg { width: 13px }
+  .ef-clue { margin: 15px 0; font-size: 15px; padding: 12px }
+  .ef-guide { margin: 19px 0 0; font-size: 14px }
+  .ef-bottom { margin: 9px 3px; font-size: 12px }
+  .ef-score { gap: 4px }
+  .ef-difficulties { grid-template-columns: 1fr; gap: 8px; margin: 15px 0 }
+  .ef-difficulties button { font-size: 14px; padding: 12px }
+  .ef-difficulties b { margin-top: 0; font-size: 17px }
+  .ef-difficulties span { float: right }
+  .ef-setup p { font-size: 15px }
+  .ef-diagram { width: min(100%, 238px); margin-bottom: 0 }
+  .ef-stage-2 .ef-stages, .ef-stage-3 .ef-stages { margin-bottom: 14px }
+  .ef-input input { font-size: 22px; height: 48px }
+  .ef-pad { gap: 8px 6px; margin: 12px 0 14px }
+  .ef-key { font-size: 18px; min-height: 42px }
+  .ef-hintrow { margin-top: 7px }
+  .ef-choices { margin-top: 14px }
+  .ef-choices button { font-size: 15px; padding: 11px; gap: 8px; min-height: 52px }
+  .ef-edit-tools { font-size: 13px; gap: 8px }
+  .ef-edit-tools button { min-height: 29px }
+  .ef-more button { width: 100% }
+}
+@media (max-width: 392px) {
+  .ef-stages li { gap: 3px; flex-direction: column; flex: 1 }
+  .ef-stages li::after { display: none }
+  .ef-stages { margin: 0 -12px 16px; position: relative }
+  .ef-work { padding: 16px 13px }
+  .ef-story-inner { padding: 15px 16px 17px }
+  .ef-score span { display: none }
+  .ef-numbers { gap: 8px }
+  .ef-edit-tools > span { font-size: 12px }
+  .ef-input { padding: 0 9px }
+  .ef-report { font-size: 12px }
+  .ef-report b { font-size: 19px }
+  .ef-tools { gap: 5px }
+  .ef-stats .ef-report { font-size: 11px }
+}
+@media (max-width: 370px) {
+  .ef-numbers button { font-size: 18px }
+  .ef-numbers button.tried { flex-direction: column; font-size: 16px; gap: 1px }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ef *, .ef *::before, .ef *::after { animation: none !important; transition: none !important }
+}
+.ef-board { scroll-margin-block-start: 10px }
+.ef-complete { justify-content: flex-end }
+.ef-story figure { margin: 0; text-align: center }
+.ef-story figcaption { color: #b7c8e0; font-size: 13px; margin: 5px 0 }
+.ef-diagram .ef-pool { fill: #245379; stroke: #8dd9fa }
+.ef-hint, .ef-feedback, .ef-guide { scroll-margin-block: 14px }
+.ef-found { color: var(--teal) }
