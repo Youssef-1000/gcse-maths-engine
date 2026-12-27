@@ -4,7 +4,8 @@ import { prerequisites } from './prerequisites'
 import { gcseByCode } from './maths-genie'
 import { topicHref } from './topic-links'
 import { openTopic } from './topic-ui'
-import type { TopicExercise } from './topic-exercises'
+import type { Exercise } from './exercise-catalogue'
+import { useWorking } from './use-working'
 import { FinalAnswer, WorkingSteps } from './WorkingSteps'
 
 // Use a question-specific prompt where the next step isn't obvious from the skill.
@@ -26,19 +27,21 @@ const prompts: Record<string, string> = {
   'november-2024-3h-22': 'On a speed–time graph, find the area of each strip using its average speed.',
 }
 
-function Reveal({ solution, skill }: { solution?: TopicExercise; skill: string }) {
+function Reveal({ solution, skill }: { solution?: Exercise; skill: string }) {
   const [hintCount, setHintCount] = useState(0)
   const [working, setWorking] = useState(false)
   const [answer, setAnswer] = useState(false)
-  const prompt = solution && (solution.hint ?? prompts[solution.id])
-  const hints = prompt ? [skill, prompt] : [skill]
+  const { loaded, status } = useWorking(solution, working || hintCount > 1)
+  const prompt = solution && (loaded?.hint ?? prompts[solution.id])
+  const extra = solution && ('file' in solution ? solution.hasHint : solution.hint)
+  const total = prompt || extra ? 2 : 1
   return (
     <div class="exam-help">
       <div class="help-actions">
         <button class="text-button" aria-expanded={hintCount > 0} aria-controls="exam-hints"
-          onClick={() => setHintCount(hintCount === hints.length ? 0 : hintCount + 1)}>
+          onClick={() => setHintCount(hintCount === total ? 0 : hintCount + 1)}>
           <Lightbulb size={18} aria-hidden="true" />
-          {hintCount === 0 ? 'Show hint' : hintCount < hints.length ? 'Next hint' : 'Hide hints'}
+          {hintCount === 0 ? 'Show hint' : hintCount < total ? 'Next hint' : 'Hide hints'}
         </button>
         {solution && (
           <button class="text-button" aria-expanded={working} aria-controls="exam-steps"
@@ -48,19 +51,21 @@ function Reveal({ solution, skill }: { solution?: TopicExercise; skill: string }
         )}
       </div>
       <div id="exam-hints" aria-live="polite">
-        {hints.slice(0, hintCount).map((text, i) => <p key={text}><strong>Hint {i + 1}.</strong> {text}</p>)}
+        {hintCount > 0 && <p><strong>Hint 1.</strong> {skill}</p>}
+        {hintCount > 1 && prompt && <p><strong>Hint 2.</strong> {prompt}</p>}
       </div>
+      {status}
       {solution && (
         <div id="exam-steps" class="exam-working" hidden={!working}>
-          {working && (
+          {working && loaded && (
             <>
               <small>Worked solution by SpawnPoint Maths</small>
-              <WorkingSteps solution={solution} />
+              <WorkingSteps id={solution.id} solution={loaded} />
               <button class="text-button" aria-expanded={answer} aria-controls="exam-final"
                 onClick={() => setAnswer(!answer)}>
                 {answer ? 'Hide final answer' : 'Show final answer'} <ChevronDown size={17} aria-hidden="true" />
               </button>
-              <div id="exam-final">{answer && <FinalAnswer answer={solution.answer} />}</div>
+              <div id="exam-final">{answer && <FinalAnswer answer={loaded.answer} />}</div>
             </>
           )}
         </div>
@@ -69,7 +74,7 @@ function Reveal({ solution, skill }: { solution?: TopicExercise; skill: string }
   )
 }
 
-export function ExamHelp({ code, solution }: { code: string; solution?: TopicExercise }) {
+export function ExamHelp({ code, solution }: { code: string; solution?: Exercise }) {
   const [skill, ...prior] = prerequisites[code]
   function revisionLink(topic: string) {
     return (

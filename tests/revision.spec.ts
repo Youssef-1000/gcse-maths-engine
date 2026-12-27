@@ -57,10 +57,10 @@ test('rerolls, grade changes and level changes reset help on a shared draw', asy
   }
 })
 
-test('unmatched, multi-page, multi-part and graphical questions keep their own support', async ({ page }) => {
+test('newly matched, multi-page, multi-part and graphical questions keep their own support', async ({ page }) => {
   await page.goto(draw + 'june-2025-1f-7')
   await expect(page.locator('.draw-result')).toContainText('Bar Charts')
-  await expect(page.getByText('Show working')).toHaveCount(0)
+  await expect(page.getByText('Show working')).toBeVisible()
   await expect(page.locator('.booklet-links a')).toHaveCount(2)
   await page.getByText('Show hint').click()
   await expect(page.locator('#exam-hints p')).toBeVisible()
@@ -120,3 +120,48 @@ for (const theme of ['light', 'dark']) {
     }
   })
 }
+
+test('working is requested on demand, retries after a failure and is reused for hints', async ({ page }) => {
+  let requests = 0
+  await page.route('**/assets/working-*.json', async route => {
+    requests++
+    if (requests === 1) await route.fulfill({ status: 503 })
+    else await route.continue()
+  })
+  await page.goto(draw + 'june-2025-1f-7')
+  await page.getByText('Show hint').press('Enter')
+  await expect(page.getByText('Next hint')).toBeVisible()
+  expect(requests).toBe(0)
+  await page.getByText('Next hint').press('Enter')
+  await expect(page.getByRole('alert')).toContainText('Couldn’t load')
+  await page.getByText('Try again', { exact: true }).press('Enter')
+  await expect(page.locator('#exam-hints')).toContainText('Use pence throughout')
+  await expect(page.locator('.exam-sketch, .exam-answer')).toHaveCount(0)
+  await page.getByText('Show working').press('Enter')
+  await expect(page.getByRole('img', { name: /50p has height 8/ })).toBeVisible()
+  await page.getByText('Show final answer').press('Enter')
+  await expect(page.locator('.exam-answer')).toContainText('£9.60')
+  expect(requests).toBe(2)
+})
+
+test('a late paper cannot reveal the old solution after a reroll', async ({ page }) => {
+  const pattern = '**/assets/working-june-2025-1f-*.json'
+  let release!: () => void
+  const gate = new Promise<void>(resolve => { release = resolve })
+  await page.route(pattern, async route => {
+    await gate
+    await route.continue()
+  })
+  await page.goto(draw + 'june-2025-1f-7')
+  await page.getByText('Show working').click()
+  await expect(page.getByText('Loading working…')).toBeVisible()
+  await page.getByText('Reroll').click()
+  const response = page.waitForResponse(pattern)
+  release()
+  await (await response).finished()
+  await expect(page.getByText('Show working')).toBeVisible()
+  await expect(page.locator('#exam-steps ol, .exam-answer, .exam-sketch')).toHaveCount(0)
+  await page.getByText('Show working').click()
+  await expect(page.locator('#exam-steps ol')).toBeVisible()
+  await expect(page.locator('#exam-steps')).not.toContainText('50p bar')
+})

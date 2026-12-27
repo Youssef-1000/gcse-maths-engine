@@ -1,3 +1,4 @@
+import { workingAssets } from './scripts/working-assets.ts'
 import { readFileSync } from 'node:fs'
 import { defineConfig } from 'vite'
 
@@ -22,6 +23,7 @@ export default defineConfig({
     },
   },
   plugins: [
+    workingAssets(),
     {
       name: 'site-files',
       generateBundle() {

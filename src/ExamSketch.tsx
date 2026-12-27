@@ -1,15 +1,10 @@
-// Original sketches. All paths use mathematical coordinates with y increasing up.
-type Point = [number, number]
-type Sketch = {
-  label: string
-  x: [number, number]
-  y: [number, number]
-  paths: Point[][]
-  closed?: boolean
-  dots?: Point[]
+import { plots, range, type Point, type Sketch } from './workings/plots'
+import { ExamChart } from './ExamChart'
+
+function ticks(a: number, b: number, step: number) {
+  return range(0, Math.floor((b - a) / step)).map(i => a + i * step)
 }
 
-const range = (a: number, b: number) => Array.from({ length: b - a + 1 }, (_, i) => a + i)
 const reciprocal: Point[] = range(4, 64).map((i) => [i / 16, 16 / i])
 const sketches: Record<string, Sketch> = {
   'june-2024-3f-19': {
@@ -96,8 +91,8 @@ const sketches: Record<string, Sketch> = {
 }
 
 export function ExamSketch({ id }: { id: string }) {
-  const sketch = sketches[id]
-  if (!sketch) return null
+  const sketch = sketches[id] ?? plots[id]
+  if (!sketch) return <ExamChart id={id} />
   const {
     x: [left, right],
     y: [bottom, top],
@@ -107,11 +102,14 @@ export function ExamSketch({ id }: { id: string }) {
     dots,
   } = sketch
   const unit = Math.min(28, 280 / (right - left), 282 / (top - bottom))
-  const pad = 20
-  const width = (right - left) * unit + 2 * pad
-  const height = (top - bottom) * unit + 2 * pad
-  const X = (x: number) => pad + (x - left) * unit
-  const Y = (y: number) => pad + (top - y) * unit
+  const sx = sketch.chart ? 264 / (right - left) : unit
+  const sy = sketch.chart ? 176 / (top - bottom) : unit
+  const [xt, yt] = sketch.ticks ?? [1, 1]
+  const pad = sketch.chart ? 30 : 24
+  const width = (right - left) * sx + 2 * pad
+  const height = (top - bottom) * sy + 2 * pad + (sketch.labels ? 13 : 0)
+  const X = (x: number) => pad + (x - left) * sx
+  const Y = (y: number) => pad + (top - y) * sy
   return (
     <svg
       role="img"
@@ -120,21 +118,21 @@ export function ExamSketch({ id }: { id: string }) {
       viewBox={`0 0 ${width} ${height}`}
       width={width}
     >
-      {range(left, right).map((x) => (
+      {ticks(left, right, xt).map((x) => (
         <g key={x}>
           <line
             x1={X(x)}
             x2={X(x)}
             y1={Y(bottom)}
             y2={Y(top)}
-            stroke={x === 0 ? 'var(--body)' : 'var(--line)'}
+            stroke={x === (sketch.labels ? left : 0) ? 'var(--body)' : 'var(--line)'}
           />
           <text x={X(x)} y={Y(bottom) + 14} text-anchor="middle">
             {x}
           </text>
         </g>
       ))}
-      {range(bottom, top).map((y) => (
+      {ticks(bottom, top, yt).map((y) => (
         <g key={y}>
           <line
             y1={Y(y)}
@@ -143,17 +141,22 @@ export function ExamSketch({ id }: { id: string }) {
             x2={X(right)}
             stroke={y === 0 ? 'var(--body)' : 'var(--line)'}
           />
-          <text y={Y(y) + 4} x={X(left) - 4} text-anchor="end">
+          <text y={Y(y) + 4} x={X(left) - 6} text-anchor="end">
             {y}
           </text>
         </g>
       ))}
-      <text x={X(right) + 6} y={Y(0) + 4}>
-        x
-      </text>
-      <text x={X(0)} y={Y(top) - 7} text-anchor="middle">
-        y
-      </text>
+      {sketch.labels ? (
+        <>
+          <text x={width / 2} y={height - 7} text-anchor="middle">{sketch.labels[0]}</text>
+          <text x={pad} y="16">{sketch.labels[1]}</text>
+        </>
+      ) : (
+        <>
+          <text x={X(right) + 6} y={Y(0) + 4}>x</text>
+          <text x={X(0)} y={Y(top) - 7} text-anchor="middle">y</text>
+        </>
+      )}
       {paths.map((points, i) => (
         <path
           key={i}
@@ -162,11 +165,11 @@ export function ExamSketch({ id }: { id: string }) {
           fill-opacity={0.15}
           stroke={i ? 'var(--ink)' : 'var(--teal)'}
           stroke-width={2.5}
-          stroke-dasharray={i ? '6 3' : undefined}
+          stroke-dasharray={i || sketch.strict ? '6 3' : undefined}
         />
       ))}
       {dots?.map(([x, y]) => (
-        <circle key={x} cx={X(x)} cy={Y(y)} r={4} fill="var(--ink)" />
+        <circle key={x + '/' + y} cx={X(x)} cy={Y(y)} r={4} fill="var(--ink)" />
       ))}
     </svg>
   )

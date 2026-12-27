@@ -1,6 +1,6 @@
 import { gcseByCode, genieTopics, gradeLabel } from './maths-genie.ts'
 import { igcseTopics } from './igcse-topics.ts'
-import { topicExercises } from './topic-exercises.ts'
+import { catalogue } from './exercise-catalogue.ts'
 import { sectionPages, type Page } from './sections.ts'
 import { topicPaths } from './topic-links.ts'
 
@@ -29,7 +29,7 @@ export const pages: Page[] = [
     title: title + ' – Edexcel iGCSE Maths A ' + gradeLabel(grade),
     description: 'Revise ' + title + ' for Edexcel International GCSE Maths A with Maths Genie exam questions, solutions and suggested next steps.',
   })),
-  ...topicExercises.map((q) => ({
+  ...catalogue.map((q) => ({
     key: 'question/' + q.id,
     path: 'past-papers/edexcel/' + q.id + '/',
     title: 'Edexcel ' + q.session + ' Paper ' + q.paper + ' Question ' + q.number,

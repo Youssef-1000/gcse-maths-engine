@@ -5,7 +5,10 @@ import { ArrowLeft, ArrowUpRight, ChevronDown, FileText } from 'lucide-preact'
 import { FinalAnswer, WorkingSteps } from './WorkingSteps'
 import { seriesTiers } from './appearances'
 import { gcseByCode } from './maths-genie'
-import { questionSource, topicExercises, type TopicExercise } from './topic-exercises'
+import { useState } from 'preact/hooks'
+import { useWorking } from './use-working'
+import { questionSource } from './question-source'
+import { catalogue, type Exercise } from './exercise-catalogue'
 import type { Level } from '../engine/index.ts'
 
 function PearsonNote() {
@@ -16,7 +19,9 @@ function PearsonNote() {
   )
 }
 
-function QuestionLink({ q }: { q: TopicExercise }) {
+function QuestionLink({ q }: { q: Exercise }) {
+  const [open, setOpen] = useState(false)
+  const { loaded, status } = useWorking(q, open)
   const pages =
     q.firstPage === q.lastPage ? 'Page ' + q.firstPage : 'Pages ' + q.firstPage + '–' + q.lastPage
   const reference = q.session + ' · Paper ' + q.paper + ' · Q' + q.number
@@ -31,13 +36,18 @@ function QuestionLink({ q }: { q: TopicExercise }) {
         </span>
         <ArrowUpRight size={18} aria-hidden="true" />
       </a>
-      <details class="exam-working">
+      <details class="exam-working" onToggle={(e) => setOpen(e.currentTarget.open)}>
         <summary aria-label={'Worked solution for ' + reference}>
           Worked solution <ChevronDown size={16} aria-hidden="true" />
         </summary>
         <small>By SpawnPoint Maths</small>
-        <WorkingSteps solution={q} />
-        <FinalAnswer answer={q.answer} />
+        {status}
+        {loaded && (
+          <>
+            <WorkingSteps id={q.id} solution={loaded} />
+            <FinalAnswer answer={loaded.answer} />
+          </>
+        )}
       </details>
     </div>
   )
@@ -45,7 +55,7 @@ function QuestionLink({ q }: { q: TopicExercise }) {
 
 export function PastQuestions({ code, level }: { code: string; level: Level }) {
   const tiers = seriesTiers(level)
-  const choices = topicExercises
+  const choices = catalogue
     .filter((q) => q.topic === code)
     .sort((a, b) => Number(tiers.includes(b.tier)) - Number(tiers.includes(a.tier)))
   if (!choices.length) return null
@@ -62,7 +72,7 @@ export function PastQuestions({ code, level }: { code: string; level: Level }) {
 
 // Keep previously shared #question links usable.
 export function TopicQuestion({ id }: { id: string }) {
-  const q = topicExercises.find((entry) => entry.id === id)
+  const q = catalogue.find((entry) => entry.id === id)
   const topic = q && gcseByCode.get(q.topic)
   if (!q || !topic)
     return (

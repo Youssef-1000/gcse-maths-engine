@@ -44,3 +44,15 @@ test('level draws stay in range and exact grade draws exhaust the pool before re
     assert.equal(next.current.grade, grade)
   }
 })
+
+test('the same November calculator question cannot repeat across the tiers', () => {
+  const f = pool.find(q => q.id === 'november-2024-3f-23')!
+  const h = pool.find(q => q.id === 'november-2024-3h-7')!
+  for (const [previous, alias] of [[f, h], [h, f]]) {
+    const other = pool.find(q => q.grade === alias.grade && q !== alias)!
+    const choices = [previous, alias, other]
+    assert.equal(drawQuestion(choices, 1, alias.grade, [], () => 0, previous).current, other)
+    assert.equal(drawQuestion(choices, 1, 0, [previous], () => 0).current, other)
+    assert.equal(drawQuestion(choices, 1, 0, [other, previous], () => 0).current, other)
+  }
+})
