@@ -5,6 +5,11 @@ const sections = {
     'SpawnPoint Maths',
     'SpawnPoint Maths offers free GCSE maths revision with daily practice, topic questions and past papers for your level. Created by Youssef Bentley.',
   ],
+  websites: [
+    'recommended-websites/',
+    'Recommended websites for GCSE and iGCSE Maths',
+    'Find free maths revision websites for topic booklets, daily practice, past papers, worked answers and challenging questions with video explanations.',
+  ],
   topics: [
     'topics/',
     'GCSE Maths topics',
@@ -56,6 +61,7 @@ export type Section = keyof typeof sections
 
 // Shared by the browser loader and the static-page preload generator.
 const activities = {
+  websites: 'Websites',
   topics: 'Topics',
   search: 'Topics',
   topic: 'TopicPage',

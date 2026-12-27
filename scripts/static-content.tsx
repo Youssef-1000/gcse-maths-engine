@@ -5,6 +5,7 @@ import { TopicQuestion } from '../src/TopicQuestion'
 import { topicByCode } from '../src/igcse-topics'
 import { gradeLevel } from '../src/maths-genie'
 import { href, type Page } from '../src/sections'
+import { Websites } from '../src/Websites'
 import { Spicy } from '../src/Spicy'
 import { Boundaries } from '../src/Boundaries'
 import { Papers } from '../src/Papers'
@@ -14,6 +15,7 @@ import { Papers } from '../src/Papers'
 export function staticContent(page: Page) {
   const [key, slug] = page.key.split('/')
   function content() {
+    if (key === 'websites') return <Websites />
     if (key === 'topic') {
       const topic = topicByCode(slug)!
       return <TopicPage topic={topic} level={gradeLevel(topic.grade)} />

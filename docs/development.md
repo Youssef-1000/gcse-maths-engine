@@ -12,7 +12,7 @@ const warmup = daily(1, '2026-06-12')
 const equivalent = isCorrect('1/3', '2/6') // true
 ```
 
-Levels 0–3 follow the order in the table below. A set accepts 1–20 questions. A deterministic 32-bit mixer selects parameters. Topics cycle in the supplied order and duplicate prompts are retried within a set. Templates have finite parameter ranges. Reproduction requires the same engine version, topic order, level, count and seed. The standalone `daily()` helper takes a YYYY-MM-DD date and rotates the first topic. The site’s daily warm-up uses Corbettmaths exclusively.
+Levels 0–3 follow the order in the table below. A set accepts 1–20 questions. A deterministic 32-bit mixer selects parameters. Topics cycle in the supplied order and duplicate prompts are retried within a set. Templates have finite parameter ranges. Reproduction requires the same engine version, topic order, level, count and seed. The standalone `daily()` helper requires a real YYYY-MM-DD calendar date and rotates the first topic. The site’s daily warm-up uses Corbettmaths exclusively.
 
 A question has a topic, level, prompt, canonical answer string, optional display unit and ordered worked steps. Inputs are exact decimal numbers, integers or integer fractions, without units. The marker converts both sides to rational numbers and cross-multiplies using BigInt. It never evaluates expressions or rounds approximate answers. Numeric validation is separate from correctness.
 
@@ -32,7 +32,7 @@ These thresholds are starting heuristics without formal calibration. A student c
 ## Website
 
 - `src/main.tsx` handles keyboard navigation and the level picker. `src/navigation.ts` handles link clicks, browser history and old hash bookmarks. Route changes end the current quiz. The Home page always offers all four levels.
-- `src/Learning.tsx` provides the dashboard and shared resource links. `src/Topics.tsx` searches the Maths Genie directory and renders each topic on its own page. `src/catalog.ts` connects diagnostic skills and existing bookmarks to the nearest topic codes.
+- `src/Learning.tsx` provides the dashboard and shared resource links. `src/Topics.tsx` searches the Maths Genie directory. `src/TopicPage.tsx` renders individual topics. `src/catalog.ts` connects diagnostic skills and existing bookmarks to the nearest topic codes.
 - `src/Daily.tsx` opens the Corbettmaths 5-a-day worksheet and solutions for the selected level. Today follows the device’s local date. **Check other days** changes both links together and includes 29 February in every year because the provider uses a repeating calendar.
 - `src/Quiz.tsx` handles the diagnostic and withholds feedback until completion. Original practice generators remain available independently in the engine.
 - `index.html` uses light mode unless a student explicitly chose dark mode. It reads `spawnpointmaths.theme` before first paint. `ThemeButton` in `src/main.tsx` saves the selection. With storage disabled the choice lasts through navigation until reload. Test both palettes, including native selects and dialogs, when adding components.
@@ -46,6 +46,10 @@ Keep external destinations in `src/resources.ts`. Set `verified` to null while a
 Run `npm run check:links` and review the result before entering the verification date. The check requests each landing page, requires HTTP 200 at the exact URL, checks HTML and the title, and retains no third-party materials. A successful check does not grant reproduction rights or guarantee the availability of individual papers. The link workflow checks registry changes and runs weekly on the default branch. Disable a changed or unsuitable link until reviewed again.
 
 Link out only. Never scrape lesson content, host PDFs, embed providers or imply a partnership. Keep Corbettmaths signposting free and non-commercial.
+
+### Recommended websites
+
+The homepage links to `/recommended-websites/`. The build includes the directory in static HTML and the sitemap. `src/websites.ts` holds the display order, short original descriptions, categories, icon choices and actions. Add a reviewed destination in `src/resources.ts` once and use its provider and type for both the card and any shortcuts. A missing or unreviewed main destination hides the card. Check for usable labels, a working direct HTTPS link and independent provider attribution. Run `npm run report:resources` to compare topic, paper, calendar, challenge and boundary data with the registry. Host counts include file and video hosts. Review any new providers and update the directory tests.
 
 ### Exam practice
 
@@ -136,11 +140,15 @@ To add a series, confirm the six public paper and mark scheme pairs and review a
 
 ### Random exam questions
 
-Every dashboard links to `#random`. The initial selection uses the student's current grade band. A grade override applies only to this activity. Rerolls draw without replacement until the pool is exhausted and avoid an immediate repeat on restarting. Changing grade, changing level or leaving this page starts a fresh draw.
+Every dashboard links to `/random-exam-questions/`. The initial selection uses the student's current grade band. A grade override applies only to this activity. Rerolls draw without replacement until the pool is exhausted and avoid an immediate repeat on restarting. A new grade or level starts a fresh draw. The history entry stores the current ID, level, grade override and seen IDs for Back and reload. A copied link includes only the question ID and opens at its estimated grade. Hints, working and final answers reset with the question.
 
 `src/exam-references.ts` covers the June 2023, 2024 and 2025 and November 2023 and 2024 Pearson Edexcel 1MA1 papers. The 636 entries each store the question number, estimated practice grade, marks and first PDF page for the question and mark scheme. The page numbers include the cover. The [1MA1 index](https://github.com/tanyoganand-ops/edexcel-gcse-maths-1ma1-question-bank-index) helped locate questions and identify shared items. The page references were checked against the Pearson documents. Keep one copy of questions shared across tiers. Omit entries without a suitable topic or a confirmed mark scheme page.
 
 `src/exam-draw.ts` joins the first topic tag in `src/question-topics.ts` to the Maths Genie topic title and uses existing paper URLs. Check both PDF pages and the mark allocation before adding a reference. Some PDF viewers ignore page fragments, so the interface includes the page and question numbers. Grades are editorial estimates based on the skills, position in the paper and marks available. They have no official status or independent teacher calibration.
+
+Use `npm run report:solutions` for the grade breakdown and `npm run --silent report:solutions -- --csv > missing.csv` for a review list with paper and scheme links. Keep generated reports out of the source tree. Check conflicts before publishing. `src/worked.ts` requires both the stable ID and printed reference, first PDF page and primary topic. `src/WorkingSteps.tsx` also renders the existing solution diagrams. `src/ExamHelp.tsx` adds a skill reminder, an optional further hint and related topics. Similar questions must be unseen, in the same tier and on the same primary topic. Prefer the exact grade. In level mode allow an adjacent grade only within the student's selected band.
+
+Use `src/june-2025-workings.ts` and `tests/june-2025.test.ts` as examples for new material. Wire new collections into `src/topic-exercises.ts`. Supply an independent answer check for each new question, verify all subparts and include all pages. Refresh expected coverage in `tests/worked.test.ts` and the README. See the [audit and handover](revision-audit.md) for the current limits and review examples.
 
 ### Spicy Questions
 

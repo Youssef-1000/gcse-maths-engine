@@ -118,7 +118,7 @@ type StudyPageProps = { page: string; slug: string; booklet?: string; study: Stu
 function StudyPage({ page, slug, booklet, study }: StudyPageProps) {
   const { level, select, board } = study
   const {
-    Daily, Boundaries, Papers, RandomExam, Spicy, Quiz: Diagnostic, Topics, TopicPage, TopicQuestion, directory,
+    Websites, Daily, Boundaries, Papers, RandomExam, Spicy, Quiz: Diagnostic, Topics, TopicPage, TopicQuestion, directory,
   } = views
   const topic = page === 'topic' ? directory?.topicByCode(slug) : undefined
   const international = directory?.internationalByCode.get(slug)
@@ -149,7 +149,7 @@ function StudyPage({ page, slug, booklet, study }: StudyPageProps) {
         {['dashboard', 'topics', 'search', 'topic'].includes(page) && (
           <BoardPicker board={pageBoard} setBoard={changeBoard} />
         )}
-        {page !== 'diagnostic' && page !== 'boundaries' && (
+        {page !== 'websites' && page !== 'diagnostic' && page !== 'boundaries' && (
           <label class={'picker tone' + level}>
             <select
               aria-label="Practice level"
@@ -169,6 +169,7 @@ function StudyPage({ page, slug, booklet, study }: StudyPageProps) {
       {study.temporary && (
         <p role="status">Browser storage unavailable. Your choices will last for this visit.</p>
       )}
+      {page === 'websites' && Websites && <Websites />}
       {page === 'dashboard' && <Dashboard level={level} board={board} />}
       {page === 'boundaries' && Boundaries && (
         <Boundaries defaultBoard={board} defaultTier={level >= 2 ? 'Higher' : 'Foundation'} />

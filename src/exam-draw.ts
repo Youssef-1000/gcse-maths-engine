@@ -11,26 +11,30 @@ export function examQuestions() {
       return examReferences[session][tier].flatMap((references, i) => {
         const paper = documents[i]
         const tags = questionTopics[session][tier][i].split(' ')
-        return references.map(([number, grade, marks, paperPage, schemePage]) => ({
-          id: [session.replace(' ', '-'), paper.number + tier[0], number].join('-').toLowerCase(),
-          session,
-          tier,
-          paper,
-          number,
-          grade,
-          marks,
-          paperPage,
-          schemePage,
-          topic: gcseByCode.get(tags[number - 1].split(',')[0])?.title,
-          questionUrl: paper.paper + '#page=' + paperPage,
-          solutionUrl: paper.scheme + '#page=' + schemePage,
-        }))
+        return references.map(([number, grade, marks, paperPage, schemePage]) => {
+          const topicCode = tags[number - 1].split(',')[0]
+          return {
+            id: [session.replace(' ', '-'), paper.number + tier[0], number].join('-').toLowerCase(),
+            session,
+            tier,
+            paper,
+            number,
+            grade,
+            marks,
+            paperPage,
+            schemePage,
+            topicCode,
+            topic: gcseByCode.get(topicCode)?.title,
+            questionUrl: paper.paper + '#page=' + paperPage,
+            solutionUrl: paper.scheme + '#page=' + schemePage,
+          }
+        })
       })
     }),
   )
 }
 
-type ExamQuestion = ReturnType<typeof examQuestions>[number]
+export type ExamQuestion = ReturnType<typeof examQuestions>[number]
 
 // Draw without replacement. At the start of a fresh cycle, avoid repeating
 // the last question from the previous cycle.
@@ -40,11 +44,26 @@ export function drawQuestion(
   grade: number,
   seen: ExamQuestion[] = [],
   random = Math.random,
+  previous = seen.at(-1),
 ) {
   const eligible = pool.filter((q) => (grade ? q.grade === grade : gradeLevel(q.grade) === level))
-  const unused = eligible.filter((q) => !seen.includes(q))
-  const choices = unused.length ? unused : eligible.filter((q) => q !== seen.at(-1))
+  const used = new Set(seen.map((q) => q.id))
+  const unused = eligible.filter((q) => !used.has(q.id))
+  const choices = (unused.length ? unused : eligible).filter((q) => q.id !== previous?.id)
   const current = choices[Math.floor(random() * choices.length)] ?? eligible[0]
   if (!current) throw Error('No questions for this grade')
   return { grade, current, seen: unused.length ? [...seen, current] : [current] }
+}
+
+// Keep an explicit grade exact. Within a level allow one grade either side,
+// but never trade the assessed skill or paper tier for a looser text match.
+export function similarQuestions(pool: ExamQuestion[], level: Level, draw: ReturnType<typeof drawQuestion>) {
+  const { current, seen, grade } = draw
+  const used = new Set(seen.map((q) => q.id))
+  const candidates = pool.filter((q) =>
+    q.id !== current.id && !used.has(q.id) && q.topicCode === current.topicCode &&
+    q.tier === current.tier && Math.abs(q.grade - current.grade) <= 1 &&
+    (grade ? q.grade === grade : gradeLevel(q.grade) === level))
+  const exact = candidates.filter((q) => q.grade === current.grade)
+  return exact.length ? exact : candidates
 }

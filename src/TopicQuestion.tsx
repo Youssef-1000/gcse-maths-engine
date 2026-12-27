@@ -2,7 +2,7 @@ import { CopyLink } from './CopyLink'
 import { href } from './sections'
 import { byKey, topicHref } from './routes'
 import { ArrowLeft, ArrowUpRight, ChevronDown, FileText } from 'lucide-preact'
-import { ExamSketch } from './ExamSketch'
+import { FinalAnswer, WorkingSteps } from './WorkingSteps'
 import { seriesTiers } from './appearances'
 import { gcseByCode } from './maths-genie'
 import { questionSource, topicExercises, type TopicExercise } from './topic-exercises'
@@ -36,16 +36,8 @@ function QuestionLink({ q }: { q: TopicExercise }) {
           Worked solution <ChevronDown size={16} aria-hidden="true" />
         </summary>
         <small>By SpawnPoint Maths</small>
-        <ol>
-          {q.steps.map((step) => (
-            <li key={step}>{step}</li>
-          ))}
-        </ol>
-        <ExamSketch id={q.id} />
-        <div class="exam-answer">
-          <small>Answer</small>
-          <strong>{q.answer}</strong>
-        </div>
+        <WorkingSteps solution={q} />
+        <FinalAnswer answer={q.answer} />
       </details>
     </div>
   )
