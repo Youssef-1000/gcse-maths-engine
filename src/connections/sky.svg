@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 900" preserveAspectRatio="none">
+ <defs>
+ <linearGradient id="range" x2="0" y2="1"><stop stop-color="#37558b"/><stop offset="1" stop-color="#141438"/></linearGradient>
+ <linearGradient id="lake" x2="0" y2="1"><stop stop-color="#32828f"/><stop offset=".3" stop-color="#264c76"/><stop offset="1" stop-color="#0a112b"/></linearGradient>
+ <g id="diamond"><path d="M0 -13L2 -2L10 0L2 2L0 13L-2 2L-10 0L-2 -2Z" fill="#fff"/></g>
+ </defs>
+ <g stroke="#acdbff" stroke-width="1.4" opacity=".44" fill="none">
+ <path d="M-12 214L71 267L170 205L262 232L364 136L422 191M1097 351L1174 267L1305 317L1382 238L1348 154L1228 124L1174 267L1382 238M141 521L229 401L314 463L363 406"/>
+ </g>
+ <g fill="#eef5ff"><circle cx="71" cy="267" r="3"/><circle cx="262" cy="232" r="3"/><circle cx="364" cy="136" r="4"/><circle cx="1174" cy="267" r="4"/><circle cx="1305" cy="317" r="3"/><circle cx="1348" cy="154" r="4"/><circle cx="1228" cy="124" r="3"/><circle cx="141" cy="521" r="3"/><circle cx="314" cy="463" r="4"/></g>
+ <use href="#diamond" x="170" y="205"/><use href="#diamond" x="1382" y="238"/><use href="#diamond" x="229" y="401"/>
+ <path fill="url(#range)" d="M0 570L140 634L281 553L389 647L477 599L611 663L867 684L1000 623L1079 649L1237 513L1350 610L1440 560V860H0Z"/>
+ <path fill="#72b6c8" opacity=".6" d="M213 593L281 553L346 610L286 579L303 602L278 578L245 601L256 582ZM1144 593L1237 513L1337 599L1247 546L1264 580L1232 545L1197 586L1209 553Z"/>
+ <path d="M0 530L74 575L102 631L165 618L294 718L427 667L594 748H0ZM1440 460L1399 496L1294 652L1201 621L1100 692L1033 685L937 746H1440Z" fill="#121e49"/>
+ <path fill="#243867" d="M1440 460L1399 496L1294 652L1383 554L1352 625ZM0 530L74 575L102 631L53 585L14 570Z"/>
+ <path fill="url(#lake)" d="M0 737H1440V900H0Z"/>
+ <path d="M0 636L145 716L273 747L0 757ZM1440 578L1351 641L1303 714L1191 746L1440 754ZM0 830L109 806L269 831L400 900H0ZM1440 777L1278 819L1180 822L1070 900H1440Z" fill="#090f29"/>
+ <path stroke="#a0efff" stroke-width="2" opacity=".33" d="M202 761h118m-70 10h40m-29 12h85m-96 10h23M1097 772h124m-82 10h105m-82 16h37M104 774h58m1014-22h71"/>
+</svg>

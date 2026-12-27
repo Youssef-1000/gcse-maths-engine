@@ -58,12 +58,12 @@ test('the score distinguishes guessing from maths, and the share contains no inp
   assert.equal(tries(run), 7)
   assert.equal(score(run), 70)
   assert.equal(summary(run, '2026-12-27'), [
-    'Equation Forge · Daily #726 · 70/100', '🟧🟩  🟩  🟧🟧🟩  🟩',
+    'Equation Forge · Daily #1 · 70/100', '🟧🟩  🟩  🟧🟧🟩  🟩',
     '7 tries · 1 hint', 'https://spawnpointmaths.com/equation-forge/',
   ].join('\n'))
   run.misses[2] = 100
   assert.equal(score(run), 20)
-  assert.ok(summary(run).length < 150)
+  assert.ok(summary(run, '2026-12-27').length < 150)
 })
 
 test('past results, drafts, streaks and practice totals remain separate', () => {

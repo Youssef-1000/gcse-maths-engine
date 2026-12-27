@@ -192,7 +192,7 @@ body:has(.g-game) > footer { display: none }
 .g-solution { font-size:16px; font-weight:730; min-height:42px; margin:3px auto; color:var(--glow); justify-content:center }
 .g-solution:hover { text-decoration:underline }
 .g-links, .g-share { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; align-items:stretch }
-.g-links { margin: 6px 0 12px }
+.g-links { grid-template-columns:1fr; margin: 6px 0 12px }
 .g-share { border-top: 1px solid var(--line-g); padding-top:14px }
 .g-share .g-primary, .g-share span, .g-share textarea { grid-column:1/-1 }
 .g-share textarea { width:100%; border:1px solid var(--line-g); background:#142442; color:#fff; font:inherit; border-radius:12px; padding:10px }

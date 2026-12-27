@@ -1,12 +1,12 @@
 # Grade 9 Gauntlet · beta handover
 
-At `/gauntlet/`, choose **Start today’s run** to begin with three hearts. Solve nine questions, one per world, with no calculator. Both beta games appear under **We need your help** on the homepage. Gauntlet comes first.
+At `/gauntlet/`, choose **Start today’s run** to begin with three hearts. Solve nine questions, one per world, with no calculator. All three beta games appear under **We need your help** on the homepage. Gauntlet comes first.
 
 ![An algebraic fractions question in The Volcano](screenshots/gauntlet-volcano.webp)
 
 ## What the player sees
 
-A well-formed wrong answer costs a heart. It stays visible, and the same question remains active. Malformed input, unsupported notation and division by zero leave lives untouched. Tap any unlocked grade to see its landscape. Once the run ends, those controls open worked solutions for reached questions. Each solution includes a link to the relevant topic and unlimited practice with new parameters. Practice leaves the daily record untouched.
+A well-formed wrong answer costs a heart. It stays visible, and the same question remains active. Malformed input, unsupported notation and division by zero leave lives untouched. Tap any unlocked grade to see its landscape. Once the run ends, those controls open worked solutions for reached questions. Each solution links to the relevant revision topic. The similar-question generator remains in the engine for future use.
 
 | Grade | World | Families | Examples of skills |
 | --- | --- | ---: | --- |
@@ -24,7 +24,7 @@ The grades describe intended difficulty. These are original tasks and have no of
 
 ## Scoring and persistence
 
-- The London calendar day determines the puzzle. The numbered daily series counts from 1 January 2026. A tab checks for midnight and rechecks on focus and visibility changes. The timer measures elapsed time from start to the final submission, including time away. Hiding it only changes the display.
+- The London calendar day determines the puzzle. The numbered daily series counts from 27 December 2026. A tab checks for midnight and rechecks on focus and visibility changes. The timer measures elapsed time from start to the final submission, including time away. Hiding it only changes the display.
 - A game counts towards the play streak when started. Completion rate, mean grades cleared and highest-grade distribution use all starts, including unfinished runs. A personal best is the highest grade reached. First-try accuracy counts a failed grade as an unsuccessful first attempt. Untouched questions do not enter topic comparisons.
 - Results show the attempt number on each solved tile. Green, yellow and orange indicate one, two and three attempts. Red indicates elimination and grey indicates an unreached grade. **Share results** uses native sharing when available, with clipboard and manual-copy fallbacks. Downloads use the highest world reached, at 1080 × 1080 or 1080 × 1920. The link opens the current UK day.
 - `src/gauntlet/run.ts` contains scoring and the eleven achievement conditions. `storage.ts` validates date-keyed runs under `spawnpointmaths.gauntlet.v1`. It retains topic names, mathematical drafts, misses, progress and timestamps. Preferences have a separate key. Storage events synchronise tabs and submission rechecks the current run. The one-run limit applies per browser profile. Clearing storage, changing device or manipulating local state can bypass it. When storage fails, play continues in memory for that visit.
@@ -44,7 +44,7 @@ The static Pages route includes metadata, social artwork and a JavaScript-free e
 
 ## Reading beta feedback
 
-The optional **Vote on the games** form is available on the homepage and through each game’s Beta button. In the existing GA4 property, filter the Events report by `beta_keep_`. The four choices emit `beta_keep_gauntlet`, `beta_keep_forge`, `beta_keep_both` or `beta_keep_neither` on explicit submission. Each event contains just a fixed event name in addition to the site's normal analytics context. Game scores, drafts and answers stay local.
+The optional **Vote on the games** form is available on the homepage and through each game’s Beta button. In the existing GA4 property, filter the Events report by `beta_keep_`. The five choices emit `beta_keep_gauntlet`, `beta_keep_connections`, `beta_keep_forge`, `beta_keep_all` or `beta_keep_none` on explicit submission. Each event contains just a fixed event name in addition to the site's normal analytics context. Game scores, drafts and answers stay local.
 
 Votes use the production origin only. Previews save a local choice. The form remembers a single choice per browser under `spawnpointmaths.beta.vote.1`. If analytics fails to load on production, it explains why voting is unavailable. Event delivery can be blocked and clearing browser data permits repeat voting. Treat counts as voluntary feedback. For another round, update the choices, event names and storage key together.
 
@@ -56,4 +56,4 @@ npm run build
 npm run test:browser
 ```
 
-The 63 families are checked with 4,096 seeds each, totalling 258,048 generated instances. Parameter limits mean some instances repeat. A separate schedule test covers 2,192 consecutive London dates. The browser suite runs at a repository subdirectory on desktop and mobile Chromium. It exercises lost lives, alternate answers, zoom, refresh, cross-tab updates, blocked storage, midnight, practice, sharing, downloads and accessibility. Before release, try the beta on physical phones, particularly iOS Safari, and confirm real-world GA4 event receipt after publication.
+The 63 families are checked with 4,096 seeds each, totalling 258,048 generated instances. Parameter limits mean some instances repeat. A separate schedule test covers 2,192 consecutive London dates. The browser suite runs at a repository subdirectory on desktop and mobile Chromium. It exercises lost lives, alternate answers, zoom, refresh, cross-tab updates, blocked storage, midnight, review, sharing, downloads and accessibility. Before release, try the beta on physical phones, particularly iOS Safari, and confirm real-world GA4 event receipt after publication.

@@ -2,7 +2,8 @@ import { useRef, useState, useLayoutEffect } from 'preact/hooks'
 import { ArrowDown, ArrowRight, ArrowUp, Check, ChevronDown, Lightbulb, KeyRound, Hammer } from 'lucide-preact'
 import { solveTip } from '../../engine/forge/solve-tips'
 import { answerValue, checkAnswer, checkModel } from '../../engine/forge/algebra'
-import { mystery, options, ordinal, remaining, type Challenge } from '../../engine/forge/challenge'
+import { challengeNumber } from '../../engine/game-day'
+import { mystery, options, remaining, type Challenge } from '../../engine/forge/challenge'
 import type { Picture } from '../../engine/forge/types'
 import { letters, stages, substitute, type Run } from './history'
 import { Editor } from './Editor'
@@ -11,11 +12,10 @@ import valley from '../assets/forge-valley.svg'
 
 type Props = {
   challenge: Challenge
-  date?: string
+  date: string
   streak: number
   run: Run
   save: (run: Run) => void
-  next: (similar: boolean) => void
 }
 const penalise = new Set(['misconception', 'mismatch', 'extra', 'identity', 'impossible', 'dependent', 'system'])
 // Put the given apex at the top of an isosceles sail. For the other
@@ -69,7 +69,7 @@ function Diagram({ picture, letter }: { picture: Picture; letter: string }) {
   )
 }
 
-export function Board({ challenge, date, streak, run, save, next }: Props) {
+export function Board({ challenge, date, streak, run, save }: Props) {
   const { puzzle } = challenge
   const { stage, variable, roundHints } = run
   const tips = stage === 1 ? puzzle.hints.slice(0, 1) : stage === 2 ? puzzle.hints.slice(1) : [solveTip(puzzle)]
@@ -167,7 +167,7 @@ export function Board({ challenge, date, streak, run, save, next }: Props) {
       <section class="ef-story" aria-label="Puzzle story">
         <div class="ef-story-inner">
           <div class="ef-meta">
-            <span>{date ? 'Daily #' + ordinal(date) : 'Practice'}</span>
+            <span>Daily #{challengeNumber(date)}</span>
             <span class="ef-level">{puzzle.difficulty}</span>
           </div>
           <h2>{puzzle.title}</h2>
@@ -258,7 +258,7 @@ export function Board({ challenge, date, streak, run, save, next }: Props) {
               </button>
             </>
           )}
-          {stage === 4 && <Result streak={streak} run={run} date={date} puzzle={puzzle} next={next} />}
+          {stage === 4 && <Result streak={streak} run={run} date={date} puzzle={puzzle} />}
           {stage >= 1 && stage < 4 && (
             <>
               <div role="status">{feedback && <p class="ef-feedback">{feedback}</p>}</div>

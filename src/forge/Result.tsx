@@ -1,42 +1,10 @@
-import { useState } from 'preact/hooks'
-import { ArrowRight, Copy, Share2, Trophy } from 'lucide-preact'
+import { Share } from '../GameShare'
+import { Trophy } from 'lucide-preact'
 import type { Puzzle } from '../../engine/forge/types'
 import { score, stages, substitute, summary, tries, type Run } from './history'
 
-function Share({ text }: { text: string }) {
-  const [status, setStatus] = useState('')
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(text)
-      setStatus('Result copied')
-    } catch {
-      setStatus('Select and copy your result')
-    }
-  }
-  async function share() {
-    if (navigator.share) {
-      try {
-        await navigator.share({ text })
-        return
-      } catch (error) {
-        if (error instanceof Error && error.name === 'AbortError') return
-      }
-    }
-    await copy()
-  }
-  return (
-    <div class="ef-share">
-      <button class="ef-action" onClick={share}><Share2 size={18} aria-hidden="true" />Share result</button>
-      <button class="ef-quiet" onClick={copy} aria-label="Copy result" title="Copy result"><Copy size={18} /></button>
-      <div role="status">{status}</div>
-      {status.startsWith('Select') && <textarea readOnly aria-label="Result to copy" rows={5}
-        onFocus={e => e.currentTarget.select()} value={text} />}
-    </div>
-  )
-}
-
-type Props = { streak: number; run: Run; date?: string; puzzle: Puzzle; next: (similar: boolean) => void }
-export function Result({ streak, run, date, puzzle, next }: Props) {
+type Props = { streak: number; run: Run; date: string; puzzle: Puzzle }
+export function Result({ streak, run, date, puzzle }: Props) {
   const text = summary(run, date)
   const sub = (s: string) => substitute(s, run.variable)
   return (
@@ -67,10 +35,6 @@ export function Result({ streak, run, date, puzzle, next }: Props) {
         {puzzle.equations.map(e => <strong key={e}>{sub(e).replaceAll('*', ' × ').replaceAll('-', ' − ').replaceAll('+', ' + ').replaceAll('=', ' = ').replaceAll('^2', '²')}</strong>)}
         <ol>{puzzle.steps.map(s => <li key={s}>{sub(s)}</li>)}</ol>
       </details>
-      <div class="ef-more">
-        <button class="ef-action" onClick={() => next(false)}>Next practice puzzle <ArrowRight size={17} /></button>
-        <button class="ef-quiet" onClick={() => next(true)}>Try a similar one</button>
-      </div>
       {date && <p class="ef-detail">{streak > 0 && <strong>{streak} day streak · </strong>}Next daily puzzle at midnight UK time.</p>}
     </div>
   )

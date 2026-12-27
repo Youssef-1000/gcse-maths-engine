@@ -116,6 +116,7 @@ function Header({ route, chosen }: { route: string; chosen: boolean }) {
 type StudyPageProps = { page: string; slug: string; booklet?: string; study: Study }
 
 function StudyPage({ page, slug, booklet, study }: StudyPageProps) {
+  if (page === 'connections' && views.Connections) return <views.Connections />
   if (page === 'gauntlet' && views.Gauntlet) return <views.Gauntlet />
   if (page === 'forge' && views.EquationForge) return <views.EquationForge />
   const { level, select, board } = study
@@ -239,7 +240,7 @@ function App() {
     }
     function shortcut(e: KeyboardEvent) {
       if (
-        page !== 'gauntlet' && e.key === '/' &&
+        page !== 'gauntlet' && page !== 'connections' && e.key === '/' &&
         !e.metaKey &&
         !e.ctrlKey &&
         !e.altKey &&
@@ -276,7 +277,7 @@ function App() {
       >
         Skip to content
       </a>
-      {page !== 'gauntlet' && <Header key={route} route={home ? 'home' : page} chosen={study.chosen} />}
+      {page !== 'gauntlet' && page !== 'connections' && <Header key={route} route={home ? 'home' : page} chosen={study.chosen} />}
       <main id="content" tabIndex={-1}>
         {home ? (
           <Home study={study} />

@@ -15,6 +15,16 @@ import { Papers } from '../src/Papers'
 export function staticContent(page: Page) {
   const [key, slug] = page.key.split('/')
   function content() {
+    if (key === 'connections') return (
+      <article>
+        <h1>Maths Connections</h1>
+        <p>Beta · {page.description}</p>
+        <h2>How to play</h2>
+        <p>Select four tiles with a mathematical link. Find four groups before your fourth mistake.
+          Both difficulty levels refresh at midnight UK time.</p>
+        <p>Enable JavaScript to play or <a href={href('topics')}>browse revision topics</a>.</p>
+      </article>
+    )
     if (key === 'gauntlet') return (
       <article>
         <h1>Grade 9 Gauntlet</h1>
@@ -53,6 +63,7 @@ export function staticContent(page: Page) {
           <h2>We need your help</h2>
           <p>Try our beta games and help us decide which ones to keep.</p>
           <a href={href('gauntlet')}>Play Grade 9 Gauntlet</a>{' '}
+          <a href={href('connections')}>Play Maths Connections</a>{' '}
           <a href={href('forge')}>Play Equation Forge</a>
         </>}
       </>

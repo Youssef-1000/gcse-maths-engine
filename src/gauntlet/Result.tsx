@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'preact/hooks'
-import { ChevronRight, Repeat2 } from 'lucide-preact'
+import { ChevronRight } from 'lucide-preact'
 import { Share } from './Share'
 import { TopicLink } from './Review'
 import type { Question } from '../../engine/gauntlet/types'
@@ -17,10 +17,10 @@ export function Timer({ run, date }: { run: Run; date?: string }) {
 
 type Props = {
   run: Run; date: string; stats: Stats; q: Question
-  review: (i: number) => void; practice: () => void
+  review: (i: number) => void
 }
 
-export function Result({ run, date, stats, q, review, practice }: Props) {
+export function Result({ run, date, stats, q, review }: Props) {
   const won = run.cleared === 9
   const grade = reached(run)
   return (
@@ -49,14 +49,13 @@ export function Result({ run, date, stats, q, review, practice }: Props) {
       </dl>
       {!won && <div class="g-revision">
         <h3>{q.topic}</h3>
-        <p>See how to tackle Grade {grade}, then try a fresh question on the same skill.</p>
+        <p>See how to tackle Grade {grade}, then revisit the topic before tomorrow’s run.</p>
       </div>}
       <button class="g-solution" onClick={() => review(grade - 1)}>
         {won ? 'View worked solutions' : 'View worked solution'}<ChevronRight size={18} />
       </button>
       {!won && <div class="g-links">
-        <TopicLink q={q} /><button class="g-secondary" onClick={practice}><Repeat2 size={16}/>Try similar questions</button>
-      </div>}
+        <TopicLink q={q} /></div>}
       <Share date={date} run={run} streak={stats.streak} />
     </section>
   )

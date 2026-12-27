@@ -10,7 +10,7 @@ import crown from './assets/gauntlet.svg'
 import { Arena, type Phase } from './gauntlet/Arena'
 import { effects } from './gauntlet/audio'
 import { Challenge } from './gauntlet/Challenge'
-import { Practice, Review, Statistics, formatHelp } from './gauntlet/Review'
+import { Review, Statistics, formatHelp } from './gauntlet/Review'
 import { Result, Timer } from './gauntlet/Result'
 import { accents, challengeNumber, dayKey, lives, nextMidnight, reached, record, respond, start, worlds } from './gauntlet/run'
 import { historyKey, load, mathsOnly, preferences, prefsKey, save, type Prefs } from './gauntlet/storage'
@@ -34,7 +34,7 @@ export function Gauntlet() {
 
 const dialogs = {
   settings: 'Game settings', stats: 'Your Gauntlet', review: 'Worked solutions',
-  practice: 'Try similar questions', map: 'Your journey',
+  map: 'Your journey',
 }
 type Dialog = keyof typeof dialogs
 const advancing: Partial<Record<Phase, [Phase, number]>> = {
@@ -218,7 +218,7 @@ function DailyGame({ date }: { date: string }) {
         </div> : <>
           <h1 class="g-sr">Grade 9 Gauntlet</h1>
           {results && stats ? <Result run={run} date={date} stats={stats} q={question}
-            review={i => show('review', i)} practice={() => show('practice')} />
+            review={i => show('review', i)} />
           : phase === 'enter' || phase === 'win' || phase === 'fall' ? (
             <div class="g-reveal" key={grade}>
               {won && <img src={crown} class="g-crown" alt="" />}
@@ -266,9 +266,7 @@ function DailyGame({ date }: { date: string }) {
               : 'Solve the current question to move forward.'}</p>
             {explore && <button class="g-primary" onClick={() => ref.current?.close()}>{run ? 'Back to question' : 'Back to start'}</button>}
           </>}
-          {dialog === 'review' && results && <Review questions={questions} index={selected} select={select} limit={grade} misses={run.misses}
-            again={() => show('practice', selected)} />}
-          {dialog === 'practice' && results && <Practice original={questions[selected]} keypad={prefs.keys} toggle={() => toggle('keys')} />}
+          {dialog === 'review' && results && <Review questions={questions} index={selected} select={select} limit={grade} misses={run.misses} />}
         </div>
       </Modal>
     </div>

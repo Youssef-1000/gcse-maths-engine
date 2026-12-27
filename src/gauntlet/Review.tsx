@@ -1,9 +1,7 @@
 import { useState } from 'preact/hooks'
-import { BookOpen, Check, Repeat2 } from 'lucide-preact'
+import { BookOpen, Check } from 'lucide-preact'
 import type { Question } from '../../engine/gauntlet/types'
-import { similarQuestion } from '../../engine/gauntlet/questions'
-import { mark } from '../../engine/gauntlet/mark'
-import { Challenge, Problem } from './Challenge'
+import { Problem } from './Challenge'
 import { duration, elapsed, lives, type History, type Stats } from './run'
 
 export function Statistics({ history, stats }: { history: History; stats: Stats }) {
@@ -52,11 +50,11 @@ export function Statistics({ history, stats }: { history: History; stats: Stats 
 }
 
 export function TopicLink({ q }: { q: Question }) {
-  return <a class="g-secondary" href={'./topics/' + q.slug + '/'}><BookOpen size={17} /> Practise this topic</a>
+  return <a class="g-secondary" href={'./topics/' + q.slug + '/'}><BookOpen size={17} /> Revise this topic</a>
 }
 
-export function Review({ questions, index, select, limit, misses, again }: {
-  questions: Question[]; index: number; select: (i: number) => void; limit: number; misses: string[][]; again: () => void
+export function Review({ questions, index, select, limit, misses }: {
+  questions: Question[]; index: number; select: (i: number) => void; limit: number; misses: string[][]
 }) {
   const q = questions[index]
   return (
@@ -70,7 +68,7 @@ export function Review({ questions, index, select, limit, misses, again }: {
       {misses[index].length > 0 && <div class="g-misses">Your attempts {misses[index].map((a, i) => <s key={i}>{a}</s>)}</div>}
       <Problem q={q} />
       <Working q={q} />
-      <div class="g-links"><TopicLink q={q} /><button class="g-secondary" onClick={again}><Repeat2 size={16}/>Try similar questions</button></div>
+      <div class="g-links"><TopicLink q={q} /></div>
     </>
   )
 }
@@ -81,36 +79,6 @@ function Working({ q }: { q: Question }) {
   </>
 }
 
-function variant(q: Question) {
-  return similarQuestion(q, Math.floor(Math.random() * 2 ** 32))
-}
-export function Practice({ original, keypad, toggle }: { original: Question; keypad: boolean; toggle: () => void }) {
-  const [q, setQ] = useState(() => variant(original))
-  const [text, edit] = useState('')
-  const [message, notify] = useState('')
-  const [done, finish] = useState(false)
-  const [correct, setCorrect] = useState(false)
-  function submit() {
-    const verdict = mark(q, text)
-    if (verdict === 'correct') { setCorrect(true); finish(true) }
-    else notify(verdict === 'wrong' ? 'Try again, or look at the method below.' : formatHelp(q))
-  }
-  return <>
-    <p class="g-note">Unlimited practice. Your daily result stays the same.</p>
-    {!done ? <>
-      <Challenge q={q} previous={[]} phase="ready" draft={text} last={false} practice invalid={message}
-        onSubmit={submit} onEdit={s => { edit(s); notify('') }} keypad={keypad} onToggle={toggle} />
-      <button class="g-secondary" onClick={() => finish(true)}>Show working</button>
-    </> : <>
-      {correct && <p role="status" class="g-final">Correct!</p>}
-      <Problem q={q} />
-      <Working q={q} />
-      <button class="g-primary" onClick={() => {
-        setQ(variant(q)); finish(false); setCorrect(false); edit(''); notify('')
-      }}>Another question</button>
-    </>}
-  </>
-}
 export const formatHelp = (q: Question) => q.variable
   ? 'Enter an expression in ' + q.variable + '. Check the brackets and signs. No life lost.'
   : 'Enter a number or a fraction like 3/4, without units. No life lost.'

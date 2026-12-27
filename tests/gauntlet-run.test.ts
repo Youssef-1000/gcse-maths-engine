@@ -71,7 +71,7 @@ test('winning a daily run on one life cannot be replayed and sharing is spoiler-
   assert.equal(respond(reloaded, '2', 'correct', t0 + 300_000), reloaded)
   assert.equal(miss(reloaded), reloaded)
   const share = shareText(day, reloaded, 10)
-  assert.match(share, /👑 Grade 9 Gauntlet #361/)
+  assert.match(share, /👑 Grade 9 Gauntlet #1/)
   assert.match(share, /9\/9 completed/)
   assert.match(share, /02:55/)
   assert.equal(share.match(/❤️/g)?.length, 1)
