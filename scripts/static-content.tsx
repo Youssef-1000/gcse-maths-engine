@@ -15,6 +15,16 @@ import { Papers } from '../src/Papers'
 export function staticContent(page: Page) {
   const [key, slug] = page.key.split('/')
   function content() {
+    if (['scroll', 'recall', 'plan'].includes(key)) return (
+      <article>
+        <h1>{page.title.split(' – ')[0]}</h1>
+        <p>{page.description}</p>
+        <p>Enable JavaScript to revise. Your answers stay on this device.</p>
+        <a href={href('scroll')}>For You</a>{' '}
+        <a href={href('recall')}>Formula Recall</a>{' '}
+        <a href={href('plan')}>Your revision plan</a>
+      </article>
+    )
     if (key === 'connections') return (
       <article>
         <h1>Maths Connections</h1>
@@ -60,6 +70,8 @@ export function staticContent(page: Page) {
         <h1>{page.title}</h1>
         <p>{page.description}</p>
         {key === 'home' && <>
+          <h2>Your next scroll could improve your maths.</h2>
+          <a href={href('scroll')}>Start Scrolling</a>
           <h2>We need your help</h2>
           <p>Try our beta games and help us decide which ones to keep.</p>
           <a href={href('gauntlet')}>Play Grade 9 Gauntlet</a>{' '}

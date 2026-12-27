@@ -2,9 +2,11 @@
 
 **Don't know where to begin? Start here.**
 
-SpawnPoint Maths is a free, independent GCSE maths revision site and an open-source TypeScript question engine. Students can choose a starting level or take a short diagnostic, then go directly to a Corbettmaths daily worksheet, a Maths Genie topic booklet or a past paper and its mark scheme. There are no accounts, adverts or paid APIs. The site loads Google Analytics 4 directly using measurement ID `G-KGPJ7SLQWF`.
+SpawnPoint Maths is a free, independent GCSE maths revision site and an open-source TypeScript question engine. Students can choose a starting level or use Scroll Revision to build a personalised study plan, then go directly to a Corbettmaths daily worksheet, a Maths Genie topic booklet or a past paper and its mark scheme. There are no accounts, adverts or paid APIs. The site loads Google Analytics 4 directly using measurement ID `G-KGPJ7SLQWF`.
 
 ## First release
+
+- **[Scroll Revision](docs/scroll-revision.md)** at `/scroll-revision/` opens a GCSE question immediately. Swipe up or use the buttons to move on. For You adapts across 76 topics. Formula Recall has separate Foundation and Higher sessions. **My plan** opens a saved checklist with prerequisites, Maths Genie practice, Edexcel exam questions and a print / PDF option.
 
 - **[Grade 9 Gauntlet](docs/grade-9-gauntlet.md)** at `/gauntlet/` gives everyone the same nine daily non-calculator challenges. Solve each one to unlock its successor, then review worked solutions and revisit the topics you found hard.
 
@@ -16,7 +18,7 @@ SpawnPoint Maths is a free, independent GCSE maths revision site and an open-sou
 - The [grade boundary explorer](https://spawnpointmaths.com/grade-boundaries/) checks complete sets of marks against Pearson and AQA qualification boundaries. Select a target grade to compare historical marks and percentages. Its median and range include all listed series for that tier and paper version. They are a guide for revision, not a prediction.
 - Copy links to a particular topic booklet, exam question, Spicy Questions or grade comparison. Marks stay in memory and never appear in shared links.
 - Choose Edexcel GCSE (default), AQA GCSE or Edexcel iGCSE Maths A. The homepage counts down to the next paper using the final UK summer and November 2027 timetables. The archive opens on your saved board. Browsing other papers leaves your preference in place unless you explicitly save a change.
-- A 12-question diagnostic with skips, reviewable solutions, suggested topics and a recommendation students can override.
+- The older 12-question quiz stays available at `/find-your-level/` for existing bookmarks.
 - With Edexcel iGCSE A selected, topic support and search use the 119 topics in [Maths Genie’s Edexcel iGCSE directory](https://mathsgenie.co.uk/igcse/maths/edexcel/worksheets). Open a topic for its exam booklet, solutions, prerequisites and suggested next steps.
 - Try a broad search such as **3D shapes** or describe several skills together, such as **angles and probability**. Search keeps relevant matches in your chosen syllabus and grade filter.
 - For GCSE, search the [Maths Genie GCSE directory](https://old.mathsgenie.co.uk/gcse.php) by topic or grade. Recommended grades appear first. Choose **Questions** or **Solutions** to open the corresponding exam booklet on Maths Genie.
@@ -26,7 +28,7 @@ SpawnPoint Maths is a free, independent GCSE maths revision site and an open-sou
 - **Recommended websites** at `/recommended-websites/` brings seven maths providers together. Filter by what you need and go straight to the provider. The link is on the homepage.
 - Higher Plus pairs each numbered [Spicy Question](https://www.1stclassmaths.com/spicy-questions) with its video solution. Relevant topic pages also show these optional, exceptionally difficult challenges before **What to learn next**. The question, video and one-to-five chilli rating are all from 1st Class Maths. SpawnPoint Maths assigns the topic links.
 - Daily warm-ups link directly to today’s Corbettmaths 5-a-day worksheet and solutions. **Check other days** lets students choose another date at the same level.
-- The site opens in light mode by default. Use the moon or sun in the header to switch. The browser remembers your level, exam board and theme. Earlier practice totals stay in the browser. The site does not track work on external sites or save diagnostic responses.
+- The site opens in light mode by default. Use the moon or sun in the header to switch. The browser remembers your level, exam board and theme. Earlier practice totals stay in the browser. Scroll Revision saves progress and the current answer in this browser. The older quiz does not save diagnostic responses. The site does not track work on external sites.
 - Browse the paper archive from newest to oldest or select a single year. Edexcel GCSE includes 15 series from June 2017 to June 2025 with summer and November filters. Filter GCSE papers by board, tier and calculator use. Open a question paper or the matching mark scheme directly. Older Edexcel papers credit Maths Genie or Physics & Maths Tutor where applicable. Official board archives remain available. Where published, worked answers appear beside the paper and credit Maths Genie for Edexcel GCSE and Physics & Maths Tutor for AQA and OCR.
 - Switch to Edexcel IGCSE for Maths A papers and mark schemes from Physics & Maths Tutor. Select standard or regional papers and open matching Maths A model answers where available.
 
@@ -39,7 +41,7 @@ npm ci
 npm run dev
 ```
 
-Use the address Vite prints. Choose **Find my level** to try the diagnostic, or select a level and open **Daily warm-up**. Press `/` to search topics from outside an input field.
+Use the address Vite prints. Choose **Start Scrolling** to try the adaptive feed, or select a level and open **Daily warm-up**. Press `/` to search topics from outside an input field.
 
 ## Check a change
 

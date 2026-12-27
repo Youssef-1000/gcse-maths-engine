@@ -12,7 +12,7 @@ const answerLabels = new Map([
   ['g9-touch', 'm'], ['g9-bag', 'n'], ['g9-cone', 'k'],
 ])
 
-export function mark(q: Question, raw: string): 'correct' | 'invalid' | 'wrong' {
+export function mark(q: Pick<Question, 'family' | 'answer' | 'variable'>, raw: string): 'correct' | 'invalid' | 'wrong' {
   if (raw.length > 80) return 'invalid'
   const variable = q.variable ?? ''
   let answer = raw.trim()

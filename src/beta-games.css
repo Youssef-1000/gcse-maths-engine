@@ -1,4 +1,4 @@
-.wrap.beta-games { margin-top: 25px; display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 14px; position: relative }
+.wrap.beta-games { margin-top: 25px; margin-bottom: 40px; display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 14px; position: relative }
 .beta-games > div:first-child { grid-column: 1/-1; padding-right: 155px }
 .beta-games > div:first-child h2 { font-size: clamp(21px,2.1vw,27px) }
 .beta-games p { font-size: 15px; line-height: 1.4; margin-top: 4px }

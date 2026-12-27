@@ -116,6 +116,9 @@ function Header({ route, chosen }: { route: string; chosen: boolean }) {
 type StudyPageProps = { page: string; slug: string; booklet?: string; study: Study }
 
 function StudyPage({ page, slug, booklet, study }: StudyPageProps) {
+  if ((page === 'scroll' || page === 'recall') && views.ScrollRevision)
+    return <views.ScrollRevision recall={page === 'recall'} board={study.board} />
+  if (page === 'plan' && views.RevisionPlan) return <views.RevisionPlan study={study} />
   if (page === 'connections' && views.Connections) return <views.Connections />
   if (page === 'gauntlet' && views.Gauntlet) return <views.Gauntlet />
   if (page === 'forge' && views.EquationForge) return <views.EquationForge />
@@ -240,7 +243,7 @@ function App() {
     }
     function shortcut(e: KeyboardEvent) {
       if (
-        page !== 'gauntlet' && page !== 'connections' && e.key === '/' &&
+        !['gauntlet', 'connections', 'scroll', 'recall'].includes(page) && e.key === '/' &&
         !e.metaKey &&
         !e.ctrlKey &&
         !e.altKey &&
@@ -277,7 +280,7 @@ function App() {
       >
         Skip to content
       </a>
-      {page !== 'gauntlet' && page !== 'connections' && <Header key={route} route={home ? 'home' : page} chosen={study.chosen} />}
+      {!['gauntlet', 'connections', 'scroll', 'recall'].includes(page) && <Header key={route} route={home ? 'home' : page} chosen={study.chosen} />}
       <main id="content" tabIndex={-1}>
         {home ? (
           <Home study={study} />
