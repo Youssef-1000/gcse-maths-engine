@@ -22,7 +22,9 @@ function preloadLinks(page: Page) {
     chunk.imports?.forEach(visit)
   }
   visit('src/' + activity + '.tsx')
-  return [...files].map((file) => '<link rel="modulepreload" crossorigin href="./' + file + '">').join('')
+  return [...files]
+    .map((file) => '<link rel="modulepreload" fetchpriority="low" crossorigin href="./' + file + '">')
+    .join('')
 }
 
 const escape = (s: string) =>
@@ -31,9 +33,13 @@ const escape = (s: string) =>
 function html(page: Page, content: string) {
   const { title, url, tags, resource } = metadata(page)
   const base = '../'.repeat(page.path.split('/').length - 1) || './'
-  let document = template
+  const scripts = preloadLinks(page)
+  // On activity pages let the stylesheet request the font normally. On slow
+  // connections an early font request competes with the CSS and activity scripts.
+  const shell = scripts ? template.replace(/\s*<link rel="preload" as="font"[^>]+>/, '') : template
+  let document = shell
     .replace('<base href="/"', '<base href="' + base + '"')
-    .replace('</head>', preloadLinks(page) + '</head>')
+    .replace('</head>', scripts + '</head>')
     .replace('<title>SpawnPoint Maths</title>', '<title>' + escape(title) + '</title>')
     .replace('rel="canonical" href="' + site + '"', 'rel="canonical" href="' + url + '"')
   for (const [name, value] of Object.entries(tags)) {
