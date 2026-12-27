@@ -66,10 +66,12 @@ function measurement(s: string) {
 }
 function verify(name: string, t: string, i: number) {
   const label = name + ' → ' + t
-  if (name === 'Perfect squares') return assert.ok(Number.isInteger(Math.sqrt(value(t))), label)
+  if (name === 'Perfect squares')
+    return close(Math.sqrt(value(t)), Math.round(Math.sqrt(value(t))), label)
   if (name === 'Prime numbers') {
-    const n = value(t)
-    assert.ok(Number.isInteger(n) && n > 1)
+    const n = Math.round(value(t))
+    close(value(t), n, label)
+    assert.ok(n > 1)
     for (let d = 2; d < n; d++) assert.notEqual(n % d, 0, label)
     return
   }
@@ -123,6 +125,7 @@ test('ten years of both levels have complete, verified mathematical partitions',
   const families = new Set<string>()
   for (const mode of modes) {
     let last = ''
+    const boards = new Set<string>()
     for (let i = 0; i < 3653; i++) {
       const board = puzzle(date(i), mode)
       const { groups, order, clue, decoys } = board
@@ -131,7 +134,11 @@ test('ten years of both levels have complete, verified mathematical partitions',
       assert.notEqual(last, clue)
       last = clue
       families.add(clue)
-      assert.equal(new Set(groups.flatMap((g) => g.tiles)).size, 16)
+      const tiles = groups.flatMap((g) => g.tiles)
+      assert.equal(new Set(tiles).size, 16)
+      const signature = JSON.stringify(tiles.sort())
+      assert.ok(!boards.has(signature), mode + ' repeated a past board on ' + date(i))
+      boards.add(signature)
       assert.deepEqual(
         order.slice().sort((a, b) => a - b),
         sets.flat(),

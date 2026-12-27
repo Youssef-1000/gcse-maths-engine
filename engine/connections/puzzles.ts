@@ -39,7 +39,7 @@ export function partitions(candidates: number[][], left = 65535): number {
 export const sets = [0, 4, 8, 12].map((i) => indices.slice(i, i + 4))
 
 type Design = { clue: string; groups: Group[]; decoys?: number[][] }
-type Builder = (pick: PickInt, hard: boolean) => Design
+type Builder = (pick: PickInt, hard: boolean, round: number) => Design
 function mixed(pick: PickInt, hard: boolean): Design {
   const prime = shuffle([2, 3, 5, 7, 11, 13, 17, 19], pick)
   const roots = shuffle([4, 5, 6, 7, 8, 9, 10, 11, 12], pick)
@@ -65,6 +65,25 @@ function mixed(pick: PickInt, hard: boolean): Design {
   )
   const n = pick(2, 5),
     a = n * n
+  if (hard) {
+    // Cross the notation between groups so a radical, a trig function
+    // or a fraction alone cannot identify the intended connection.
+    square.tiles = [
+      '√' + roots[0] ** 4,
+      roots[1] + '√' + roots[1] ** 2,
+      2 * roots[2] ** 2 + 'cos60°',
+      roots[3] ** 2 * p + '÷' + p,
+    ]
+    primes.tiles = [
+      '∛' + prime[0] ** 3,
+      2 * prime[1] + 'sin30°',
+      '√' + prime[2] ** 2,
+      prime[3] * p + '/√' + p * p,
+    ]
+    part.tiles = ['2⁻' + '⁰¹²³⁴'[e], '√' + d * d + '/' + d * d, 'sin30°/' + d / 2, '√3/√' + 3 * d * d]
+    part.reason =
+      'Use sin 30° = ½ and cancel the square roots. A negative exponent takes the reciprocal.'
+  }
   const extra = hard
     ? group(
         'Equal to ' + n + '√2',
@@ -78,12 +97,18 @@ function mixed(pick: PickInt, hard: boolean): Design {
         'Convert division to a fraction and cancel common factors. Every tile reduces to ' + n + '/7.',
         [2 * n + '/14', n * 3 + '÷21', n * 5 + '/35', '√' + a + '/7'],
       )
-  return { clue: 'Look for number families and equal values.', groups: [square, primes, part, extra] }
+  return {
+    clue: hard
+      ? 'Find number families and equal values. Angles are in degrees.'
+      : 'Look for number families and equal values.',
+    groups: [square, primes, part, extra],
+  }
 }
 
-function expressions(pick: PickInt, hard: boolean): Design {
+function expressions(pick: PickInt, hard: boolean, round: number): Design {
   if (hard) {
     const [a, b, c, d] = shuffle([2, 3, 4, 5, 6, 7, 8, 9, 10, 11], pick)
+    const radicand = 3 + Math.abs(round % 17)
     const k = pick(2, 6)
     return {
       clue: 'Find four exact values. Angles are in degrees.',
@@ -92,7 +117,7 @@ function expressions(pick: PickInt, hard: boolean): Design {
           '√' + a * a,
           2 * a + 'sin30°',
           a + 'tan45°',
-          a + '√3/√3',
+          a + '√' + radicand + '/√' + radicand,
         ]),
         group(
           'Equal to 1/' + b,
@@ -273,7 +298,15 @@ function points(pick: PickInt, hard: boolean): Design {
     for (const [u, v] of points) {
       if (u === x) continue
       const slope = (y - v) / (x - u)
-      if (Number.isInteger(slope)) properties.add(slope + ',' + (y - slope * x))
+      if (hard || Number.isInteger(slope)) {
+        // Name the line with exact rational gradient and intercept.
+        const orientation = Math.sign(x - u)
+        properties.add(
+          fraction((y - v) * orientation, Math.abs(x - u)) +
+            ',' +
+            fraction((x * v - y * u) * orientation, Math.abs(x - u)),
+        )
+      }
     }
     for (const k of properties) byCurve.set(k, [...(byCurve.get(k) ?? []), i])
   }
@@ -282,7 +315,7 @@ function points(pick: PickInt, hard: boolean): Design {
     decoys: quartets(byCurve),
     clue: hard
       ? 'Match y = mx + c, y = k/x or y = x² + c.'
-      : 'Find four straight lines with whole-number gradients.',
+      : 'Find four straight lines with integer gradients.',
   }
 }
 
@@ -375,8 +408,16 @@ function gradients(pick: PickInt, hard: boolean): Design {
   }
 }
 
-function units(pick: PickInt, hard: boolean): Design {
-  const pool = shuffle([2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 13, 14, 15, 16, 17, 18], pick)
+function units(pick: PickInt, hard: boolean, round: number): Design {
+  const digits = [2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 13, 14, 15, 16, 17, 18]
+  // Step through all 16 × 15 ordered pairs and four scale choices
+  // before repeating. The stride is coprime to 960.
+  const card = (((round * 317 + 133) % 960) + 960) % 960
+  const area = digits[card % 16]
+  const volume = digits.filter((n) => n !== area)[Math.floor(card / 16) % 15]
+  const pool = hard ? [area, volume, area, volume] : shuffle(digits, pick)
+  // Match the digits at two different scales to make unit conversion essential.
+  const divisors = [Math.floor(card / 240) % 2 ? 10 : 100, card < 480 ? 10 : 100]
   return {
     clue: hard
       ? 'Compare areas and volumes in matching units.'
@@ -385,13 +426,13 @@ function units(pick: PickInt, hard: boolean): Design {
       if (hard) {
         const power = (i % 2) + 2,
           unit = power === 2 ? '²' : '³'
-        const value = i < 2 ? a : a / 10
+        const value = i < 2 ? a : a / divisors[i - 2]
         const items = ['m', 'dm', 'cm', 'mm'].map(
           (u, j) => Math.round(value * 10 ** (power * j)) + u + unit,
         )
         // For fractional square or cubic metres retain the exact leading decimal.
         items[0] = value + 'm' + unit
-        if (power === 3) items[3] = value * 1000 + ' L'
+        if (power === 3) items[3] = Math.round(value * 1000) + ' L'
         return group(
           value + ' m' + unit,
           'Each step down the metric scale multiplies the count by ' +
@@ -409,7 +450,7 @@ function units(pick: PickInt, hard: boolean): Design {
           a / 1000 + 'km',
         ])
       const minutes = a * 15,
-        pickFactor = pick(2, 6)
+        pickFactor = pick(3, 10)
       return group(
         minutes + ' min',
         'Multiply hours by 60 to get minutes. Every minute is 60 seconds.',
@@ -498,7 +539,19 @@ function sequences(pick: PickInt, hard: boolean): Design {
       }),
     )
   })
-  return { groups, clue: 'Match the rules behind the four-term sequences.' }
+  // A Fibonacci-style sequence can also have constant second differences
+  // over its first four terms. Include that competing rule in the cover test.
+  const quadratic = [...sets[3]]
+  groups[2].tiles.forEach((tile, i) => {
+    const [a, b, c, d] = tile.split(',').map(Number)
+    if (c - 2 * b + a === d - 2 * c + b) quadratic.push(8 + i)
+  })
+  quadratic.sort((a, b) => a - b)
+  return {
+    groups,
+    clue: 'Match the rules behind the four-term sequences.',
+    decoys: quartets(new Map([['quadratic', quadratic]])),
+  }
 }
 
 function quadratics(pick: PickInt, hard: boolean): Design {
@@ -573,7 +626,7 @@ export function puzzle(date: string, mode: Mode): Puzzle {
   const index = round === 0 ? slot : rotation[slot]
   const build = cycle[index === 0 && hard ? 3 : index === 3 && hard ? 0 : index]
   for (let attempt = 0; attempt < 100; attempt++) {
-    const design = build(pick, hard)
+    const design = build(pick, hard, round)
     const { groups, clue } = design
     const tiles = groups.flatMap((g) => g.tiles)
     if (groups.some((g) => g.tiles.length !== 4) || new Set(tiles).size !== 16) continue
