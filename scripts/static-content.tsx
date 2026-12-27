@@ -15,10 +15,20 @@ import { Papers } from '../src/Papers'
 export function staticContent(page: Page) {
   const [key, slug] = page.key.split('/')
   function content() {
+    if (key === 'gauntlet') return (
+      <article>
+        <h1>Grade 9 Gauntlet</h1>
+        <p>Beta · {page.description}</p>
+        <h2>How to play</h2>
+        <p>Everyone gets the same nine questions. Solve the current one to advance. A mistake costs one life.
+          You get one run per UK day. Your progress stays on this browser.</p>
+        <p>Enable JavaScript to play or <a href={href('topics')}>browse revision topics</a>.</p>
+      </article>
+    )
     if (key === 'forge') return (
       <article class="narrow">
         <h1>Equation Forge</h1>
-        <p>{page.description}</p>
+        <p>Beta · {page.description}</p>
         <h2>How to play</h2>
         <p>Find the missing number, then choose what the unknown means. Build an equation from the story and solve it.
           A new puzzle arrives at midnight UK time. Your daily results stay in this browser.</p>
@@ -39,7 +49,12 @@ export function staticContent(page: Page) {
       <>
         <h1>{page.title}</h1>
         <p>{page.description}</p>
-        {key === 'home' && <a href={href('forge')}>Play Equation Forge</a>}
+        {key === 'home' && <>
+          <h2>We need your help</h2>
+          <p>Try our beta games and help us decide which ones to keep.</p>
+          <a href={href('gauntlet')}>Play Grade 9 Gauntlet</a>{' '}
+          <a href={href('forge')}>Play Equation Forge</a>
+        </>}
       </>
     )
   }

@@ -3,6 +3,7 @@ import { CalendarDays, ChartNoAxesColumn, CircleHelp, Flame, Repeat2, SlidersHor
 import { daily, practice, type Challenge } from '../engine/forge/challenge'
 import { families } from '../engine/forge/families'
 import type { Difficulty } from '../engine/forge/types'
+import { BetaVote } from './BetaVote'
 import { Modal } from './Modal'
 import { Board } from './forge/Board'
 import { Stats, Guide } from './forge/Stats'
@@ -103,7 +104,10 @@ export function EquationForge() {
   return (
     <div class="ef">
       <div class="ef-top">
-        <h1><img src={logo} alt="" />Equation <span>Forge</span></h1>
+        <div class="ef-brand">
+          <h1><img src={logo} alt="" />Equation <span>Forge</span></h1>
+          <BetaVote compact />
+        </div>
         <div class="ef-switch" role="group" aria-label="Game mode">
           <button aria-pressed={!practising} onClick={() => setPractising(false)}>
             <CalendarDays size={17} aria-hidden="true" />Daily

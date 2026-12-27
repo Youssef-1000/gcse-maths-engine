@@ -6,6 +6,8 @@ SpawnPoint Maths is a free, independent GCSE maths revision site and an open-sou
 
 ## First release
 
+- **[Grade 9 Gauntlet](docs/grade-9-gauntlet.md)** at `/gauntlet/` gives everyone the same nine daily non-calculator challenges. Solve each one to unlock its successor, then review worked solutions and practise the topics you found hard.
+
 - **[Equation Forge](docs/equation-forge.md)** at `/equation-forge/` challenges students to uncover a clue, define the unknown, build an equation and solve it. There's one shared daily game and unlimited practice across 27 puzzle families. Results and streaks stay on the device.
 
 - Four practice levels, from Foundation through Higher Plus. Grade ranges are approximate guides. Only Foundation and Higher are exam tiers.

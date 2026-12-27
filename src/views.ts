@@ -2,6 +2,7 @@ import { activityFor, sectionPages } from './sections'
 
 // Keep the level picker and dashboard eager. Load activity data only on its own routes.
 const loaders = {
+  Gauntlet: () => import('./Gauntlet').then(m => m.Gauntlet),
   EquationForge: () => import('./EquationForge').then((m) => m.EquationForge),
   Websites: () => import('./Websites').then((m) => m.Websites),
   Daily: () => import('./Daily').then((m) => m.Daily),

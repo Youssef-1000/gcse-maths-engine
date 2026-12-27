@@ -5,7 +5,9 @@ import type { Level } from '../engine/index.ts'
 import { ArrowRight, Info } from 'lucide-preact'
 import { useRef } from 'preact/hooks'
 import forge from './assets/forge.svg'
-import './forge-callout.css'
+import crown from './assets/gauntlet.svg'
+import { BetaVote } from './BetaVote'
+import './beta-games.css'
 import compass from './assets/compass.svg'
 import { levels } from './levels'
 import { Modal } from './Modal'
@@ -41,14 +43,30 @@ export function Home({ study }: { study: Study }) {
         </div>
         <ResourceMap />
       </div>
-      <section class="wrap forge-callout" aria-labelledby="daily-game-title">
-        <img src={forge} alt="" width="90" height="82" />
+      <section class="wrap beta-games" aria-labelledby="daily-game-title">
         <div>
-          <h2 id="daily-game-title">Try our daily game</h2>
-          <p>Can you turn today’s story into an equation?</p>
+          <h2 id="daily-game-title">We need your help</h2>
+          <p>We’re testing new daily games. Try them out and help us decide which ones to keep.</p>
         </div>
-        <span class="forge-tiles" aria-hidden="true"><i>x</i><i>+</i><i>?</i><i>=</i><i>8</i></span>
-        <a href={href('forge')} class="button">Play Equation Forge <ArrowRight size={19} aria-hidden="true" /></a>
+        <a href={href('gauntlet')}>
+          <span class="game-invite">Play </span>
+          <img src={crown} alt="" />
+          <div>
+            <h3>Grade 9 Gauntlet <span class="beta-chip">Beta</span></h3>
+            <p>9 levels. 3 lives. Can you reach Grade 9?</p>
+          </div>
+          <ArrowRight aria-hidden="true" />
+        </a>
+        <a href={href('forge')}>
+          <span class="game-invite">Play </span>
+          <img src={forge} alt="" />
+          <div>
+            <h3>Equation Forge <span class="beta-chip">Beta</span></h3>
+            <p>Can you turn today’s story into an equation?</p>
+          </div>
+          <ArrowRight aria-hidden="true" />
+        </a>
+        <BetaVote />
       </section>
       <section class="wrap home">
         <div class="row">
