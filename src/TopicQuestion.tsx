@@ -3,7 +3,7 @@ import { byKey, href, topicHref } from './routes'
 import { ArrowLeft, ArrowUpRight, ChevronDown, FileText } from 'lucide-preact'
 import { ExamSketch } from './ExamSketch'
 import { seriesTiers } from './appearances'
-import { genieTopics } from './maths-genie'
+import { gcseByCode } from './maths-genie'
 import { questionSource, topicExercises, type TopicExercise } from './topic-exercises'
 import type { Level } from '../engine/index.ts'
 
@@ -70,7 +70,7 @@ export function PastQuestions({ code, level }: { code: string; level: Level }) {
 // Keep previously shared #question links usable.
 export function TopicQuestion({ id }: { id: string }) {
   const q = topicExercises.find((entry) => entry.id === id)
-  const topic = genieTopics.find((t) => t.code === q?.topic)
+  const topic = q && gcseByCode.get(q.topic)
   if (!q || !topic)
     return (
       <div class="narrow">

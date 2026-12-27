@@ -9,7 +9,7 @@ import { levels } from './levels'
 import { Modal } from './Modal'
 import { ResourceMap } from './ResourceMap'
 
-export function Signal({ index }: { index: number }) {
+function Signal({ index }: { index: number }) {
   return (
     <span class="signal" aria-hidden="true">
       {levels.map((_, i) => (

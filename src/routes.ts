@@ -1,4 +1,4 @@
-import { genieTopics, gradeLabel } from './maths-genie.ts'
+import { gcseByCode, genieTopics, gradeLabel } from './maths-genie.ts'
 import { igcseTopics } from './igcse-topics.ts'
 import { topicExercises } from './topic-exercises.ts'
 
@@ -83,7 +83,7 @@ for (const { code, title, grade } of igcseTopics) {
 }
 
 export function topicHref(code: string, index = 0) {
-  const name = index > 0 && genieTopics.find((t) => t.code === code)?.booklets[index]?.name
+  const name = index > 0 && gcseByCode.get(code)?.booklets[index]?.name
   return './' + topicPaths.get(code) + (name ? '?booklet=' + slug(name) : '')
 }
 
@@ -120,7 +120,7 @@ export const pages: Page[] = [
     title: 'Edexcel ' + q.session + ' Paper ' + q.paper + ' Question ' + q.number,
     description:
       'Open the original Edexcel GCSE maths question and follow the worked solution for ' +
-      genieTopics.find((t) => t.code === q.topic)!.title +
+      gcseByCode.get(q.topic)!.title +
       '.',
   })),
 ]
@@ -130,7 +130,7 @@ export const byPath = new Map(pages.map((page) => [page.path, page]))
 
 export function bookletNumber(key: string, name: string | null) {
   if (!name || !key.startsWith('topic/')) return
-  const topic = genieTopics.find((t) => 'topic/' + t.code === key)
+  const topic = gcseByCode.get(key.slice('topic/'.length))
   const index = topic?.booklets.findIndex((b) => b.name && slug(b.name) === name) ?? -1
   if (index > 0) return String(index + 1)
 }

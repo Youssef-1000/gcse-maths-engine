@@ -1,5 +1,5 @@
 import { setTimeout as delay } from 'node:timers/promises'
-import { genieTopics } from '../src/maths-genie.ts'
+import { gcseByCode, genieTopics } from '../src/maths-genie.ts'
 
 // Compare each booklet to the directory's exam and solutions columns. Other
 // columns can contain video links and separate practice worksheets.
@@ -31,7 +31,7 @@ export function checkTopics(html: string) {
     const links = pdfLinks(row).filter((path) => !path.endsWith('-ws.pdf'))
     const questions = links.slice(0, links.length / 2)
     const solutions = links.slice(links.length / 2)
-    const topic = genieTopics.find((t) => t.code === code)
+    const topic = gcseByCode.get(code)
     if (topic?.lesson) {
       const href = row.match(/href\s*=\s*["']([^"']+)["']/i)?.[1]
       if (!href || new URL(href, topic.lesson).href !== topic.lesson)

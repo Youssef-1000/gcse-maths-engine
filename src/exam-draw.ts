@@ -1,10 +1,8 @@
 import type { Level } from '../engine/index.ts'
 import { edexcelPapers } from './edexcel.ts'
 import { examReferences } from './exam-references.ts'
-import { gradeLevel, genieTopics } from './maths-genie.ts'
+import { gradeLevel, gcseByCode } from './maths-genie.ts'
 import { questionTopics } from './question-topics.ts'
-
-const titles = new Map(genieTopics.map(({ code, title }) => [code, title]))
 
 export function examQuestions() {
   return (Object.keys(examReferences) as (keyof typeof examReferences)[]).flatMap((session) =>
@@ -23,7 +21,7 @@ export function examQuestions() {
           marks,
           paperPage,
           schemePage,
-          topic: titles.get(tags[number - 1].split(',')[0]),
+          topic: gcseByCode.get(tags[number - 1].split(',')[0])?.title,
           questionUrl: paper.paper + '#page=' + paperPage,
           solutionUrl: paper.scheme + '#page=' + schemePage,
         }))

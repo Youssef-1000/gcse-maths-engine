@@ -13,7 +13,7 @@ import { TopicChallenges } from './Spicy'
 import { PastQuestions } from './TopicQuestion'
 import { searchTopics } from './topic-search'
 import {
-  allTopics, igcseTopics, internationalByCode, topicHint,
+  topicByCode, igcseTopics, internationalByCode, topicHint,
 } from './igcse-topics'
 import { levels } from './levels'
 import { resources } from './resources'
@@ -209,7 +209,7 @@ function TopicHint({ topic }: { topic: GenieTopic }) {
         <p>
           If you’re stuck, revisit{' '}
           {codes.map((code, index) => {
-            const skill = allTopics.find((t) => t.code === code)!
+            const skill = topicByCode(code)!
             return (
               <span key={code}>
                 {index > 0 && ' or '}
@@ -232,7 +232,7 @@ function NextSteps({ topic }: { topic: GenieTopic }) {
       <h2 id="next-title">What to learn next</h2>
       <div>
         {(internationalByCode.get(topic.code)?.onward ?? pathways[topic.code]).map((code, i) => {
-          const target = allTopics.find(t => t.code === code)!
+          const target = topicByCode(code)!
           return (
             <a key={code} class="panel" href={topicHref(code)}
               onClick={(e) => openTopic(e, 'Back to ' + topic.title)}>

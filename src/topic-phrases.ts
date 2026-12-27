@@ -2,7 +2,7 @@
 // Entries use GCSE skill codes shared with iGCSE, or a local iGCSE-only code.
 export const phrases: Record<string, string[]> = {
   '1.1': ['adding', 'subtracting', 'add up', 'take away', 'plus and minus', 'column addition', 'difference between two numbers'],
-  '1.2': ['times tables', 'multiply', 'multiplying', 'dividing', 'long division', 'bus stop method', 'divide equally', 'times and divide'],
+  '1.2': ['times tables', 'multiply', 'dividing', 'long division', 'bus stop method', 'divide equally', 'times and divide'],
   '1.3': ['reading clocks', 'timetables', 'hours and minutes', 'how long does it take', 'elapsed time', '24 hour clock'],
   '1.4': ['convert cm to m', 'metres and centimetres', 'changing units', 'kilograms grams', 'millimetres'],
   '1.5': ['equivalent fractions', 'put fractions in order', 'cancel down fractions', 'simplest form', 'compare fractions', 'simplify fractions'],
@@ -37,7 +37,7 @@ export const phrases: Record<string, string[]> = {
   '3.2': ['add fractions', 'subtract fractions', 'multiply fractions', 'divide fractions', 'adding and subtracting fractions', 'multiplying and dividing fractions', 'mixed numbers', 'improper fractions', 'top heavy fractions', 'common denominator', 'add fractions with different denominators', 'subtract fractions with different denominators', 'fractions with different bottom numbers'],
   '3.3': ['estimate calculations', 'rough answer', 'round to one significant figure'],
   '3.4': ['simplify ratios', 'ratio in simplest form', 'write a ratio'],
-  '3.5': ['share in a ratio', 'split money in a ratio', 'share money in a ratio', 'share in a given ratio', 'divide in a ratio', 'sharing amounts', 'ratio parts', 'ratio sharing'],
+  '3.5': ['share in a ratio', 'split money in a ratio', 'share money in a ratio', 'share in a given ratio', 'divide in a ratio', 'sharing amounts', 'ratio parts'],
   '3.6': ['recipes', 'scaling ingredients', 'more people', 'unitary method', 'scale up a recipe'],
   '3.7': ['percent', 'percentage of a number', 'percent of an amount', 'turn marks into a percentage', 'test score'],
   '3.8': ['percentage increase', 'percentage decrease', 'sale price', 'money off', 'sale discounts', 'discounted price', 'discount', 'percentage profit and loss', 'vat', 'percent off'],
@@ -46,7 +46,7 @@ export const phrases: Record<string, string[]> = {
   '3.11': ['map scale', 'real distance on a map', 'drawing to scale'],
   '3.12': ['best value for money', 'better deal', 'which is better value', 'which is cheaper', 'compare prices', 'cost per item', 'cheapest offer'],
   '3.13': ['substitute', 'put numbers into letters', 'plug values into a formula', 'replace letters with numbers', 'evaluate expression'],
-  '3.14': ['solve for x', 'find x', 'solve equations with x on both sides', 'letters on both sides', 'solve an equation', 'x on both sides', 'solve for the missing number', 'value of x', 'unknown on both sides', 'balance equations', 'linear equations', 'solve equations with brackets', 'missing letter'],
+  '3.14': ['solve for x', 'solve equations with x on both sides', 'letters on both sides', 'solve an equation', 'x on both sides', 'solve for the missing number', 'value of x', 'unknown on both sides', 'balance equations', 'linear equations', 'solve equations with brackets', 'missing letter'],
   '3.15': ['plot straight lines', 'draw a straight line graph', 'table of values', 'straight line graphs', 'plot linear graphs'],
   '3.16': ['area of a circle', 'distance around a circle', 'perimeter of a circle', 'radius and diameter', 'pi r squared', '2 pi r', 'semicircle'],
   '3.17': ['moving shapes', 'shape transformations', 'changing shapes', 'describe a transformation', 'flip slide turn'],

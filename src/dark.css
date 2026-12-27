@@ -26,7 +26,6 @@
   .hero { background: radial-gradient(ellipse at 72% 50%, #133138, transparent 65%), #121f2c }
   .resource-map {
     --pin-fill: #099e8e;
-    --pin-mark: #fff;
     --daily-icon: #ffab69;
     --topic-icon: #b8a1fa;
     --exam-icon: #75bcf5;

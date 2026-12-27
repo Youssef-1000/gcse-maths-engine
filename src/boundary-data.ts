@@ -7,7 +7,7 @@ export type Boundaries = {
   Higher: [number, number, number, number, number, number, number] // 9 to 3
 }
 
-export type Series = Boundaries & { name: string; source: string; regional?: Boundaries }
+type Series = Boundaries & { name: string; source: string; regional?: Boundaries }
 
 export const archive: Record<ExamBoard, Series[]> = {
   edexcel: [

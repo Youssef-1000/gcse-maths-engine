@@ -172,6 +172,7 @@ export const genieTopics = entries.map(([code, title, first, ...more]) => ({
     solutions: base + solutions,
   })),
 }))
+export const gcseByCode = new Map(genieTopics.map(topic => [topic.code, topic]))
 export type GenieTopic = (typeof genieTopics)[number]
 
 export const grades = [1, 2, 3, 4, 5, 6, 7, 8]

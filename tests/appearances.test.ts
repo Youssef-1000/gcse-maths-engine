@@ -140,13 +140,16 @@ test('each series counts once per tier across all papers and questions', () => {
     for (const tier of ['Foundation', 'Higher'] as const) {
       const { matches, total, percentage } = appearances(entry, tier)
       assert.equal(total, 11)
-      const expected = reviewedSeries.filter((session) =>
-        questionTopics[session][tier].some((row) => row.split(/[ ,]/).includes(entry.code)),
-      )
-      assert.deepEqual(
-        matches.map((m) => m.session),
-        expected,
-      )
+      const expected = reviewedSeries.flatMap((session) => {
+        const papers = questionTopics[session][tier].flatMap((row, index) => {
+          const questions = row.split(' ').flatMap((tags, i) =>
+            tags.split(',').includes(entry.code) ? [i + 1] : [],
+          )
+          return questions.length ? [{ index, questions }] : []
+        })
+        return papers.length ? [{ session, papers }] : []
+      })
+      assert.deepEqual(matches, expected, entry.code + ' ' + tier)
       assert.equal(percentage, Math.round((expected.length * 100) / total))
     }
   }
