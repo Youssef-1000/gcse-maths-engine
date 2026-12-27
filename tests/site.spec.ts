@@ -17,6 +17,7 @@ test('first visits load only the scripts for the current activity', async ({ pag
   for (const [path, budget] of [
     ['', 85_000],
     ['daily-warm-up/', 105_000],
+    ['equation-forge/', 155_000],
     ['topics/', 160_000],
     ['topics/cylinders/', 220_000],
   ] as const) {
@@ -395,6 +396,8 @@ test('keyboard, level help, search and independent study', async ({ page, isMobi
   await page.keyboard.press('Tab')
   await expect(page.getByText('Skip to content')).toBeFocused()
   await page.keyboard.press('Enter')
+  await page.keyboard.press('Tab')
+  await expect(page.getByRole('link', { name: 'Play Equation Forge' })).toBeFocused()
   await page.keyboard.press('Tab')
   await expect(page.getByRole('button', { name: 'How levels work' })).toBeFocused()
   await page.keyboard.press('Enter')

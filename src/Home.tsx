@@ -4,6 +4,8 @@ import { href } from './sections'
 import type { Level } from '../engine/index.ts'
 import { ArrowRight, Info } from 'lucide-preact'
 import { useRef } from 'preact/hooks'
+import forge from './assets/forge.svg'
+import './forge-callout.css'
 import compass from './assets/compass.svg'
 import { levels } from './levels'
 import { Modal } from './Modal'
@@ -39,6 +41,15 @@ export function Home({ study }: { study: Study }) {
         </div>
         <ResourceMap />
       </div>
+      <section class="wrap forge-callout" aria-labelledby="daily-game-title">
+        <img src={forge} alt="" width="90" height="82" />
+        <div>
+          <h2 id="daily-game-title">Try our daily game</h2>
+          <p>Can you turn today’s story into an equation?</p>
+        </div>
+        <span class="forge-tiles" aria-hidden="true"><i>x</i><i>+</i><i>?</i><i>=</i><i>8</i></span>
+        <a href={href('forge')} class="button">Play Equation Forge <ArrowRight size={19} aria-hidden="true" /></a>
+      </section>
       <section class="wrap home">
         <div class="row">
           <h2>What level are you?</h2>

@@ -22,7 +22,9 @@ function preloadLinks(page: Page) {
     chunk.imports?.forEach(visit)
   }
   visit('src/' + activity + '.tsx')
+  // Vite already preloads the shared dependencies of the entry point.
   return [...files]
+    .filter(file => !template.includes('href="./' + file + '"'))
     .map((file) => '<link rel="modulepreload" fetchpriority="low" crossorigin href="./' + file + '">')
     .join('')
 }
@@ -31,7 +33,7 @@ const escape = (s: string) =>
   s.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;')
 
 function html(page: Page, content: string) {
-  const { title, url, tags, resource } = metadata(page)
+  const { title, url, tags, resource, image } = metadata(page)
   const base = '../'.repeat(page.path.split('/').length - 1) || './'
   const scripts = preloadLinks(page)
   // On activity pages let the stylesheet request the font normally. On slow
@@ -52,6 +54,9 @@ function html(page: Page, content: string) {
     !document.includes('<base href="' + base + '"')
   )
     throw Error('Invalid page template for ' + page.path)
+  if (image) {
+    document = document.replace('</head>', '<meta property="og:image" content="' + escape(image) + '"></head>')
+  }
   if (resource) {
     document = document.replace(
       '</head>',

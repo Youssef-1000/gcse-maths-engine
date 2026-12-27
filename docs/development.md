@@ -1,5 +1,9 @@
 # Developer guide
 
+## Equation Forge
+
+See the [game handover](equation-forge.md), [puzzle authoring guide](forge-families.md), [equivalence policy](forge-algebra.md) and [independent verification report](forge-verification.md). The game has its own entry points under `engine/forge/`. Its daily challenge is separate from the revision warm-up.
+
 ## Boundary between engine and site
 
 `engine/index.ts` is the public TypeScript entry point. The engine has no UI, DOM, network, storage or third-party dependencies. Import it directly from another TypeScript project with support for TypeScript extensions. It is not published to npm yet.
