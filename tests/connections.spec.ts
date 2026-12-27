@@ -142,3 +142,22 @@ test('Maths Connections day 2 starts fresh across all three daily games', async 
   await page.goto('./equation-forge/')
   await expect(page.locator('.ef-meta span').first()).toHaveText('Daily #2')
 })
+
+test('Maths Connections long Higher expressions fit a narrow screen', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 665 })
+  for (const day of [5, 7, 8]) {
+    await page.clock.setFixedTime(new Date(Date.UTC(2026, 11, 26 + day, 12)))
+    await page.goto(game + '?level=higher')
+    await expect(page.locator('.mc-tile')).toHaveCount(16)
+    await page.evaluate(() => document.fonts.ready)
+    await expect(page.locator('.mc-split').first()).toBeVisible()
+    const clipped = await page
+      .locator('.mc-tile')
+      .evaluateAll((tiles) =>
+        tiles
+          .filter((tile) => tile.scrollWidth > tile.clientWidth || tile.scrollHeight > tile.clientHeight)
+          .map((tile) => tile.textContent),
+      )
+    expect(clipped).toEqual([])
+  }
+})

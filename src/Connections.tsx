@@ -59,6 +59,25 @@ function TileLabel({ text }: { text: string }) {
       </span>
     )
   }
+  // Give a long expression two lines at a mathematical boundary before
+  // resorting to smaller type. Never break a number across rows.
+  const units = text.match(/^([0-9.]+)([cdm]?m[²³]?)$/)
+  const terms = text.split(',')
+  if (text.length >= 8 || terms.length === 4 || text.includes('y')) {
+    const boundary = units
+      ? units[1].length
+      : terms.length === 4
+        ? terms.slice(0, 2).join(',').length + 1
+        : text.indexOf('=')
+    if (boundary > 0) {
+      return (
+        <span class="mc-split">
+          {text.slice(0, boundary)}
+          <span>{text.slice(boundary)}</span>
+        </span>
+      )
+    }
+  }
   return <span>{text}</span>
 }
 
@@ -158,9 +177,12 @@ function Board({
     const resize = () => {
       const items = cells().map((el) => el.querySelector('span')!)
       for (const el of items) el.style.fontSize = ''
-      const widths = items.map((el) => Math.min(1, (el.parentElement!.clientWidth - 6) / el.scrollWidth))
+      const sizes = items.map((el) => {
+        const scale = (el.parentElement!.clientWidth - 6) / el.scrollWidth
+        return scale < 1 ? parseFloat(getComputedStyle(el).fontSize) * scale + 'px' : ''
+      })
       items.forEach((el, i) => {
-        if (widths[i] < 1) el.style.fontSize = widths[i] + 'em'
+        el.style.fontSize = sizes[i]
       })
     }
     resize()

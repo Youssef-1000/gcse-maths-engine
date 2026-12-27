@@ -710,3 +710,14 @@ body:has(.mc) > footer {
     height: 12px;
   }
 }
+
+@media (max-width: 480px) {
+  .mc-tile .mc-split {
+    font-size: min(4.1vw, 17px);
+    line-height: 1.15;
+    vertical-align: middle;
+  }
+  .mc-split span {
+    display: block;
+  }
+}
