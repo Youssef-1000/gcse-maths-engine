@@ -36,12 +36,19 @@ main:has(.sr-app) {
     radial-gradient(ellipse 85% 52% at 10% 108%, #b7afff, transparent),
     #f3f7ff;
 }
+.sr-aurora::before,
 .sr-aurora::after {
   content: '';
   position: absolute;
   inset: 0;
+}
+.sr-aurora::before {
+  background: url('./network.svg') left -24px top 14% / clamp(340px, 60vw, 580px) auto repeat;
+  mask-image: linear-gradient(90deg, #000, transparent 43% 57%, #000);
+}
+.sr-aurora::after {
   background: repeating-radial-gradient(ellipse 95% 45% at 0 0,
-    transparent 0 22px, #fff6 23px, transparent 24px);
+    transparent 0 22px, #fff4 23px, transparent 24px);
   mask-image: linear-gradient(115deg, #000, transparent 44%, #000);
 }
 [data-theme='dark'] .sr-aurora {
@@ -49,6 +56,10 @@ main:has(.sr-app) {
     radial-gradient(ellipse at 0 10%, #115b64, transparent 58%),
     radial-gradient(ellipse at 105% 85%, #453581, transparent 62%),
     #0b172c;
+}
+[data-theme='dark'] .sr-aurora::before {
+  opacity: .64;
+  filter: brightness(1.65);
 }
 [data-theme='dark'] .sr-aurora::after {
   opacity: .25;
@@ -638,14 +649,40 @@ main:has(.sr-app) {
 }
 
 .sr-planlink {
-  align-self: center;
-  min-height: 40px;
-  font-size: 14px;
-  font-weight: 700;
+  margin-inline: 5px;
+  padding: 12px 18px;
+  border: 1.5px solid transparent;
+  border-radius: 19px;
+  background:
+    linear-gradient(var(--surface), var(--surface)) padding-box,
+    linear-gradient(110deg, #2de8d2, #fff 44%, #a18aff) border-box;
+  box-shadow: -5px 0 20px #00e7cd66, 5px 0 20px #936aff66, 0 4px 12px #1933571c;
   color: var(--ink);
+  font-weight: 750;
+  font-size: clamp(13px, 4vw, 16px);
+  letter-spacing: -.015em;
 }
-.sr-planlink:hover {
+.sr-planlink small {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+  font-weight: 650;
+}
+.sr-planlink small,
+.sr-planlink svg {
+  color: var(--teal);
+}
+.sr-planlink svg:last-child {
+  margin-left: auto;
+}
+.sr-planlink:is(:hover, :focus-visible) small {
   text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (max-width: 420px), (max-height: 725px) {
+  .sr-planlink {
+    padding: 8px 12px;
+  }
 }
 @media (max-height: 500px) {
   .sr-cue {

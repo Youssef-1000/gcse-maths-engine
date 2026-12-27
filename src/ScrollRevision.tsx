@@ -729,7 +729,12 @@ export function ScrollRevision({ recall, board }: { recall: boolean; board: Exam
       </div>
       {!recall && (
         <a class="sr-planlink" href={href('plan')}>
-          <Map size={17} /> My revision plan <ArrowUpRight size={15} />
+          <Map size={23} />
+          <span>
+            Ready to sit down and revise?
+            <small>Open my revision plan</small>
+          </span>
+          <ArrowUpRight size={19} />
         </a>
       )}
     </div>
