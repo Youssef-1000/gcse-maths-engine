@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 480" fill="none">
+  <defs>
+    <linearGradient id="trace" x2="1" y2="1">
+      <stop stop-color="#007e89"/>
+      <stop offset="1" stop-color="#6051ce"/>
+    </linearGradient>
+    <radialGradient id="light">
+      <stop stop-color="white"/>
+      <stop offset="1" stop-color="#97ffff" stop-opacity="0"/>
+    </radialGradient>
+    <g id="node">
+      <circle r="15" fill="url(#light)"/>
+      <circle r="7" stroke="white" stroke-opacity=".7"/>
+      <circle r="3.5" fill="#148d9f" stroke="white" stroke-width="1.5"/>
+    </g>
+  </defs>
+  <g stroke="url(#trace)" stroke-opacity=".32">
+    <path d="M0 68 70 98 132 52 184 85 272 62 364 107 428 68 480 68M0 215 68 180 132 208 196 160 272 194 364 156 428 194 480 215M0 388 52 338 152 362 208 310 290 349 376 305 439 346 480 388"/>
+    <path d="M70 98 68 180 132 52 196 160 184 85 272 194 364 107V156L428 68 428 194M0 282 68 180 52 338 132 208 152 362 196 160 208 310 272 194 290 349 364 156 376 305 428 194 439 346 480 282" opacity=".5"/>
+  </g>
+  <g stroke="white" stroke-opacity=".75">
+    <path d="M0 155C49 155 78 208 132 208S213 107 364 107C412 107 439 155 480 155"/>
+    <path d="M0 430Q78 430 152 362T290 349C363 410 389 430 480 430"/>
+  </g>
+  <g fill="white">
+    <circle cx="70" cy="98" r="3"/><circle cx="132" cy="52" r="2"/>
+    <circle cx="184" cy="85" r="2"/><circle cx="272" cy="62" r="3"/>
+    <circle cx="428" cy="68" r="3"/><circle cx="68" cy="180" r="3"/>
+    <circle cx="196" cy="160" r="3"/><circle cx="272" cy="194" r="2"/>
+    <circle cx="364" cy="156" r="2"/><circle cx="428" cy="194" r="3"/>
+    <circle cx="52" cy="338" r="3"/><circle cx="208" cy="310" r="3"/>
+    <circle cx="376" cy="305" r="2"/><circle cx="439" cy="346" r="3"/>
+  </g>
+  <use href="#node" x="132" y="208"/>
+  <use href="#node" x="364" y="107"/>
+  <use href="#node" x="152" y="362"/>
+  <use href="#node" x="290" y="349"/>
+</svg>
