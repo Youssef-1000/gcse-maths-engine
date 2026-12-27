@@ -193,6 +193,14 @@
   padding: 8px;
   font-weight: 690;
 }
+.rp-more {
+  font-weight: 720;
+  color: var(--teal);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-size: 15px;
+  min-height: 44px;
+}
 .rp-print {
   display: none;
 }
@@ -266,6 +274,16 @@
   .rp aside {
     display: block;
   }
+  .rp #other-topics[hidden] {
+    display: block !important;
+  }
+  .rp .rp-tags {
+    gap: 0;
+  }
+  .rp .rp-tags a {
+    padding: 3px 8px 3px 0;
+  }
+  .rp-more,
   .rp a svg,
   .rp .rp-banner:before,
   .rp .rp-progress progress {

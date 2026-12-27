@@ -1,3 +1,4 @@
+import { useState } from 'preact/hooks'
 import {
   ArrowLeft,
   ArrowRight,
@@ -22,6 +23,7 @@ import './scroll/plan.css'
 const title = (code: string) => gcseByCode.get(code)!.title
 export function RevisionPlan({ study }: { study: Study }) {
   const { book, temporary, save } = useBook()
+  const [showAll, setShowAll] = useState(false)
   const m = book.feed.model
   const { weak, strengths, check, emerging, level } = plan(m)
   const tier = (level ?? 1) > 1 ? 'Higher' : 'Foundation'
@@ -39,6 +41,9 @@ export function RevisionPlan({ study }: { study: Study }) {
   const options = [...check, ...emerging, ...strengths].filter(
     (code) => gcseByCode.get(code)!.grade <= maxGrade,
   )
+  // Prefer a matching paper when picking between provisional follow-ups.
+  const sameTier = (c: string) => catalogue.some((q) => q.topic === c && q.tier === tier)
+  options.sort((a, b) => Number(sameTier(b)) - Number(sameTier(a)))
   const tasks = Array.from(
     new Set([...ordered, ...(options.length ? options : [...check, ...emerging, ...strengths])]),
   )
@@ -72,6 +77,7 @@ export function RevisionPlan({ study }: { study: Study }) {
           action: 'Edexcel ' + q.session + ' · Paper ' + q.paper + ' · Q' + q.number,
           link: './past-papers/edexcel/' + q.id + '/',
           detail:
+            (q.tier === tier ? '' : q.tier + ' paper · ') +
             (q.paper[0] === '1' ? 'Non-calculator' : 'Calculator') +
             ' · Try the exam question before opening the worked solution.',
         },
@@ -259,10 +265,19 @@ export function RevisionPlan({ study }: { study: Study }) {
               <>
                 {list(extra.slice(0, 5))}
                 {extra.length > 5 && (
-                  <details>
-                    <summary>See {extra.length - 5} more</summary>
-                    {list(extra.slice(5))}
-                  </details>
+                  <>
+                    <button
+                      class="rp-more"
+                      aria-controls="other-topics"
+                      aria-expanded={showAll}
+                      onClick={() => setShowAll(!showAll)}
+                    >
+                      {showAll ? 'Show fewer topics' : 'See ' + (extra.length - 5) + ' more'}
+                    </button>
+                    <div id="other-topics" hidden={!showAll}>
+                      {list(extra.slice(5))}
+                    </div>
+                  </>
                 )}
               </>
             ) : (
