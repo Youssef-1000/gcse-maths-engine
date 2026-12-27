@@ -1,6 +1,11 @@
+import { june2025 } from './workings/june-2025.ts'
+import { november2024 } from './workings/november-2024.ts'
+import { june2024 } from './workings/june-2024.ts'
+import { november2023 } from './workings/november-2023.ts'
+import { june2023 } from './workings/june-2023.ts'
 import type { questionTopics } from './question-topics.ts'
 import { juneWorkings } from './june-2025-workings.ts'
-import { edexcelPapers } from './edexcel.ts'
+export { questionSource } from './question-source.ts'
 
 // Pearson hosts each original question. Only the worked explanations are local.
 type Entry = [
@@ -1017,8 +1022,16 @@ const entries: Entry[] = [
 
 const originals = entries.map(([topic, session, paper, number, pages, first, second, answer]) =>
   ({ topic, session, paper, number, pages, steps: [first, second], answer, hint: undefined }))
-const additions = juneWorkings.map(([paper, number, pages, topic, hint, steps, answer]) =>
-  ({ topic, session: 'June 2025' as const, paper, number, pages, steps, answer, hint }))
+const reviewed = {
+  'June 2025': [...juneWorkings, ...june2025],
+  'November 2024': november2024,
+  'June 2024': june2024,
+  'November 2023': november2023,
+  'June 2023': june2023,
+}
+const additions = (Object.keys(reviewed) as (keyof typeof reviewed)[]).flatMap((session) =>
+  reviewed[session].map(([paper, number, pages, topic, hint, steps, answer]) =>
+    ({ topic, session, paper, number, pages, steps, answer, hint })))
 
 export const topicExercises = [...originals, ...additions].map(
   ({ topic, session, paper, number, pages, steps, answer, hint }) => ({
@@ -1037,8 +1050,3 @@ export const topicExercises = [...originals, ...additions].map(
 )
 
 export type TopicExercise = (typeof topicExercises)[number]
-
-export function questionSource(q: TopicExercise) {
-  const { paper } = edexcelPapers(q.session, q.tier)[Number(q.paper[0]) - 1]
-  return paper + '#page=' + q.firstPage + '&view=Fit'
-}

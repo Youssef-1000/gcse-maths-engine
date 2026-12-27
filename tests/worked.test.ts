@@ -22,10 +22,11 @@ test('match the two catalogues independently by printed reference, page and stab
     return true
   })
   assert.equal(pool.length, 636)
-  assert.equal(matches.length, 192)
+  assert.equal(matches.length, 636)
   assert.equal(topicExercises.length - matches.length, 13)
   const q = pool.find((q) => q.id === 'june-2025-3h-22')!
   const original = solutionFor(q)!
+  assert.ok('answer' in original)
   for (const change of [
     { id: 'invalid' }, { firstPage: 20 }, { session: 'June 2024' as const },
     { tier: 'Foundation' as const }, { paper: '2H' as const }, { topic: '1.1' }, { number: 21 },

@@ -1,13 +1,13 @@
 import { ExamSketch } from './ExamSketch'
-import type { TopicExercise } from './topic-exercises'
+import type { Explanation } from './exercise-catalogue'
 
-export function WorkingSteps({ solution }: { solution: TopicExercise }) {
+export function WorkingSteps({ id, solution }: { id: string; solution: Explanation }) {
   return (
     <>
       <ol>
         {solution.steps.map((step) => <li key={step}>{step}</li>)}
       </ol>
-      <ExamSketch id={solution.id} />
+      <ExamSketch id={id} />
     </>
   )
 }

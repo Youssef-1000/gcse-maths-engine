@@ -1,5 +1,7 @@
 # Revision audit and technical handover
 
+> This is the earlier audit. The [worked solutions handover](complete-solutions.md) records the subsequent review of all 444 gaps.
+
 Compared with `33c6fd7` on main, after the cleanup and mobile loading changes. Measurements use Node 24 and the production GitHub Pages build. The site remains static, free and independent. No change to the domain, deployment workflow, analytics, licences or dependencies.
 
 ## Review the two student journeys

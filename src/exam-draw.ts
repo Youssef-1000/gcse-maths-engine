@@ -36,6 +36,12 @@ export function examQuestions() {
 
 export type ExamQuestion = ReturnType<typeof examQuestions>[number]
 
+// Pearson reused this calculator task across tiers. Keep both source links,
+// but treat it as one task when changing grades or rerolling.
+function task(q: ExamQuestion) {
+  return q.id === 'november-2024-3h-7' ? 'november-2024-3f-23' : q.id
+}
+
 // Draw without replacement. At the start of a fresh cycle, avoid repeating
 // the last question from the previous cycle.
 export function drawQuestion(
@@ -47,9 +53,10 @@ export function drawQuestion(
   previous = seen.at(-1),
 ) {
   const eligible = pool.filter((q) => (grade ? q.grade === grade : gradeLevel(q.grade) === level))
-  const used = new Set(seen.map((q) => q.id))
-  const unused = eligible.filter((q) => !used.has(q.id))
-  const choices = (unused.length ? unused : eligible).filter((q) => q.id !== previous?.id)
+  const used = new Set(seen.map(task))
+  const available = eligible.filter((q) => !previous || task(q) !== task(previous))
+  const unused = available.filter((q) => !used.has(task(q)))
+  const choices = unused.length ? unused : available
   const current = choices[Math.floor(random() * choices.length)] ?? eligible[0]
   if (!current) throw Error('No questions for this grade')
   return { grade, current, seen: unused.length ? [...seen, current] : [current] }
