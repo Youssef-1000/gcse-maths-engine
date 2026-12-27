@@ -18,7 +18,7 @@ const sections = {
   plan: [
     'scroll-revision/plan/',
     'My revision plan – Scroll Revision',
-    'Turn your Scroll Revision answers into a personal checklist of GCSE maths topics, exam questions and revision resources.',
+    'Turn your Scroll Revision answers into personalised topic recommendations, exam questions and worked solutions.',
   ],
   connections: [
     'connections/',

@@ -5,9 +5,7 @@
 .rp-menu,
 .rp-menu a,
 .rp-menu button,
-.rp-progress,
 .rp-heading,
-.rp-heading span,
 .rp-tags,
 .rp aside h3 {
   display: flex;
@@ -64,24 +62,6 @@
   font-size: 12px;
   color: #89f8d6;
 }
-.rp-progress {
-  margin-top: 21px;
-  font-size: 14px;
-}
-.rp-progress progress {
-  width: 55%;
-  border: 0;
-  border-radius: 6px;
-  overflow: hidden;
-  height: 8px;
-  background: #425574;
-}
-.rp-progress progress::-webkit-progress-bar {
-  background: #425574;
-}
-.rp-progress progress::-webkit-progress-value {
-  background: #80efd0;
-}
 .rp-columns {
   display: grid;
   grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
@@ -90,10 +70,6 @@
 }
 .rp-heading {
   margin-bottom: 19px;
-}
-.rp-heading span {
-  font-size: 14px;
-  color: var(--body);
 }
 .rp h2 {
   font-size: 26px;
@@ -129,41 +105,50 @@
 .rp-card > p {
   margin-bottom: 15px;
 }
-.rp-step {
-  display: grid;
-  grid-template-columns: 24px minmax(0, 1fr) auto;
-  gap: 12px;
-  align-items: start;
-  padding-top: 16px;
-  border-top: 1px solid var(--line);
-  margin-top: 17px;
+.rp-hint {
+  background: var(--canvas);
+  padding: 15px;
+  border-radius: 14px;
+  margin: 14px 0;
 }
-.rp-step input {
-  min-height: 0;
-  padding: 0;
-  width: 23px;
-  height: 23px;
-  margin: 1px 0;
-  accent-color: var(--teal);
-  cursor: pointer;
-}
-.rp-step:has(:checked) > div > a {
-  text-decoration: line-through;
-}
-.rp-step a {
+.rp-hint a,
+.rp-resources a {
   color: var(--teal);
-  font-weight: 730;
+  font-weight: 740;
+  font-size: 15px;
+}
+.rp-hint a {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-.rp-step p {
+.rp-hint a + p {
   margin-top: 5px;
 }
-.rp-step small {
-  font-size: 13px;
+.rp-resources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.rp-resources a {
+  padding: 11px 12px;
+  background: var(--light);
+  border-radius: 12px;
+  flex: auto;
+  text-align: center;
+}
+.rp-resources a:last-child {
+  flex-basis: 100%;
+  text-align: left;
+}
+.rp-resources a:hover {
+  text-decoration: underline;
+}
+.rp-resources small {
+  display: block;
+  margin-top: 5px;
   color: var(--body);
-  font-weight: 700;
-  padding-top: 4px;
+  font-weight: 560;
+  font-size: 13px;
 }
 .rp aside h3 {
   font-size: 18px;
@@ -237,18 +222,9 @@
     mask-image: linear-gradient(0deg, black, transparent 35%);
     background-size: auto 65%;
   }
-  .rp-progress {
-    font-size: 13px;
-  }
   .rp h2,
   .rp-card h3 {
     font-size: 21px;
-  }
-  .rp-step {
-    gap: 9px;
-  }
-  .rp-heading span {
-    font-size: 13px;
   }
 }
 @media print {
@@ -285,14 +261,8 @@
   }
   .rp-more,
   .rp a svg,
-  .rp .rp-banner:before,
-  .rp .rp-progress progress {
+  .rp .rp-banner:before {
     display: none !important;
-  }
-  .rp .rp-step input {
-    min-height: 0;
-    border-radius: 2px;
-    box-sizing: border-box;
   }
   .rp .rp-card,
   .rp-banner {
@@ -306,7 +276,6 @@
   }
   .rp p,
   .rp small,
-  .rp .rp-step p,
   .rp .rp-card p,
   .rp a,
   .rp-banner p,
@@ -320,24 +289,18 @@
     font-size: 14pt;
     margin: 3px 0;
   }
-  .rp .rp-step {
-    margin: 6px 0 0;
-    padding-top: 5px;
+  .rp-hint,
+  .rp-resources a {
+    padding: 4px;
+    margin: 3px 0;
+    text-align: left;
+    text-decoration: underline;
+  }
+  .rp-hint {
+    text-decoration: none;
   }
   .rp-print {
     display: block;
     font-size: 9pt;
-  }
-  .rp-step input {
-    appearance: none;
-    border: 1px solid;
-    width: 16px;
-    height: 16px;
-  }
-  .rp-step input:checked:after {
-    content: '✓';
-    display: block;
-    text-align: center;
-    line-height: 14px;
   }
 }

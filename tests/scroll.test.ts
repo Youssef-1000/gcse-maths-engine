@@ -170,13 +170,14 @@ test('GCSE topics, marking, distractors and 91,136 reproducible question instanc
   assert.ok(distinct.size > 14000)
 })
 test('Recall has valid tiers, exact values, equivalent notation and no duplicate answers', () => {
-  assert.equal(facts.length, 80)
-  assert.equal(facts.filter((f) => !f.higher).length, 56)
+  assert.equal(facts.length, 90)
+  assert.equal(facts.filter((f) => !f.higher).length, 64)
   assert.equal(new Set(facts.map((f) => f.id)).size, facts.length)
   for (const f of facts) {
     assert.ok(f.reason && gcseByCode.has(f.code))
     if (!f.higher) assert.ok(gcseByCode.get(f.code)!.grade <= 5)
-    if (f.pieces) assert.equal(f.pieces.join(' '), f.answer)
+    if (f.flash) assert.ok(f.answer && !f.options && !f.pieces)
+    else if (f.pieces) assert.equal(f.pieces.join(' '), f.answer)
     else assert.equal(check(f, f.answer), 'correct')
     if (f.options) assert.equal(new Set(f.options).size, 4)
     const trig = f.id.match(/^(sin|cos|tan)(\d+)$/)
@@ -192,11 +193,30 @@ test('Recall has valid tiers, exact values, equivalent notation and no duplicate
       assert.ok(Math.abs(expected - (value[f.answer] ?? Number(f.answer))) < 1e-8)
     }
   }
-  const disc = facts.find((f) => f.id === 'disc')!
-  assert.equal(check(disc, 'pi * r^2'), 'correct')
-  assert.equal(check(disc, 'r²π'), 'correct')
-  assert.equal(check(disc, 'πr'), 'wrong')
-  assert.equal(check(disc, '*πr²'), 'invalid')
+  for (const excluded of [
+    'disc',
+    'rim',
+    'trapezium',
+    'circumference',
+    'hypotenuse',
+    'union',
+    'quad',
+    'conditional',
+    'sine',
+    'cosine',
+    'sin-area',
+    'ratio-sin',
+    'ratio-cos',
+    'ratio-tan',
+    'prism',
+    'compound',
+  ])
+    assert.ok(!facts.some((f) => f.id === excluded))
+  const triangle = facts.find((f) => f.id === 'triangle')!
+  for (const v of ['0.5bh', '½ × b × h', 'b × h ÷ 2', 'hb/2'])
+    assert.equal(check(triangle, v), 'correct')
+  assert.equal(check(triangle, 'bh'), 'wrong')
+  assert.equal(check(triangle, '*bh'), 'invalid')
 })
 test('no guessing a level from a short session, skips and isolated misses', () => {
   let m = empty()

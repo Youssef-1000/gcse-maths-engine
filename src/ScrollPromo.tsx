@@ -38,9 +38,9 @@ export function ScrollPromo() {
           <div>
             <small>My plan</small>
             <strong>Ready for the desk</strong>
-            <em>✓ Gradients</em>
-            <em>○ Expanding</em>
-            <em>○ Exam question</em>
+            <em>Gradients</em>
+            <em>Expanding</em>
+            <em>Exam questions</em>
           </div>
         </div>
         <span class="sr-lift">↑</span>
