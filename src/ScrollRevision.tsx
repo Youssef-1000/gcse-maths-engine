@@ -305,7 +305,7 @@ export function ScrollRevision({ recall, board }: { recall: boolean; board: Exam
   const picking = recall && (choose || !book.tier)
   const [bad, setBad] = useState(false)
   const [remember, setRemember] = useState(false)
-  const start = useRef<{ x: number; y: number; bottom: boolean; top: boolean } | null>(null)
+  const start = useRef<{ x: number; y: number; time: number; bottom: boolean; top: boolean } | null>(null)
   const panel = useRef<HTMLDivElement>(null)
   const next = useRef<HTMLButtonElement>(null)
   const d = current ?? draw(model, track, book.salt, Date.now(), prerequisites)
@@ -322,11 +322,6 @@ export function ScrollRevision({ recall, board }: { recall: boolean; board: Exam
   const id = [book.salt, track, d.id, d.seed, back].join('-')
   // Keep an in-progress answer when briefly looking back.
   const draft = useRef<{ seed: number; text: string } | null>(null)
-  const mood = recall
-    ? track === 'Higher'
-      ? 2
-      : 1
-    : Math.min(3, Math.floor((item!.difficulty - 1) / 2.25))
   const flash = fact?.flash
   const fraction = !options && !fact?.accept && !fact?.pieces && !flash && !card.answer.includes('n')
   const clear = () => {
@@ -398,9 +393,14 @@ export function ScrollRevision({ recall, board }: { recall: boolean; board: Exam
     clear()
     requestAnimationFrame(() => panel.current?.focus({ preventScroll: true }))
   }
+  function releaseDrag() {
+    start.current = null
+    panel.current?.style.removeProperty('transition')
+    panel.current?.style.removeProperty('translate')
+  }
   return (
     <div
-      class={'sr-app sr-scene' + mood}
+      class="sr-app"
       onKeyDown={(e) => {
         if (picking || (e.target as Element).closest('dialog')) return
         if (e.key === 'PageUp' || e.key === 'PageDown') {
@@ -409,7 +409,7 @@ export function ScrollRevision({ recall, board }: { recall: boolean; board: Exam
         }
       }}
     >
-      <div class="sr-horizon" key={mood} aria-hidden="true" />
+      <div class="sr-horizon" aria-hidden="true" />
       <div class="sr-bar">
         <a href={href('home')} aria-label="SpawnPoint Maths home">
           <img alt="" src={logo} />
@@ -444,9 +444,11 @@ export function ScrollRevision({ recall, board }: { recall: boolean; board: Exam
         onTouchStart={(e) => {
           const t = e.touches[0],
             el = e.currentTarget
+          releaseDrag()
           start.current =
-            e.touches.length === 1 && !(e.target as Element).closest('input,dialog,[draggable=true]')
+            !picking && e.touches.length === 1 && !(e.target as Element).closest('input,dialog,[draggable=true]')
               ? {
+                  time: e.timeStamp,
                   x: t.clientX,
                   y: t.clientY,
                   top: el.scrollTop <= 2,
@@ -454,19 +456,34 @@ export function ScrollRevision({ recall, board }: { recall: boolean; board: Exam
                 }
               : null
         }}
-        onTouchCancel={() => {
-          start.current = null
+        onTouchMove={(e) => {
+          const s = start.current
+          const t = e.touches[0]
+          const card = panel.current
+          if (!s || !card || !t) return
+          const dy = s.y - t.clientY
+          if (Math.abs(t.clientX - s.x) > Math.max(12, Math.abs(dy))) return releaseDrag()
+          // Leave native scrolling alone unless the gesture began at the relevant edge.
+          const allowed = dy > 0 ? s.bottom : s.top && back < history.length
+          const offset = allowed ? -96 * Math.tanh(dy / 140) : 0
+          card.style.transition = 'none'
+          card.style.translate = '0 ' + offset + 'px'
         }}
+        onTouchCancel={releaseDrag}
         onTouchEnd={(e) => {
-          const s = start.current,
-            t = e.changedTouches[0]
-          start.current = null
+          const s = start.current
+          const t = e.changedTouches[0]
+          releaseDrag()
           if (!s || !t) return
           const dy = s.y - t.clientY
-          if (Math.abs(dy) > 68 && Math.abs(dy) > Math.abs(s.x - t.clientX) * 1.6) {
-            if (dy > 0 && s.bottom) move(1)
-            if (dy < 0 && s.top) move(-1)
-          }
+          const distance = Math.abs(dy)
+          const duration = Math.max(1, e.timeStamp - s.time)
+          const threshold = Math.min(72, Math.max(48, e.currentTarget.clientHeight * 0.12))
+          const flick = distance >= 30 && distance / duration >= 0.45
+          if (distance <= Math.abs(s.x - t.clientX) * 1.4 || (!flick && distance < threshold)) return
+          if (dy > 0 ? !s.bottom : !s.top || back === history.length) return
+          if (e.cancelable) e.preventDefault()
+          move(dy > 0 ? 1 : -1)
         }}
         onWheel={(e) => {
           if (e.ctrlKey || picking || (e.target as Element).closest('dialog')) return
@@ -659,9 +676,6 @@ export function ScrollRevision({ recall, board }: { recall: boolean; board: Exam
                       <b>{topic}</b> is worth another look. It’s in your plan with a starting point.
                     </p>
                   )}
-                  {!recall && !weak && !back && model.count % 9 === 0 && (
-                    <p>Each answer helps SpawnPoint refine your revision plan.</p>
-                  )}
                   {fact && <Sheet board={board} tier={track} />}
                 </div>
               ) : (
@@ -709,7 +723,7 @@ export function ScrollRevision({ recall, board }: { recall: boolean; board: Exam
         <a class="sr-planlink" href={href('plan')}>
           <Map size={22} />
           <span>
-            Ready to sit down and revise?<small>Open my revision plan</small>
+            My revision plan
           </span>
           <ArrowUpRight size={18} />
         </a>

@@ -91,6 +91,7 @@ export type Section = keyof typeof sections
 
 // Shared by the browser loader and the static-page preload generator.
 const activities = {
+  dashboard: 'Learning',
   scroll: 'ScrollRevision',
   recall: 'ScrollRevision',
   plan: 'RevisionPlan',
@@ -108,7 +109,7 @@ const activities = {
   diagnostic: 'Quiz',
   boundaries: 'Boundaries',
   spicy: 'Spicy',
-} as const satisfies Record<Exclude<Section, 'home' | 'dashboard'> | 'topic' | 'question', string>
+} as const satisfies Record<Exclude<Section, 'home'> | 'topic' | 'question', string>
 
 export function activityFor(key: string) {
   return Object.hasOwn(activities, key) ? activities[key as keyof typeof activities] : undefined

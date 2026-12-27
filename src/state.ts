@@ -1,10 +1,11 @@
-import { useState } from 'preact/hooks'
+import { currentEstimate, subscribe } from './scroll/sync'
+import { useEffect, useState } from 'preact/hooks'
 import type { Level } from '../engine/index.ts'
 import { boardNames, type ExamBoard } from './timetables'
 
 // Preserve totals saved by versions that offered on-site practice.
 type Progress = { attempted: number; correct: number }
-type State = { level: Level | null; progress: Progress[]; board: ExamBoard }
+type State = { diagnostic?: Level; level: Level | null; progress: Progress[]; board: ExamBoard }
 const storageKey = 'spawnpointmaths.v1'
 
 function load(): State {
@@ -30,6 +31,7 @@ function load(): State {
     )
       return {
         level: saved.level,
+        diagnostic: saved.diagnostic !== undefined && [0, 1, 2, 3].includes(saved.diagnostic) ? saved.diagnostic : undefined,
         progress: saved.progress,
         board: typeof saved.board === 'string' && Object.hasOwn(boardNames, saved.board) ? saved.board : initial.board,
       }
@@ -42,7 +44,19 @@ function load(): State {
 export function useStudy() {
   const [state, setState] = useState(load)
   const [temporary, setTemporary] = useState(false)
-  const level = state.level ?? 0
+  const [estimated, setEstimated] = useState(currentEstimate)
+  useEffect(() => {
+    const reload = (e: StorageEvent) => {
+      if (!e.key || e.key === storageKey) setState(load())
+    }
+    window.addEventListener('storage', reload)
+    const stop = subscribe(setEstimated)
+    return () => {
+      stop()
+      window.removeEventListener('storage', reload)
+    }
+  }, [])
+  const level = state.level ?? estimated ?? state.diagnostic ?? 0
   function save(next: State) {
     setState(next)
     try {
@@ -55,7 +69,11 @@ export function useStudy() {
     level,
     board: state.board,
     setBoard: (board: ExamBoard) => save({ ...state, board }),
-    chosen: state.level !== null,
+    chosen: state.level !== null || estimated !== undefined || state.diagnostic !== undefined,
+    suggest: (diagnostic: Level) => save({ ...state, diagnostic }),
+    automatic: state.level === null,
+    estimated,
+    followEstimate: () => save({ ...state, level: null }),
     temporary,
     select: (level: Level) => save({ ...state, level }),
   }

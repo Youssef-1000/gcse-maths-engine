@@ -26,7 +26,8 @@ export function RevisionPlan({ study }: { study: Study }) {
   const [showAll, setShowAll] = useState(false)
   const m = book.feed.model
   const { weak, strengths, check, emerging, level } = plan(m)
-  const tier = (level ?? 1) > 1 ? 'Higher' : 'Foundation'
+  const practice = study.chosen ? study.level : 1
+  const tier = practice > 1 ? 'Higher' : 'Foundation'
   const ordered: string[] = []
   function prioritise(c: string) {
     if (ordered.includes(c)) return
@@ -37,7 +38,7 @@ export function RevisionPlan({ study }: { study: Study }) {
   weak.forEach(prioritise)
   // A harder probe can flag something to assess without displacing a
   // suitable written task. Keep every probe visible under the evidence list.
-  const maxGrade = [3, 5, 7, 9][level ?? 1]
+  const maxGrade = [3, 5, 7, 9][practice]
   const options = [...check, ...emerging, ...strengths].filter(
     (code) => gcseByCode.get(code)!.grade <= maxGrade,
   )
@@ -178,12 +179,14 @@ export function RevisionPlan({ study }: { study: Study }) {
             <h2>{level !== undefined ? levels[level].name : 'Still exploring'}</h2>
             <p>
               {level !== undefined
-                ? 'Use this as a guide for choosing practice. You can always change level. It doesn’t predict your GCSE grade.'
+                ? study.automatic
+                  ? 'Your practice level updates automatically. Choose a level to keep it fixed.'
+                  : `Your practice level is set to ${levels[study.level].name}. Switch to Auto to follow this estimate.`
                 : 'We’ll suggest a level after at least 12 answers across different topics. Multiple-choice answers need more checks.'}
             </p>
             {level !== undefined && (
-              <a class="button" href={href('dashboard')} onClick={() => study.select(level)}>
-                Use {levels[level].name} <ArrowRight size={17} />
+              <a class="button" href={href('dashboard')} onClick={study.followEstimate}>
+                {study.automatic ? 'Open dashboard' : 'Switch to Auto'} <ArrowRight size={17} />
               </a>
             )}
           </div>

@@ -17,8 +17,9 @@ export function Reset({ reset, compact = false }: { reset: () => void; compact?:
       </button>
       <Modal title="Start fresh?" dialogRef={dialog}>
         <p>
-          This clears your Scroll Revision answers, personalised plan and both Formula Recall histories
-          on this browser. Your exam board, site level and daily games stay as they are.
+          This clears your Scroll Revision answers, personalised plan, both Formula Recall histories
+          and automatic level estimate on this browser. Your exam board, manually chosen level and
+          daily games stay as they are.
         </p>
         <div class="sr-reset">
           <button onClick={() => dialog.current?.close()}>Cancel</button>

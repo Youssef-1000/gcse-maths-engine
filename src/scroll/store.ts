@@ -1,3 +1,4 @@
+import { storageKey, publishBook } from './sync.ts'
 import { useState, useEffect } from 'preact/hooks'
 import { bank } from '../../engine/scroll/bank.ts'
 import { facts } from '../../engine/scroll/recall.ts'
@@ -8,7 +9,7 @@ export type Book = Record<Track, Session> & {
   salt: number
   tier?: Exclude<Track, 'feed'>
 }
-export const storageKey = 'spawnpointmaths.scroll.v1'
+export { storageKey }
 const fresh = (): Book => ({
   salt: Math.ceil(Math.random() * 2 ** 30),
   feed: { model: empty() },
@@ -90,6 +91,7 @@ export function useBook() {
       memory = raw
       temporary = true
     }
+    publishBook(book)
     set({ book, temporary, raw })
   }
   return { ...state, save, reset: () => save(fresh()) }

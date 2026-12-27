@@ -9,7 +9,6 @@ import { currentRoute, followLink, navigate, updateHead } from './navigation'
 import type { Level } from '../engine/index.ts'
 import { levels } from './levels'
 import { useStudy, type Study } from './state'
-import { Dashboard } from './Learning'
 import { prepareView, views } from './views'
 import type { ExamBoard } from './timetables'
 import './topics.css'
@@ -124,7 +123,7 @@ function StudyPage({ page, slug, booklet, study }: StudyPageProps) {
   if (page === 'forge' && views.EquationForge) return <views.EquationForge />
   const { level, select, board } = study
   const {
-    Websites, Daily, Boundaries, Papers, RandomExam, Spicy, Quiz: Diagnostic, Topics, TopicPage, TopicQuestion, directory,
+    Learning: Dashboard, Websites, Daily, Boundaries, Papers, RandomExam, Spicy, Quiz: Diagnostic, Topics, TopicPage, TopicQuestion, directory,
   } = views
   const topic = page === 'topic' ? directory?.topicByCode(slug) : undefined
   const international = directory?.internationalByCode.get(slug)
@@ -159,9 +158,16 @@ function StudyPage({ page, slug, booklet, study }: StudyPageProps) {
           <label class={'picker tone' + level}>
             <select
               aria-label="Practice level"
-              value={level}
-              onChange={(e) => select(Number(e.currentTarget.value) as Level)}
+              value={study.automatic && study.estimated !== undefined ? 'auto' : level}
+              onChange={(e) => {
+                const value = e.currentTarget.value
+                if (value === 'auto') study.followEstimate()
+                else select(Number(value) as Level)
+              }}
             >
+              {study.estimated !== undefined && (
+                <option value="auto">Auto · {levels[study.estimated].name}</option>
+              )}
               {levels.map(({ name }, i) => (
                 <option key={name} value={i}>
                   {name}
@@ -176,7 +182,7 @@ function StudyPage({ page, slug, booklet, study }: StudyPageProps) {
         <p role="status">Browser storage unavailable. Your choices will last for this visit.</p>
       )}
       {page === 'websites' && Websites && <Websites />}
-      {page === 'dashboard' && <Dashboard level={level} board={board} />}
+      {page === 'dashboard' && Dashboard && <Dashboard level={level} board={board} />}
       {page === 'boundaries' && Boundaries && (
         <Boundaries defaultBoard={board} defaultTier={level >= 2 ? 'Higher' : 'Foundation'} />
       )}
