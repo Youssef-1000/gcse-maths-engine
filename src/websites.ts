@@ -19,7 +19,7 @@ type Website = {
 // Editorial order. Pull URLs and review status from the same registry as the activities.
 const directory: Website[] = [
   {
-    provider: 'Maths Genie', destination: 'booklets', action: 'Browse GCSE topics',
+    provider: 'Maths Genie', destination: 'booklets', action: 'GCSE topics',
     course: 'GCSE grades 1–9 · Edexcel iGCSE A', icon: 'book', tone: 0,
     description: 'Choose a topic at your grade, try a booklet of exam questions, then compare your method with the worked solutions.',
     categories: ['Topic questions', 'Worked solutions', 'Past papers', 'iGCSE'],

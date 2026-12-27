@@ -8,7 +8,6 @@ import { genieTopics } from '../src/maths-genie.ts'
 import { igcseTopics } from '../src/igcse-topics.ts'
 import { resources } from '../src/resources.ts'
 import { spicyQuestions } from '../src/spicy-questions.ts'
-import { genieIndex, pmtIndex } from '../src/model-answers.ts'
 import { diagnostic, challenges } from '../engine/index.ts'
 
 // Count canonical destinations, not repeated rows, PDF fragments or generated exercises.
@@ -31,8 +30,6 @@ function add(url?: string) {
   hosts.set(hostname, (hosts.get(hostname) ?? 0) + 1)
 }
 for (const entry of resources) add(entry.url)
-add(genieIndex)
-add(pmtIndex)
 for (const { paper, scheme, answer } of papers) {
   add(paper)
   add(scheme)

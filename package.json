@@ -13,7 +13,9 @@
     "preview": "vite preview",
     "test": "node --test tests/*.test.ts",
     "test:browser": "playwright test",
-    "check:links": "node scripts/check-links.ts"
+    "check:links": "node scripts/check-links.ts",
+    "report:solutions": "node scripts/solution-coverage.ts",
+    "report:resources": "node scripts/inventory.ts"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "^5.3.1",

@@ -1,4 +1,5 @@
 import type { questionTopics } from './question-topics.ts'
+import { juneWorkings } from './june-2025-workings.ts'
 import { edexcelPapers } from './edexcel.ts'
 
 // Pearson hosts each original question. Only the worked explanations are local.
@@ -996,8 +997,8 @@ const entries: Entry[] = [
   ],
   [
     '8.9', 'June 2025', '3H', 22, 21,
-    'The tangent has gradient 3/2. The perpendicular radius through the origin has equation y = −2x/3.',
-    'Substitute to get 3x + 4x/3 = 52, so 13x = 156. Then x = 12 and y = −8.',
+    'Rearrange the tangent into y = (3/2)x − 26. The radius meets the tangent at a right angle, so its gradient is the negative reciprocal, −2/3. It passes through the origin, giving y = −2x/3.',
+    'Substitute into the tangent to get 3x + 4x/3 = 52. Multiply by 3 to get 13x = 156. Divide by 13, then use y = −2x/3 to find the second coordinate.',
     '(12, −8)',
   ],
   [
@@ -1014,8 +1015,13 @@ const entries: Entry[] = [
   ],
 ]
 
-export const topicExercises = entries.map(
-  ([topic, session, paper, number, pages, first, second, answer]) => ({
+const originals = entries.map(([topic, session, paper, number, pages, first, second, answer]) =>
+  ({ topic, session, paper, number, pages, steps: [first, second], answer, hint: undefined }))
+const additions = juneWorkings.map(([paper, number, pages, topic, hint, steps, answer]) =>
+  ({ topic, session: 'June 2025' as const, paper, number, pages, steps, answer, hint }))
+
+export const topicExercises = [...originals, ...additions].map(
+  ({ topic, session, paper, number, pages, steps, answer, hint }) => ({
     id: (session.replace(' ', '-') + '-' + paper + '-' + number).toLowerCase(),
     topic,
     session,
@@ -1024,7 +1030,8 @@ export const topicExercises = entries.map(
     number,
     firstPage: Array.isArray(pages) ? pages[0] : pages,
     lastPage: Array.isArray(pages) ? pages[1] : pages,
-    steps: [first, second],
+    hint,
+    steps,
     answer,
   }),
 )
