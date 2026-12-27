@@ -1,3 +1,4 @@
+import { ThemeButton } from './SiteControls'
 import { X } from 'lucide-preact'
 import type { ComponentChildren, RefObject } from 'preact'
 
@@ -19,9 +20,10 @@ export function Modal({
       }}
     >
       <div class="modal-body">
-        <div class="row">
+        <div class="row dialog-tools">
           <h2>{title}</h2>
-          <button class="icon" aria-label="Close" onClick={() => dialogRef.current?.close()}>
+          <ThemeButton className="icon dialog-theme" />
+          <button class="icon" autoFocus aria-label="Close" onClick={() => dialogRef.current?.close()}>
             <X />
           </button>
         </div>

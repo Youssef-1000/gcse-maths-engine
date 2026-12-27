@@ -17,6 +17,7 @@ export function followLink(e: MouseEvent) {
   if (!viewForPath(path)) return
   e.preventDefault()
   if (link.href !== location.href) navigate(link.href)
+  else if (link.closest('header')) window.scrollTo(0, 0)
 }
 
 // Resolve old bookmarks against the student's level once, without adding a Back step.

@@ -26,6 +26,7 @@
     <meta property="og:description" content="Why GCSE maths tutor Youssef Bentley built a free place to start revising." />
     <link rel="icon" href="../src/assets/mark.svg" type="image/svg+xml" />
     <script>
+      document.documentElement.dataset.theme = 'light'
       try {
         if (localStorage.getItem('spawnpointmaths.theme') === 'dark') {
           document.documentElement.dataset.theme = 'dark'
@@ -79,7 +80,10 @@
           <img src="../src/assets/mark.svg" alt="" />
           SpawnPoint <span>Maths</span>
         </a>
-        <a class="text-button" href="../">Home</a>
+        <div class="header-tools">
+          <a class="text-button" href="../">Home</a>
+          <span id="profile-theme"></span>
+        </div>
       </div>
     </header>
     <main>
@@ -136,9 +140,6 @@
         <a href="../">Back to GCSE maths revision</a>
       </div>
     </footer>
-    <script>
-      document.querySelector('meta[name="theme-color"]').content =
-        getComputedStyle(document.documentElement).getPropertyValue('--page').trim()
-    </script>
+    <script type="module" src="../src/profile-theme.tsx"></script>
   </body>
 </html>

@@ -4,8 +4,7 @@ import { mark } from '../engine/gauntlet/mark'
 import { dailyQuestions } from '../engine/gauntlet/questions'
 import { BetaVote } from './BetaVote'
 import { Modal } from './Modal'
-import { href } from './sections'
-import markIcon from './assets/mark.svg'
+import { HomeLink, ThemeButton } from './SiteControls'
 import crown from './assets/gauntlet.svg'
 import { Arena, type Phase } from './gauntlet/Arena'
 import { effects } from './gauntlet/audio'
@@ -177,9 +176,7 @@ function DailyGame({ date }: { date: string }) {
       <Arena grade={scene} motion={prefs.motion} last={last} won={won && phase !== 'hit'} lost={finished && !won} phase={phase} />
       <div class="g-shade" />
       <div class="g-top">
-        <a class="g-home" href={href('home')} aria-label="SpawnPoint Maths home">
-          <img width="35" height="38" alt="" src={markIcon} /><span>SpawnPoint <b>Maths</b></span>
-        </a>
+        <HomeLink />
         <BetaVote compact />
         <div class="g-meta">
           <b>Daily #{challengeNumber(date)}</b>
@@ -195,6 +192,7 @@ function DailyGame({ date }: { date: string }) {
           })}
         </div>
         <div class="g-controls">
+          <ThemeButton className="g-icon" />
           <button class="g-icon" onClick={() => toggle('sound')} aria-label="Sound" title="Sound" aria-pressed={prefs.sound}>
             {prefs.sound ? <Volume2 /> : <VolumeX />}
           </button>

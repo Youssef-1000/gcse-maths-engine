@@ -1,7 +1,8 @@
+import { initTheme, ThemeButton } from './SiteControls'
 import { href, type Section } from './sections'
 import { render } from 'preact'
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
-import { ChevronDown, LayoutDashboard, Menu, Moon, Search, Sun, X } from 'lucide-preact'
+import { ChevronDown, LayoutDashboard, Menu, House, Search, X } from 'lucide-preact'
 import mark from './assets/mark.svg'
 import { BoardPicker } from './ExamCountdown'
 import { Home } from './Home'
@@ -18,43 +19,20 @@ import './study.css'
 import './questions.css'
 import './dark.css'
 
-function ThemeButton() {
-  const root = document.documentElement
-  const [dark, setDark] = useState(root.dataset.theme === 'dark')
-
-  useLayoutEffect(() => {
-    root.dataset.theme = dark ? 'dark' : 'light'
-    const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')
-    if (meta) meta.content = getComputedStyle(root).getPropertyValue('--page').trim()
-  }, [dark])
-
-  const label = dark ? 'Switch to light mode' : 'Switch to dark mode'
-  function toggle() {
-    const choice = dark ? 'light' : 'dark'
-    setDark(!dark)
-    try {
-      localStorage.setItem('spawnpointmaths.theme', choice)
-    } catch {
-      // Keep the choice for this visit, including when the header remounts.
-    }
-  }
-
-  return (
-    <button class="icon theme" type="button" title={label} aria-label={label} onClick={toggle}>
-      {dark ? <Sun size={21} aria-hidden="true" /> : <Moon size={21} aria-hidden="true" />}
-    </button>
-  )
-}
+initTheme()
 
 function Header({ route, chosen }: { route: string; chosen: boolean }) {
   const [open, setOpen] = useState(false)
   const toggle = useRef<HTMLButtonElement>(null)
   const links: [Section, string][] = [
     ['home', 'Home'],
-    ...(chosen ? [['dashboard', 'Dashboard'] as [Section, string]] : []),
+    ...(chosen || route === 'dashboard' ? [['dashboard', 'Dashboard'] as [Section, string]] : []),
     ['topics', 'Topics'],
     ['exam', 'Exam papers'],
+    ['scroll', 'Scroll Revision'],
+    ['plan', 'Revision plan'],
   ]
+  const section = route === 'topic' || route === 'search' ? 'topics' : route === 'question' ? 'exam' : route
   return (
     <header
       onFocusOut={(e) => {
@@ -68,7 +46,13 @@ function Header({ route, chosen }: { route: string; chosen: boolean }) {
       }}
     >
       <div class="wrap topbar">
-        <a class="brand" href={href('home')}>
+        <a
+          class={route === 'home' ? 'brand' : 'brand return-home'}
+          href={href('home')}
+          aria-label="SpawnPoint Maths home"
+          title="Home"
+        >
+          {route !== 'home' && <House size={21} aria-hidden="true" />}
           <img src={mark} alt="" />
           SpawnPoint <span>Maths</span>
         </a>
@@ -84,7 +68,11 @@ function Header({ route, chosen }: { route: string; chosen: boolean }) {
         </button>
         <nav id="primary" aria-label="Main" class={open ? 'open' : ''} onClick={() => setOpen(false)}>
           {links.map(([key, name]) => (
-            <a key={key} href={href(key)} aria-current={route === key ? 'page' : undefined}>
+            <a
+              key={key}
+              href={href(key)}
+              aria-current={route === key ? 'page' : section === key ? 'location' : undefined}
+            >
               {name}
             </a>
           ))}

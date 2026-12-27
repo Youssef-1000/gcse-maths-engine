@@ -27,7 +27,7 @@ import type { ExamBoard } from './timetables'
 import { Diagram } from './gauntlet/Diagram'
 import { CopyLink } from './CopyLink'
 import { Modal } from './Modal'
-import logo from './assets/mark.svg'
+import { HomeLink, ThemeButton } from './SiteControls'
 import './scroll/feed.css'
 
 function Plot({ graph: g }: { graph: NonNullable<Card['graph']> }) {
@@ -411,9 +411,7 @@ export function ScrollRevision({ recall, board }: { recall: boolean; board: Exam
     >
       <div class="sr-aurora" aria-hidden="true" />
       <div class="sr-bar">
-        <a href={href('home')} aria-label="SpawnPoint Maths home">
-          <img alt="" src={logo} />
-        </a>
+        <HomeLink />
         <h1>
           Scroll <span>Revision</span>
         </h1>
@@ -426,6 +424,7 @@ export function ScrollRevision({ recall, board }: { recall: boolean; board: Exam
             reset()
           }}
         />
+        <ThemeButton className="sr-round" />
         <Invite />
       </div>
       <nav class="sr-tabs" aria-label="Revision feed">
