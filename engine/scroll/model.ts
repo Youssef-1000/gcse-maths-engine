@@ -12,7 +12,6 @@ type Signal = {
   due: number
   time: number
   misses: number
-  lastError: number
   run: number
 }
 type Rating = { value: number; weight: number }
@@ -95,7 +94,7 @@ export function observe(m: Model, track: Track, draw: Draw, hit: boolean | null,
   if (hit === null) return next
   const choice = item ? item.make(draw.seed).options : fact?.options
   const mass = choice && hit ? 0.55 : 1
-  const s = m.seen[key] ?? { attempts: 0, hits: 0, mass: 0, earned: 0, misses: 0, run: 0, lastError: 0 }
+  const s = m.seen[key] ?? { attempts: 0, hits: 0, mass: 0, earned: 0, misses: 0, run: 0 }
   const run = hit ? Math.max(1, s.run + 1) : Math.min(-1, s.run - 1)
   const interval = hit ? [0, 10, 24, 55, 100][Math.min(4, run)] : 4
   const days = hit ? [0, 1, 3, 7, 16][Math.min(4, run)] : 0.03
@@ -110,7 +109,6 @@ export function observe(m: Model, track: Track, draw: Draw, hit: boolean | null,
     last: next.turn,
     due: next.turn + interval,
     time: now + days * 86400000,
-    lastError: hit ? s.lastError : next.count,
   }
   next.seen = { ...m.seen, [key]: signal }
   if (item) {
@@ -153,6 +151,7 @@ export function draw(
         id: f.id,
         score:
           roll() +
+          (f.flash && m.turn % 2 === 0 ? 1.35 : 0) +
           (challenge === f.higher ? 0.9 : 0) +
           (!s ? 2 : due ? (s.run < 0 ? 4 : 1.6) : -0.8) -
           (last && facts.find((x) => x.id === last)?.code === f.code ? 1.5 : 0),

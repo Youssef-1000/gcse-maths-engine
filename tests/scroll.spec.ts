@@ -8,7 +8,6 @@ const book = (): Book => ({
   feed: { model: empty() },
   Higher: { model: empty() },
   Foundation: { model: empty() },
-  tasks: {},
 })
 async function seed(page: Page, b: Book) {
   await page.evaluate(([k, v]) => localStorage.setItem(k, v), [storageKey, JSON.stringify(b)])
@@ -72,7 +71,7 @@ test('Scroll Revision starts without setup, saves feedback, shares a clean link 
   await btn(page, 'Skip').click()
   expect((await read(page)).feed.model.count).toBe(2)
 })
-test('Scroll Revision evidence, exam links, PDF layout and completed tasks', async ({ page }) => {
+test('Scroll Revision evidence, exam links, PDF layout and topic suggestions', async ({ page }) => {
   const b = book()
   for (const [i, id] of [
     'equal',
@@ -104,19 +103,20 @@ test('Scroll Revision evidence, exam links, PDF layout and completed tasks', asy
   await expect(page.locator('.rp-level')).not.toContainText('Still exploring')
   await expect(page.locator('article').first()).toContainText('Percentage Change')
   await expect(page.locator('.rp-tags')).not.toHaveCount(0)
-  await expect(
-    page.locator('article').first().getByText('Try three Maths Genie questions'),
-  ).toHaveAttribute('href', /^https:.*mathsgenie/)
+  await expect(page.locator('article').first().getByText('Maths Genie questions')).toHaveAttribute(
+    'href',
+    /^https:.*mathsgenie/,
+  )
   const link = page
     .locator('article')
     .first()
     .getByRole('link', { name: /Edexcel/ })
   await expect(link).toHaveAttribute('href', /past-papers\/edexcel\//)
-  await page.getByRole('checkbox').first().check()
+  await expect(page.getByRole('checkbox')).toHaveCount(0)
   await page.reload()
-  await expect(page.getByRole('checkbox').first()).toBeChecked()
+  await expect(page.locator('.rp')).not.toContainText(/task|checklist/i)
   await accessible(page)
-  const more = page.locator('.rp-more')
+  const more = page.locator('[aria-controls=other-topics]')
   await expect(page.locator('#other-topics')).toBeHidden()
   await more.click()
   await expect(page.locator('#other-topics')).toBeVisible()
@@ -134,13 +134,13 @@ test('Scroll Revision recall tier, formula input, memory, component ordering and
   page,
 }) => {
   const b = book()
-  b.Foundation.current = { id: 'disc', seed: 1 }
+  b.Foundation.current = { id: 'triangle', seed: 1 }
   b.Higher.current = { id: 'circle-eq', seed: 1 }
   await seed(page, b)
   await page.evaluate(() => localStorage.setItem('spawnpointmaths.theme', 'dark'))
   await page.goto(pageURL + 'formula-recall/')
   await page.locator('.sr-pick button').first().click()
-  await page.getByLabel('Your answer').fill('pi*r^2')
+  await page.getByLabel('Your answer').fill('bh/2')
   await btn(page, 'Check answer').click()
   await expect(page.locator('.sr-feedback')).toContainText('That’s right')
   await expect(page.locator('.sr-sheet')).toContainText('Edexcel 2026')
@@ -174,7 +174,7 @@ test('Scroll Revision works without storage and supports an upward swipe', async
   )
   await page.goto(pageURL)
   await expect(page.getByText(/Storage unavailable/)).toBeVisible()
-  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+  await page.locator('.sr-viewport').evaluate((el) => (el.scrollTop = el.scrollHeight))
   await page.locator('.sr-window').evaluate((el) => {
     const point = (y: number) => new Touch({ identifier: 1, target: el, clientX: 122, clientY: y })
     el.dispatchEvent(new TouchEvent('touchstart', { touches: [point(448)], bubbles: true }))
@@ -228,4 +228,97 @@ test('Scroll Revision native sharing keeps answers private, and one stretch miss
   await expect(page.locator('.rp-level h2')).toContainText('Foundation')
   await expect(page.locator('article').filter({ hasText: 'Completing the Square' })).toHaveCount(0)
   await expect(page.locator('.rp-tags a').filter({ hasText: 'Completing the Square' })).toHaveCount(1)
+})
+
+test('Scroll Revision keeps the page still, supports back gestures, drafts and one mark per card', async ({
+  page,
+}) => {
+  await seed(page, book())
+  await page.goto(pageURL)
+  const view = page.locator('.sr-viewport')
+  const bar = page.locator('.sr-actions')
+  const fixed = await bar.boundingBox()
+  const size = await view.boundingBox()
+  expect(size!.height).toBeGreaterThan(350)
+  expect(fixed!.y + fixed!.height).toBeLessThan(page.viewportSize()!.height)
+  await expect(btn(page, 'Back')).toBeDisabled()
+  await page.locator('.sr-options button').first().click()
+  await btn(page, 'Next question').click()
+  await page.getByLabel('Your answer').fill('7')
+  await view.evaluate((el) => {
+    const point = (y: number) => new Touch({ identifier: 1, target: el, clientX: 150, clientY: y })
+    el.dispatchEvent(new TouchEvent('touchstart', { touches: [point(120)], bubbles: true }))
+    el.dispatchEvent(new TouchEvent('touchend', { changedTouches: [point(340)], bubbles: true }))
+  })
+  await expect(page.locator('.sr-plot')).toBeVisible()
+  await expect(page.locator('.sr-options button').first()).toBeDisabled()
+  await btn(page, 'Forward').click()
+  await expect(page.getByLabel('Your answer')).toHaveValue('7')
+  await btn(page, 'Skip').click()
+  await btn(page, 'Back').click()
+  await page.reload()
+  await expect(btn(page, 'Forward')).toBeVisible()
+  await page.getByLabel('Your answer').fill('5')
+  await btn(page, 'Check answer').click()
+  await expect(page.locator('.sr-correct')).toBeVisible()
+  await btn(page, 'Forward').press('PageUp')
+  await expect(page.locator('.sr-plot')).toBeVisible()
+  await btn(page, 'Latest').click()
+  expect((await read(page)).feed.model.count).toBe(2)
+  expect(await page.evaluate(() => scrollY)).toBe(0)
+  expect((await bar.boundingBox())!.y).toBeCloseTo(fixed!.y, 0)
+})
+
+test('Scroll Revision reset is scoped and confirmed, and old supplied recall questions retire', async ({
+  page,
+}) => {
+  const b = book()
+  b.tier = 'Foundation'
+  b.Foundation.current = { id: 'disc', seed: 4 }
+  b.feed.model = observe(empty(), 'feed', { id: 'discount', seed: 4 }, false, 0)
+  await seed(page, b)
+  await page.evaluate(() => localStorage.setItem('spawnpointmaths.theme', 'dark'))
+  await page.goto(pageURL + 'formula-recall/')
+  await expect(btn(page, 'Reveal formula')).toBeVisible()
+  await expect(page.locator('.sr-window')).not.toContainText('((a + c)')
+  await btn(page, 'Reveal formula').click()
+  await expect(page.locator('.sr-flash')).toContainText('((a + c)')
+  await btn(page, 'Show again soon').click()
+  await expect(page.locator('.sr-feedback')).toContainText('revisit')
+  await btn(page, 'Reset Scroll Revision').click()
+  await btn(page, 'Cancel').click()
+  expect((await read(page)).Foundation.model.count).toBe(1)
+  await btn(page, 'Reset Scroll Revision').click()
+  await btn(page, 'Reset and start fresh').click()
+  await expect(page.locator('.sr-pick')).toBeVisible()
+  const next = await read(page)
+  expect(next.salt).not.toBe(b.salt)
+  expect(next.feed.model.count + next.Foundation.model.count + next.Higher.model.count).toBe(0)
+  expect(next.tier).toBeUndefined()
+  expect(await page.evaluate(() => localStorage.getItem('spawnpointmaths.theme'))).toBe('dark')
+})
+
+test('Scroll Revision accepts unsimplified fractions and keeps oversized questions scrollable', async ({
+  page,
+}) => {
+  const b = book()
+  b.feed.current = { id: 'g1-shaded', seed: 89 }
+  await seed(page, b)
+  await page.setViewportSize({ width: 320, height: 545 })
+  await page.goto(pageURL)
+  await expect(page.locator('.sr-exact')).toContainText('don’t need simplifying')
+  await page.getByLabel('Your answer').fill('3/12')
+  await btn(page, 'Check answer').click()
+  await expect(page.locator('.sr-correct')).toBeVisible()
+  const v = page.locator('.sr-viewport')
+  await v.evaluate((e) => (e.scrollTop = e.scrollHeight))
+  expect(await page.evaluate(() => scrollY)).toBe(0)
+  const point = await v.boundingBox()
+  await page.mouse.move(point!.x + 50, point!.y + 35)
+  await page.mouse.wheel(0, 120)
+  await expect(btn(page, 'Back')).toBeEnabled()
+  await page.waitForTimeout(240)
+  await page.mouse.wheel(0, -120)
+  await expect(page.locator('.sr-correct')).toBeVisible()
+  expect((await read(page)).feed.model.count).toBe(1)
 })

@@ -1,3 +1,4 @@
+import { Reset } from './scroll/Reset'
 import { useState } from 'preact/hooks'
 import {
   ArrowLeft,
@@ -5,7 +6,6 @@ import {
   ArrowUpRight,
   BookOpen,
   CheckCircle,
-  Clock,
   Printer,
   ScanSearch,
 } from 'lucide-preact'
@@ -22,7 +22,7 @@ import './scroll/plan.css'
 
 const title = (code: string) => gcseByCode.get(code)!.title
 export function RevisionPlan({ study }: { study: Study }) {
-  const { book, temporary, save } = useBook()
+  const { book, temporary, reset } = useBook()
   const [showAll, setShowAll] = useState(false)
   const m = book.feed.model
   const { weak, strengths, check, emerging, level } = plan(m)
@@ -44,7 +44,7 @@ export function RevisionPlan({ study }: { study: Study }) {
   // Prefer a matching paper when picking between provisional follow-ups.
   const sameTier = (c: string) => catalogue.some((q) => q.topic === c && q.tier === tier)
   options.sort((a, b) => Number(sameTier(b)) - Number(sameTier(a)))
-  const tasks = Array.from(
+  const suggestions = Array.from(
     new Set([...ordered, ...(options.length ? options : [...check, ...emerging, ...strengths])]),
   )
     .slice(0, 3)
@@ -56,39 +56,8 @@ export function RevisionPlan({ study }: { study: Study }) {
       const qs = catalogue.filter((q) => q.topic === code)
       const q = qs.find((q) => q.tier === tier) ?? qs[0]
       const s = m.seen[code]
-      const steps = [
-        {
-          minutes: 3,
-          action: pre ? 'Check ' + title(pre) : 'Review the method',
-          link: topicHref(pre ?? code),
-          detail: hint,
-        },
-        {
-          minutes: 8,
-          action: pack ? 'Try three Maths Genie questions' : 'Review the Maths Genie lesson',
-          link: pack?.questions ?? topic.lesson!,
-          answers: pack?.solutions,
-          detail: pack
-            ? 'Show every step on paper. Mark your answers and redo any that went wrong.'
-            : 'Cover the example, then try it again from memory.',
-        },
-        {
-          minutes: 6,
-          action: 'Edexcel ' + q.session + ' · Paper ' + q.paper + ' · Q' + q.number,
-          link: './past-papers/edexcel/' + q.id + '/',
-          detail:
-            (q.tier === tier ? '' : q.tier + ' paper · ') +
-            (q.paper[0] === '1' ? 'Non-calculator' : 'Calculator') +
-            ' · Try the exam question before opening the worked solution.',
-        },
-      ].map((step, i) => {
-        const key = code + '-' + i + (i === 0 ? '-' + pre : i === 2 ? '-' + q.id : '')
-        return { ...step, key, done: (book.tasks[key] ?? -1) >= s.lastError }
-      })
-      return { code, s, steps }
+      return { code, s, hint, pre, pack, topic, q }
     })
-  const steps = tasks.flatMap((t) => t.steps)
-  const remaining = steps.filter((s) => !s.done)
   function list(codes: string[]) {
     return (
       <div class="rp-tags">
@@ -122,22 +91,8 @@ export function RevisionPlan({ study }: { study: Study }) {
           <p>
             {!m.count
               ? 'Answer a few questions anywhere, then come back here for your first study session.'
-              : remaining.length
-                ? 'Start with the first unchecked task. Bring a pen, paper and calculator.'
-                : 'You’ve finished this session. Try another scroll to see what’s next.'}
+              : 'Your answers point to these topics. Explore the methods, practice questions and worked solutions whenever you’re ready.'}
           </p>
-          {steps.length > 0 && (
-            <div class="rp-progress">
-              <progress
-                aria-label="Tasks completed"
-                value={steps.length - remaining.length}
-                max={steps.length}
-              />
-              <b>
-                {steps.length - remaining.length} of {steps.length} tasks
-              </b>
-            </div>
-          )}
         </div>
       </div>
       <p role="status">
@@ -149,12 +104,7 @@ export function RevisionPlan({ study }: { study: Study }) {
       <div class="rp-columns">
         <div class="rp-list">
           <div class="rp-heading">
-            <h2>Your next session</h2>
-            {remaining.length > 0 && (
-              <span>
-                <Clock size={16} /> About {remaining.reduce((n, s) => n + s.minutes, 0)} min
-              </span>
-            )}
+            <h2>Where to focus</h2>
           </div>
           {!m.count && (
             <div class="rp-card">
@@ -168,15 +118,14 @@ export function RevisionPlan({ study }: { study: Study }) {
               </a>
             </div>
           )}
-          {tasks.map(({ code, s, steps }, i) => (
+          {suggestions.map(({ code, s, hint, pre, pack, topic, q }) => (
             <article key={code} class="rp-card">
               <small>
-                {i + 1} ·{' '}
                 {weak.includes(code)
-                  ? 'Priority'
+                  ? 'Priority topic'
                   : check.includes(code)
-                    ? 'Check your understanding'
-                    : 'Consolidate'}
+                    ? 'Worth another look'
+                    : 'Build on this'}
               </small>
               <h3>
                 <a href={topicHref(code)}>
@@ -185,47 +134,43 @@ export function RevisionPlan({ study }: { study: Study }) {
               </h3>
               <p>
                 {weak.includes(code)
-                  ? 'This came up more than once. Start small and build back up.'
+                  ? 'You’ve found this tricky more than once.'
                   : check.includes(code)
-                    ? 'Let’s check this on paper before treating it as a gap.'
-                    : 'Build on a skill you’ve used successfully.'}{' '}
+                    ? 'More examples will help us see how confident you are.'
+                    : 'You’ve used this skill successfully.'}{' '}
                 {s.hits} correct from {s.attempts}.
               </p>
               <div class="rp-print">{new URL(topicHref(code), site).href}</div>
-              {steps.map(({ action, key, done, link, minutes, detail, answers }) => (
-                <div class="rp-step" key={key}>
-                  <input
-                    type="checkbox"
-                    checked={done}
-                    aria-label={'Complete ' + title(code) + ' · ' + action}
-                    onChange={() =>
-                      save({ ...book, tasks: { ...book.tasks, [key]: done ? -1 : m.count } })
-                    }
-                  />
-                  <div>
-                    <a href={link} target="_blank" rel="noopener noreferrer">
-                      {action} <ArrowUpRight size={14} />
-                    </a>
-                    <p>
-                      {detail}{' '}
-                      {answers && (
-                        <a target="_blank" rel="noopener noreferrer" href={answers}>
-                          Mark your work <ArrowUpRight size={14} />
-                        </a>
-                      )}
-                    </p>
-                  </div>
-                  <small>{minutes} min</small>
-                </div>
-              ))}
+              <div class="rp-hint">
+                {pre && (
+                  <a href={topicHref(pre)}>
+                    Useful first · {title(pre)} <ArrowUpRight size={14} />
+                  </a>
+                )}
+                <p>{hint}</p>
+              </div>
+              <div class="rp-resources">
+                <a href={pack?.questions ?? topic.lesson!} target="_blank" rel="noopener noreferrer">
+                  Maths Genie {pack ? 'questions' : 'lesson'} <ArrowUpRight size={14} />
+                </a>
+                {pack && (
+                  <a href={pack.solutions} target="_blank" rel="noopener noreferrer">
+                    Maths Genie solutions <ArrowUpRight size={14} />
+                  </a>
+                )}
+                <a
+                  href={'./past-papers/edexcel/' + q.id + '/'}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Edexcel {q.session} · Paper {q.paper} · Q{q.number} <ArrowUpRight size={14} />
+                  <small>
+                    {q.tier} · {q.paper[0] === '1' ? 'Non-calculator' : 'Calculator'} · Worked solution
+                  </small>
+                </a>
+              </div>
             </article>
           ))}
-          {m.count > 0 && (
-            <p>
-              After your written session, try a few more questions. A new mistake reopens the related
-              tasks.
-            </p>
-          )}
         </div>
         <aside>
           <div class="rp-card rp-level">
@@ -291,6 +236,7 @@ export function RevisionPlan({ study }: { study: Study }) {
           <a class="button" href={href('scroll')}>
             Continue scrolling <ArrowRight size={18} />
           </a>
+          <Reset reset={reset} />
         </aside>
       </div>
     </div>
