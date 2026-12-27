@@ -1,3 +1,4 @@
+import { challengeNumber } from '../../engine/game-day.ts'
 import { ordinal } from '../../engine/forge/challenge.ts'
 
 export const key = 'spawnpointmaths.forge.v1'
@@ -35,9 +36,9 @@ export type Result = { score: number; tries: number; hints: number; misses: numb
 export function result(run: Run): Result {
   return { score: score(run), tries: tries(run), hints: run.hints, misses: run.misses }
 }
-export function summary(run: Run, date?: string) {
+export function summary(run: Run, date: string) {
   const track = run.misses.map(n => '🟧'.repeat(Math.min(n, 3)) + (n > 3 ? '…' : '') + '🟩').join('  ')
-  const mode = date ? 'Daily #' + ordinal(date) : 'Practice'
+  const mode = 'Daily #' + challengeNumber(date)
   return [
     'Equation Forge · ' + mode + ' · ' + score(run) + '/100',
     track,

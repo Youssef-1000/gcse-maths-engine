@@ -5,15 +5,20 @@ const sections = {
     'SpawnPoint Maths',
     'SpawnPoint Maths offers free GCSE maths revision with daily practice, topic questions and past papers for your level. Created by Youssef Bentley.',
   ],
+  connections: [
+    'connections/',
+    'Maths Connections – Daily GCSE maths puzzle',
+    'Spot four hidden maths connections in sixteen tiles. Play the daily Foundation and Higher puzzles, compare streaks and discover the maths behind each group.',
+  ],
   gauntlet: [
     'gauntlet/',
     'Grade 9 Gauntlet – Daily GCSE maths game',
-    '9 levels. 3 lives. Can you reach Grade 9? Play a free daily non-calculator GCSE maths game, compare results with friends and practise your toughest topics.',
+    '9 levels. 3 lives. Can you reach Grade 9? Play a free daily non-calculator GCSE maths game, compare results with friends and review worked solutions.',
   ],
   forge: [
     'equation-forge/',
     'Equation Forge – Daily GCSE maths game',
-    'Can you turn a story into an equation? Play the free daily GCSE maths puzzle, then practise forming equations with hints and worked solutions.',
+    'Can you turn a story into an equation? Play the free daily GCSE maths puzzle, with hints and worked solutions.',
   ],
   websites: [
     'recommended-websites/',
@@ -71,6 +76,7 @@ export type Section = keyof typeof sections
 
 // Shared by the browser loader and the static-page preload generator.
 const activities = {
+  connections: 'Connections',
   gauntlet: 'Gauntlet',
   forge: 'EquationForge',
   websites: 'Websites',
@@ -101,7 +107,7 @@ export const sectionPages = Object.entries(sections).map(([key, [path, title, de
 
 export function metadata(page: Page) {
   const home = page.key === 'home'
-  const game = page.key === 'forge' || page.key === 'gauntlet'
+  const game = page.key === 'forge' || page.key === 'gauntlet' || page.key === 'connections'
   const title = page.title + (home ? '' : ' | SpawnPoint Maths')
   const url = site + page.path
   return {

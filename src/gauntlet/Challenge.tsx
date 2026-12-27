@@ -11,7 +11,6 @@ type Props = {
   phase: Phase
   draft: string
   last: boolean
-  practice?: boolean
   invalid: string
   onSubmit: () => void
   onEdit: (text: string) => void
@@ -54,7 +53,7 @@ const labels: Record<string, string> = {
   '−': 'Minus', '+': 'Plus', '×': 'Multiply', '²': 'Square', '(': 'Open bracket', ')': 'Close bracket',
 }
 
-export function Challenge({ q, previous, phase, draft, last, practice, invalid, onSubmit, onEdit, keypad, onToggle }: Props) {
+export function Challenge({ q, previous, phase, draft, last, invalid, onSubmit, onEdit, keypad, onToggle }: Props) {
   const input = useRef<HTMLInputElement>(null)
   const caret = useRef<number | null>(null)
   const [submitted, setSubmitted] = useState('')
@@ -93,8 +92,8 @@ export function Challenge({ q, previous, phase, draft, last, practice, invalid, 
   }
   return (
     <section class={'g-panel g-play' + (good ? ' g-correct' : '')} aria-labelledby="g-title">
-      <div class="g-eyebrow">{practice ? 'Practice · Grade ' : 'Grade '}{q.grade}{last && !practice && <span>Last life</span>}</div>
-      <h2 id="g-title">{practice ? q.topic : worlds[q.grade - 1]}</h2>
+      <div class="g-eyebrow">Grade {q.grade}{last && <span>Last life</span>}</div>
+      <h2 id="g-title">{worlds[q.grade - 1]}</h2>
       <Problem q={q} />
       <form onSubmit={e => {
         e.preventDefault()

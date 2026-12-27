@@ -2,7 +2,7 @@
 
 ## Daily game beta
 
-The [Gauntlet handover](grade-9-gauntlet.md) covers the daily rotation, marking rules, animation, local statistics and optional vote for both beta games.
+The [Gauntlet handover](grade-9-gauntlet.md) covers the daily rotation, marking rules, animation, local statistics and optional vote for all three beta games. See [Maths Connections](maths-connections.md) for the shared UK day counter and the two daily tile puzzles.
 
 ## Equation Forge
 

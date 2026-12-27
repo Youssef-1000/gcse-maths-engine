@@ -1,47 +1,39 @@
 import { useState } from 'preact/hooks'
-import { ordinal } from '../../engine/forge/challenge'
+import { challengeNumber } from '../../engine/game-day'
 import { dailyStats, type Book } from './history'
 
 export function Stats({ book, reset }: { book: Book; reset: () => void }) {
-  const [practice, setPractice] = useState(false)
   const [confirm, setConfirm] = useState(false)
   const daily = dailyStats(book)
-  const t = practice ? book.practice : daily
   return (
     <div class="ef-stats">
-      <div class="ef-switch">
-        <button aria-pressed={!practice} onClick={() => setPractice(false)}>Daily</button>
-        <button aria-pressed={practice} onClick={() => setPractice(true)}>Practice</button>
-      </div>
       <div class="ef-report">
-        <div><b>{t.games}</b>Completed</div>
-        <div><b>{t.best}</b>Best score</div>
-        <div><b>{t.hints}</b>Hints used</div>
-        {!practice && <>
-          <div><b>{daily.current}</b>Day streak</div>
-          <div><b>{daily.longest}</b>Best streak</div>
-          <div><b>{daily.dates.filter(date => !book.days[date].misses[2]).length}</b>First-try models</div>
-        </>}
+        <div><b>{daily.games}</b>Completed</div>
+        <div><b>{daily.best}</b>Best score</div>
+        <div><b>{daily.hints}</b>Hints used</div>
+        <div><b>{daily.current}</b>Day streak</div>
+        <div><b>{daily.longest}</b>Best streak</div>
+        <div><b>{daily.dates.filter(date => !book.days[date].misses[2]).length}</b>First-try models</div>
       </div>
       <h3>Tries per game</h3>
       <p>Four tries means you got each stage in one.</p>
-      {t.distribution.map((n, i) => <div class="ef-bar" key={i}>
+      {daily.distribution.map((n, i) => <div class="ef-bar" key={i}>
         <span>{4 + i}{i === 4 && '+'}</span>
-        <div><i style={{ width: 100 * n / Math.max(1, ...t.distribution) + '%' }} /></div>
+        <div><i style={{ width: 100 * n / Math.max(1, ...daily.distribution) + '%' }} /></div>
         <b>{n}</b>
       </div>)}
-      {!practice && daily.dates.length > 0 && (
+      {daily.dates.length > 0 && (
         <details>
           <summary>Daily history</summary>
           {daily.dates.map(date => <p key={date}>
-            #{ordinal(date)} · {date} · {book.days[date].score}/100 · {book.days[date].tries} tries
+            {challengeNumber(date) > 0 && '#' + challengeNumber(date) + ' · '}{date} · {book.days[date].score}/100 · {book.days[date].tries} tries
           </p>)}
         </details>
       )}
       <p>Saved on this browser only. Totals include completed games.</p>
       {confirm ? (
         <>
-          <p>Clear both modes’ statistics and history? Today’s progress and result will stay on this device.</p>
+          <p>Clear daily statistics and history? Today’s progress and result will stay on this device.</p>
           <div class="ef-more">
             <button class="ef-quiet" onClick={() => { reset(); setConfirm(false) }}>Confirm reset</button>
             <button class="ef-quiet" onClick={() => setConfirm(false)}>Cancel</button>

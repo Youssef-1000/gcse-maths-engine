@@ -1,17 +1,19 @@
-.wrap.beta-games { margin-top: 25px; display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 14px; position: relative }
+.wrap.beta-games { margin-top: 25px; display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 14px; position: relative }
 .beta-games > div:first-child { grid-column: 1/-1; padding-right: 155px }
 .beta-games > div:first-child h2 { font-size: clamp(21px,2.1vw,27px) }
 .beta-games p { font-size: 15px; line-height: 1.4; margin-top: 4px }
 .beta-games > a {
-  display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 14px;
-  padding: 16px 19px; border-radius: 17px; color: #fff; background: #182b4f;
+  display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 9px;
+  padding: 16px 12px; border-radius: 17px; color: #fff; background: #182b4f;
   box-shadow: inset 0 0 0 1px #ffffff18;
 }
 .beta-games > a:first-of-type { background: radial-gradient(ellipse at 2% 110%,#854027,transparent 58%), #222342 }
+.beta-games > a:nth-of-type(2) { background:radial-gradient(ellipse at 0% 50%,#574591,transparent 62%),#19204d }
+.beta-games > a:nth-of-type(2) svg { background:#d1bcff }
 .beta-games > a:last-of-type { background: radial-gradient(ellipse at 0% 50%, #286177, transparent 56%), #102c46 }
 .game-invite { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
-.beta-games > a img { width: clamp(65px, 6vw, 88px); filter: drop-shadow(0 3px 4px #0e16287a) }
-.beta-games h3 { font-size: clamp(17px, 1.6vw, 22px); font-weight: 790 }
+.beta-games > a img { width: clamp(44px, 4vw, 60px); filter: drop-shadow(0 3px 4px #0e16287a) }
+.beta-games h3 { font-size: clamp(17px, 1.4vw, 20px); font-weight: 790 }
 .beta-games a p { color: #e1e9fa; font-size: 14px }
 .beta-games a svg { color: #192542; padding: 9px; background: #ffce75; border-radius: 50%; width: 39px; height: 39px }
 .beta-games > a:last-of-type svg { background: #94efdd }
@@ -37,7 +39,7 @@
   .beta-games > a img { width: 52px }
   .beta-games a svg { width: 32px; height: 32px; padding: 6px }
 }
-@media(max-width: 780px) {
+@media(max-width: 1040px) {
   .wrap.beta-games { grid-template-columns: minmax(0,1fr); gap: 9px; margin-top: 18px }
   .beta-games > div:first-child { padding-right: 0 }
   .beta-games > div:first-child h2 { padding-right: 130px }

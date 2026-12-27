@@ -5,6 +5,7 @@ import type { Level } from '../engine/index.ts'
 import { ArrowRight, Info } from 'lucide-preact'
 import { useRef } from 'preact/hooks'
 import forge from './assets/forge.svg'
+import gems from './assets/connections.svg'
 import crown from './assets/gauntlet.svg'
 import { BetaVote } from './BetaVote'
 import './beta-games.css'
@@ -54,6 +55,15 @@ export function Home({ study }: { study: Study }) {
           <div>
             <h3>Grade 9 Gauntlet <span class="beta-chip">Beta</span></h3>
             <p>9 levels. 3 lives. Can you reach Grade 9?</p>
+          </div>
+          <ArrowRight aria-hidden="true" />
+        </a>
+        <a href={href('connections')}>
+          <span class="game-invite">Play </span>
+          <img src={gems} alt="" />
+          <div>
+            <h3>Maths Connections <span class="beta-chip">Beta</span></h3>
+            <p>16 tiles. 4 hidden links. Can you spot them?</p>
           </div>
           <ArrowRight aria-hidden="true" />
         </a>
