@@ -5,6 +5,21 @@ const sections = {
     'SpawnPoint Maths',
     'SpawnPoint Maths offers free GCSE maths revision with daily practice, topic questions and past papers for your level. Created by Youssef Bentley.',
   ],
+  scroll: [
+    'scroll-revision/',
+    'Scroll Revision – Personalised GCSE maths questions',
+    'Revise GCSE maths anywhere. Answer short exam-style questions and get a personalised revision plan with topic support and written practice.',
+  ],
+  recall: [
+    'scroll-revision/formula-recall/',
+    'Formula Recall – GCSE maths revision',
+    'Test Foundation and Higher GCSE maths facts and formulae with spaced recall, diagrams and quick questions.',
+  ],
+  plan: [
+    'scroll-revision/plan/',
+    'My revision plan – Scroll Revision',
+    'Turn your Scroll Revision answers into a personal checklist of GCSE maths topics, exam questions and revision resources.',
+  ],
   connections: [
     'connections/',
     'Maths Connections – Daily GCSE maths puzzle',
@@ -76,6 +91,9 @@ export type Section = keyof typeof sections
 
 // Shared by the browser loader and the static-page preload generator.
 const activities = {
+  scroll: 'ScrollRevision',
+  recall: 'ScrollRevision',
+  plan: 'RevisionPlan',
   connections: 'Connections',
   gauntlet: 'Gauntlet',
   forge: 'EquationForge',
@@ -113,7 +131,7 @@ export function metadata(page: Page) {
   return {
     title,
     url,
-    resource: page.key.startsWith('topic/') || game
+    resource: page.key.startsWith('topic/') || game || page.key === 'scroll' || page.key === 'recall'
       ? JSON.stringify({
           '@context': 'https://schema.org',
           '@type': game ? ['Game', 'LearningResource'] : 'LearningResource',

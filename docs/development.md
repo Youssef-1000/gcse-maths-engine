@@ -1,5 +1,9 @@
 # Developer guide
 
+## Scroll Revision
+
+[Scroll Revision](scroll-revision.md) covers the homepage diagnostic, question bank, Formula Recall, review scheduling and written plan. Keep the three routes independently addressable and the engines out of the homepage bundle. The older quiz remains reachable at `/find-your-level/`.
+
 ## Daily game beta
 
 The [Gauntlet handover](grade-9-gauntlet.md) covers the daily rotation, marking rules, animation, local statistics and optional vote for all three beta games. See [Maths Connections](maths-connections.md) for the shared UK day counter and the two daily tile puzzles.
@@ -26,7 +30,7 @@ A question has a topic, level, prompt, canonical answer string, optional display
 
 ## Learning design
 
-The diagnostic samples two questions in each of six areas. It moves through four groups of three questions. Correct answers score one point. Incorrect and skipped answers score zero, with skips shown separately. No partial credit or inferred mastery is used.
+The original 12-question diagnostic samples two questions in each of six areas. It moves through four groups of three questions. Correct answers score one point. Incorrect and skipped answers score zero, with skips shown separately. No partial credit or inferred mastery is used.
 
 | Score out of 12 | Suggested practice | Approximate guide |
 | --- | --- | --- |

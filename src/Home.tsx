@@ -9,7 +9,7 @@ import gems from './assets/connections.svg'
 import crown from './assets/gauntlet.svg'
 import { BetaVote } from './BetaVote'
 import './beta-games.css'
-import compass from './assets/compass.svg'
+import { ScrollPromo } from './ScrollPromo'
 import { levels } from './levels'
 import { Modal } from './Modal'
 import { ResourceMap } from './ResourceMap'
@@ -44,6 +44,56 @@ export function Home({ study }: { study: Study }) {
         </div>
         <ResourceMap />
       </div>
+      <ScrollPromo />
+      <section class="wrap home">
+        <div class="row">
+          <h2>What level are you?</h2>
+          <button class="text-button help" onClick={() => info.current?.showModal()}>
+            <Info size={18} />
+            How levels work
+          </button>
+        </div>
+        <div class="levels">
+          {levels.map(({ name, image, Diagram, grades }, index) => (
+            <a
+              key={name}
+              class={`level tone${index}`}
+              href={href('dashboard')}
+              onClick={() => study.select(index as Level)}
+            >
+              <img class="scene" src={image} alt="" />
+              <Diagram />
+              <Signal index={index} />
+              <span class="round">
+                <ArrowRight size={21} />
+              </span>
+              <h3>{name}</h3>
+              <span class="grades">Grades {grades}</span>
+            </a>
+          ))}
+        </div>
+        <ExamCountdown study={study} />
+        <Modal dialogRef={info} title="How levels work">
+          <p>
+            These are practice levels, separate from the two official exam tiers. The grades are rough
+            guides. You can change level whenever you like.
+          </p>
+          {levels.map(({ name, grades, focus }, i) => (
+            <div class={`explain tone${i}`} key={name}>
+              <Signal index={i} />
+              <div>
+                <strong>
+                  {name} · Grades {grades}
+                </strong>
+                <p>{focus}</p>
+              </div>
+            </div>
+          ))}
+          <a class="text-button" href={href('scroll')}>
+            Discover your level with Scroll Revision <ArrowRight size={18} />
+          </a>
+        </Modal>
+      </section>
       <section class="wrap beta-games" aria-labelledby="daily-game-title">
         <div>
           <h2 id="daily-game-title">We need your help</h2>
@@ -77,65 +127,6 @@ export function Home({ study }: { study: Study }) {
           <ArrowRight aria-hidden="true" />
         </a>
         <BetaVote />
-      </section>
-      <section class="wrap home">
-        <div class="row">
-          <h2>What level are you?</h2>
-          <button class="text-button help" onClick={() => info.current?.showModal()}>
-            <Info size={18} />
-            How levels work
-          </button>
-        </div>
-        <div class="levels">
-          {levels.map(({ name, image, Diagram, grades }, index) => (
-            <a
-              key={name}
-              class={`level tone${index}`}
-              href={href('dashboard')}
-              onClick={() => study.select(index as Level)}
-            >
-              <img class="scene" src={image} alt="" />
-              <Diagram />
-              <Signal index={index} />
-              <span class="round">
-                <ArrowRight size={21} />
-              </span>
-              <h3>{name}</h3>
-              <span class="grades">Grades {grades}</span>
-            </a>
-          ))}
-        </div>
-        <div class="diagnostic-callout">
-          <img src={compass} alt="" />
-          <div>
-            <h3>Not sure which level you're at?</h3>
-            <p>Take our diagnostic assessment to find your recommended starting point.</p>
-          </div>
-          <a class="button" href={href('diagnostic')}>
-            Find my level <ArrowRight size={20} />
-          </a>
-        </div>
-        <ExamCountdown study={study} />
-        <Modal dialogRef={info} title="How levels work">
-          <p>
-            These are practice levels, separate from the two official exam tiers. The grades are rough
-            guides. You can change level whenever you like.
-          </p>
-          {levels.map(({ name, grades, focus }, i) => (
-            <div class={`explain tone${i}`} key={name}>
-              <Signal index={i} />
-              <div>
-                <strong>
-                  {name} · Grades {grades}
-                </strong>
-                <p>{focus}</p>
-              </div>
-            </div>
-          ))}
-          <a class="text-button" href={href('diagnostic')}>
-            Try the diagnostic <ArrowRight size={18} />
-          </a>
-        </Modal>
       </section>
       <section class="wrap home-purpose" aria-labelledby="purpose-title">
         <h2 id="purpose-title">

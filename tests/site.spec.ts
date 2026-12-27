@@ -17,6 +17,9 @@ test('first visits load only the scripts for the current activity', async ({ pag
   for (const [path, budget] of [
     ['', 85_000],
     ['daily-warm-up/', 105_000],
+    ['scroll-revision/', 216_000],
+    ['scroll-revision/formula-recall/', 216_000],
+    ['scroll-revision/plan/', 232_000],
     ['equation-forge/', 155_000],
     ['gauntlet/', 185_000],
     ['connections/', 125_000],
@@ -293,12 +296,12 @@ test('old bookmarks for retired features fall back to the homepage', async ({ pa
     await page.goto('./#dashboard')
     await expect(page.locator('.welcome')).toBeVisible()
     await page.goto('./#' + route)
-    await expect(page.getByText('Find my level')).toBeVisible()
+    await expect(page.getByText('Start Scrolling')).toBeVisible()
   }
 })
 
 test('diagnostic includes skips, explanations and an override', async ({ page }) => {
-  await page.getByText('Find my level').click()
+  await page.goto('./find-your-level/')
   for (const answer of ['9', '15', '14', '40', '8', '45', '120', '10', '2/6', '99', '', '']) {
     if (answer) {
       await page.getByLabel('Your answer').fill(answer)
@@ -399,13 +402,9 @@ test('keyboard, level help, search and independent study', async ({ page, isMobi
   await expect(page.getByText('Skip to content')).toBeFocused()
   await page.keyboard.press('Enter')
   await page.keyboard.press('Tab')
-  await expect(page.getByRole('link', { name: 'Play Grade 9 Gauntlet' })).toBeFocused()
+  await expect(page.getByRole('link', { name: 'Start Scrolling' })).toBeFocused()
   await page.keyboard.press('Tab')
-  await expect(page.getByRole('link', { name: 'Play Maths Connections' })).toBeFocused()
-  await page.keyboard.press('Tab')
-  await expect(page.getByRole('link', { name: 'Play Equation Forge' })).toBeFocused()
-  await page.keyboard.press('Tab')
-  await expect(page.getByRole('button', { name: 'Vote on the games' })).toBeFocused()
+  await expect(page.getByRole('link', { name: 'My plan' })).toBeFocused()
   await page.keyboard.press('Tab')
   await expect(page.getByRole('button', { name: 'How levels work' })).toBeFocused()
   await page.keyboard.press('Enter')
