@@ -12,7 +12,7 @@ Once For You has enough evidence, the practice level follows its estimate across
 
 ## Navigating the feed
 
-The question scrolls inside `.sr-viewport`. At the lower edge swipe up to advance. At the top swipe down to return. A wheel gesture scrolls a long card before moving between cards. Back, Forward, Latest, Page Up and Page Down also work. A new answer to a skipped card counts once. Previously answered cards are read-only. Short, fast flicks also turn a card. The card follows an edge drag and springs back on cancellation unless reduced motion is enabled. Both feeds use the same lakeside scene at every difficulty.
+The question scrolls inside `.sr-viewport`. At the lower edge swipe up to advance. At the top swipe down to return. A wheel gesture scrolls a long card before moving between cards. Back, Forward, Latest, Page Up and Page Down also work. A new answer to a skipped card counts once. Previously answered cards are read-only. Short, fast flicks also turn a card. The card follows an edge drag and springs back on cancellation unless reduced motion is enabled. Tap the upper double chevron to advance or the lower one to go back. Both feeds share a teal and violet gradient at every difficulty.
 
 ## Evidence and recommendations
 

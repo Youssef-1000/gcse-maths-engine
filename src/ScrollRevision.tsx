@@ -6,13 +6,13 @@ import {
   BookOpen,
   Check,
   ChevronDown,
-  ArrowLeft,
+  ChevronsDown,
   Map,
   Lightbulb,
   Share2,
   X,
   Layers,
-  MoveUp,
+  ChevronsUp,
   GripVertical,
 } from 'lucide-preact'
 import { random } from '../engine/core'
@@ -409,7 +409,7 @@ export function ScrollRevision({ recall, board }: { recall: boolean; board: Exam
         }
       }}
     >
-      <div class="sr-horizon" aria-hidden="true" />
+      <div class="sr-aurora" aria-hidden="true" />
       <div class="sr-bar">
         <a href={href('home')} aria-label="SpawnPoint Maths home">
           <img alt="" src={logo} />
@@ -439,11 +439,10 @@ export function ScrollRevision({ recall, board }: { recall: boolean; board: Exam
         </a>
       </nav>
       <div
-        class="sr-viewport"
-        ref={viewport}
+        class="sr-deck"
         onTouchStart={(e) => {
           const t = e.touches[0],
-            el = e.currentTarget
+            el = viewport.current!
           releaseDrag()
           start.current =
             !picking && e.touches.length === 1 && !(e.target as Element).closest('input,dialog,[draggable=true]')
@@ -478,7 +477,7 @@ export function ScrollRevision({ recall, board }: { recall: boolean; board: Exam
           const dy = s.y - t.clientY
           const distance = Math.abs(dy)
           const duration = Math.max(1, e.timeStamp - s.time)
-          const threshold = Math.min(72, Math.max(48, e.currentTarget.clientHeight * 0.12))
+          const threshold = Math.min(72, Math.max(48, viewport.current!.clientHeight * 0.12))
           const flick = distance >= 30 && distance / duration >= 0.45
           if (distance <= Math.abs(s.x - t.clientX) * 1.4 || (!flick && distance < threshold)) return
           if (dy > 0 ? !s.bottom : !s.top || back === history.length) return
@@ -487,7 +486,7 @@ export function ScrollRevision({ recall, board }: { recall: boolean; board: Exam
         }}
         onWheel={(e) => {
           if (e.ctrlKey || picking || (e.target as Element).closest('dialog')) return
-          const v = e.currentTarget,
+          const v = viewport.current!,
             dy = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? v.clientHeight : 1)
           // A single gesture can scroll long content OR turn a page, never both.
           if (e.timeStamp - lastWheel.current > 190) wheelDistance.current = 0
@@ -506,226 +505,231 @@ export function ScrollRevision({ recall, board }: { recall: boolean; board: Exam
           }
         }}
       >
-        {board === 'igcse' && (
-          <p class="sr-note">Scroll Revision covers GCSE only. Your iGCSE preference is unchanged.</p>
-        )}
-        {temporary && <p role="status">Storage unavailable. Progress lasts for this visit.</p>}
-        {picking ? (
-          <div class="sr-window sr-pick">
-            <span class="sr-label">Formula Recall</span>
-            <h2>Which paper are you taking?</h2>
-            <p>Recall each formula before revealing it. We’ll bring back the ones you forget.</p>
-            {(['Foundation', 'Higher'] as const).map((t) => (
-              <button
-                key={t}
-                onClick={() => {
-                  save({ ...book, tier: t })
-                  setChoose(false)
-                  setRemember(false)
-                  setBad(false)
-                }}
-              >
-                <span>
-                  {t}
-                  <small>
-                    {t === 'Higher'
-                      ? 'Both tiers, including Higher-only rules'
-                      : 'Foundation facts and formulae'}
-                  </small>
-                </span>
-                <ArrowRight />
-              </button>
-            ))}
-            <p>
-              We leave out formulas printed on the {board === 'aqa' ? 'AQA 2027' : 'Edexcel GCSE 2026'}{' '}
-              sheet. Check the sheet for your exam year.
-            </p>
-          </div>
-        ) : (
-          <>
-            <div
-              ref={panel}
-              tabIndex={-1}
-              class={'sr-window' + (direction.current < 0 ? ' sr-back' : '')}
-              key={id}
-              aria-labelledby="sr-question"
+        {!picking && (
+          <div class="sr-cue">
+            <button
+              ref={next}
+              aria-label={back ? 'Forward' : result ? 'Next question' : 'Skip'}
+              title="Swipe up or tap to advance"
+              onClick={() => move(1)}
             >
-              <div class="sr-type">
-                <span class="sr-label">{flash ? 'From memory' : recall ? 'Recall' : area(code)}</span>
-                {recall ? (
-                  <button onClick={() => setChoose(true)}>
-                    {track} <ChevronDown size={16} />
+              <ChevronsUp size={32} />
+            </button>
+          </div>
+        )}
+        <div class="sr-viewport" ref={viewport}>
+          {board === 'igcse' && (
+            <p class="sr-note">Scroll Revision covers GCSE only. Your iGCSE preference is unchanged.</p>
+          )}
+          {temporary && <p role="status">Storage unavailable. Progress lasts for this visit.</p>}
+          {picking ? (
+            <div class="sr-window sr-pick">
+              <span class="sr-label">Formula Recall</span>
+              <h2>Which paper are you taking?</h2>
+              <p>Recall each formula before revealing it. We’ll bring back the ones you forget.</p>
+              {(['Foundation', 'Higher'] as const).map((t) => (
+                <button
+                  key={t}
+                  onClick={() => {
+                    save({ ...book, tier: t })
+                    setChoose(false)
+                    setRemember(false)
+                    setBad(false)
+                  }}
+                >
+                  <span>
+                    {t}
+                    <small>
+                      {t === 'Higher'
+                        ? 'Both tiers, including Higher-only rules'
+                        : 'Foundation facts and formulae'}
+                    </small>
+                  </span>
+                  <ArrowRight />
+                </button>
+              ))}
+              <p>
+                We leave out formulas printed on the {board === 'aqa' ? 'AQA 2027' : 'Edexcel GCSE 2026'}{' '}
+                sheet. Check the sheet for your exam year.
+              </p>
+            </div>
+          ) : (
+            <>
+              <div
+                ref={panel}
+                tabIndex={-1}
+                class={'sr-window' + (direction.current < 0 ? ' sr-back' : '')}
+                key={id}
+                aria-labelledby="sr-question"
+              >
+                <div class="sr-type">
+                  <span class="sr-label">{flash ? 'From memory' : recall ? 'Recall' : area(code)}</span>
+                  {recall ? (
+                    <button onClick={() => setChoose(true)}>
+                      {track} <ChevronDown size={16} />
+                    </button>
+                  ) : (
+                    <span>{item!.kind}</span>
+                  )}
+                </div>
+                <h2 id="sr-question">{card.prompt}</h2>
+                {card.graph && <Plot graph={card.graph} />}
+                {card.diagram && (!fact?.visual || preview || result) && (
+                  <Diagram diagram={card.diagram} />
+                )}
+                {card.formula && (
+                  <div class="sr-maths">
+                    <Symbols text={card.formula} />
+                  </div>
+                )}
+                {card.note && !result && <p class="sr-note">{card.note}</p>}
+                {flash ? (
+                  !result && (
+                    <div class="sr-flash">
+                      {turned ? (
+                        <>
+                          <div class="sr-maths" role="status">
+                            {card.answer}
+                          </div>
+                          <p>{card.reason}</p>
+                          <div class="sr-rate">
+                            <button onClick={() => answer('')}>Show again soon</button>
+                            <button class="sr-go" onClick={() => answer(card.answer)}>
+                              I knew it
+                            </button>
+                          </div>
+                        </>
+                      ) : (
+                        <>
+                          <p>Say the formula to yourself, then check it.</p>
+                          <button class="sr-go" onClick={() => setTurned(true)}>
+                            Reveal formula
+                          </button>
+                        </>
+                      )}
+                    </div>
+                  )
+                ) : preview ? (
+                  <button class="sr-go" onClick={() => setRemember(true)}>
+                    Hide diagram and try
                   </button>
+                ) : options ? (
+                  <div class={'sr-options' + (options.some((o) => o.length > 18) ? ' sr-wide' : '')}>
+                    {options.map((value, i) => {
+                      const selected = result?.value === value,
+                        right = result && value === card.answer
+                      return (
+                        <button
+                          key={value}
+                          disabled={!!result}
+                          class={right ? 'sr-right' : selected ? 'sr-wrong' : ''}
+                          onClick={() => answer(value)}
+                        >
+                          <b>
+                            {right ? (
+                              <Check size={15} aria-label="Correct" />
+                            ) : selected ? (
+                              <X size={15} aria-label="Your choice" />
+                            ) : (
+                              'ABCD'[i]
+                            )}
+                          </b>
+                          {value}
+                        </button>
+                      )
+                    })}
+                  </div>
                 ) : (
-                  <span>{item!.kind}</span>
+                  !result &&
+                  (fact?.pieces ? (
+                    <Assemble parts={fact.pieces} seed={d.seed} submit={answer} />
+                  ) : (
+                    <>
+                      <Input
+                        initial={!back && draft.current?.seed === d.seed ? draft.current.text : ''}
+                        card={card}
+                        submit={answer}
+                        formula={!!fact?.accept}
+                      />
+                      {fraction && <p class="sr-exact">Fractions don’t need simplifying.</p>}
+                      {card.answer.includes('n') && !fact && (
+                        <p class="sr-exact">Equivalent expressions in n count. No need to simplify.</p>
+                      )}
+                    </>
+                  ))
+                )}
+                {bad && (
+                  <p role="alert">
+                    {fact?.accept || card.answer.includes('n')
+                      ? 'Check the letters and symbols in your expression.'
+                      : 'Use a number or a fraction such as 3/4.'}
+                  </p>
+                )}
+                {result ? (
+                  <div class={'sr-feedback' + (result.hit ? ' sr-correct' : '')} role="status">
+                    <strong>
+                      {result.hit ? <Check size={19} /> : <Lightbulb size={19} />}
+                      {flash
+                        ? result.hit
+                          ? 'Remembered'
+                          : 'We’ll revisit this'
+                        : result.hit
+                          ? 'That’s right'
+                          : 'Answer'}{' '}
+                      · {card.unit === '£' ? '£' : ''}
+                      {card.answer} {card.unit !== '£' && card.unit}
+                    </strong>
+                    {!result.hit && result.value && !card.options && (
+                      <small>Your answer was {result.value}</small>
+                    )}
+                    <p>{card.feedback?.[result.value] ?? card.reason}</p>
+                    {weak && !result.hit && (
+                      <p>
+                        <b>{topic}</b> is worth another look. It’s in your plan with a starting point.
+                      </p>
+                    )}
+                    {fact && <Sheet board={board} tier={track} />}
+                  </div>
+                ) : (
+                  !preview &&
+                  !flash && (
+                    <button class="sr-show" onClick={() => answer('')}>
+                      I’m not sure · Show me
+                    </button>
+                  )
                 )}
               </div>
-              <h2 id="sr-question">{card.prompt}</h2>
-              {card.graph && <Plot graph={card.graph} />}
-              {card.diagram && (!fact?.visual || preview || result) && (
-                <Diagram diagram={card.diagram} />
-              )}
-              {card.formula && (
-                <div class="sr-maths">
-                  <Symbols text={card.formula} />
-                </div>
-              )}
-              {card.note && !result && <p class="sr-note">{card.note}</p>}
-              {flash ? (
-                !result && (
-                  <div class="sr-flash">
-                    {turned ? (
-                      <>
-                        <div class="sr-maths" role="status">
-                          {card.answer}
-                        </div>
-                        <p>{card.reason}</p>
-                        <div class="sr-rate">
-                          <button onClick={() => answer('')}>Show again soon</button>
-                          <button class="sr-go" onClick={() => answer(card.answer)}>
-                            I knew it
-                          </button>
-                        </div>
-                      </>
-                    ) : (
-                      <>
-                        <p>Say the formula to yourself, then check it.</p>
-                        <button class="sr-go" onClick={() => setTurned(true)}>
-                          Reveal formula
-                        </button>
-                      </>
-                    )}
-                  </div>
-                )
-              ) : preview ? (
-                <button class="sr-go" onClick={() => setRemember(true)}>
-                  Hide diagram and try
-                </button>
-              ) : options ? (
-                <div class={'sr-options' + (options.some((o) => o.length > 18) ? ' sr-wide' : '')}>
-                  {options.map((value, i) => {
-                    const selected = result?.value === value,
-                      right = result && value === card.answer
-                    return (
-                      <button
-                        key={value}
-                        disabled={!!result}
-                        class={right ? 'sr-right' : selected ? 'sr-wrong' : ''}
-                        onClick={() => answer(value)}
-                      >
-                        <b>
-                          {right ? (
-                            <Check size={15} aria-label="Correct" />
-                          ) : selected ? (
-                            <X size={15} aria-label="Your choice" />
-                          ) : (
-                            'ABCD'[i]
-                          )}
-                        </b>
-                        {value}
-                      </button>
-                    )
-                  })}
-                </div>
-              ) : (
-                !result &&
-                (fact?.pieces ? (
-                  <Assemble parts={fact.pieces} seed={d.seed} submit={answer} />
-                ) : (
-                  <>
-                    <Input
-                      initial={!back && draft.current?.seed === d.seed ? draft.current.text : ''}
-                      card={card}
-                      submit={answer}
-                      formula={!!fact?.accept}
-                    />
-                    {fraction && <p class="sr-exact">Fractions don’t need simplifying.</p>}
-                    {card.answer.includes('n') && !fact && (
-                      <p class="sr-exact">Equivalent expressions in n count. No need to simplify.</p>
-                    )}
-                  </>
-                ))
-              )}
-              {bad && (
-                <p role="alert">
-                  {fact?.accept || card.answer.includes('n')
-                    ? 'Check the letters and symbols in your expression.'
-                    : 'Use a number or a fraction such as 3/4.'}
-                </p>
-              )}
-              {result ? (
-                <div class={'sr-feedback' + (result.hit ? ' sr-correct' : '')} role="status">
-                  <strong>
-                    {result.hit ? <Check size={19} /> : <Lightbulb size={19} />}
-                    {flash
-                      ? result.hit
-                        ? 'Remembered'
-                        : 'We’ll revisit this'
-                      : result.hit
-                        ? 'That’s right'
-                        : 'Answer'}{' '}
-                    · {card.unit === '£' ? '£' : ''}
-                    {card.answer} {card.unit !== '£' && card.unit}
-                  </strong>
-                  {!result.hit && result.value && !card.options && (
-                    <small>Your answer was {result.value}</small>
-                  )}
-                  <p>{card.feedback?.[result.value] ?? card.reason}</p>
-                  {weak && !result.hit && (
-                    <p>
-                      <b>{topic}</b> is worth another look. It’s in your plan with a starting point.
-                    </p>
-                  )}
-                  {fact && <Sheet board={board} tier={track} />}
-                </div>
-              ) : (
-                !preview &&
-                !flash && (
-                  <button class="sr-show" onClick={() => answer('')}>
-                    I’m not sure · Show me
-                  </button>
-                )
-              )}
-            </div>
-          </>
-        )}
-      </div>
-      {!picking && (
-        <div class="sr-actions">
-          <button class="sr-prev" disabled={back === history.length} onClick={() => move(-1)}>
-            <ArrowLeft size={17} />
-            Back
-          </button>
-          <span>
-            {back ? (
+            </>
+          )}
+        </div>
+        {!picking && (
+          <div class="sr-cue">
+            <button
+              class="sr-prev"
+              disabled={back === history.length}
+              aria-label="Back"
+              title="Swipe down or tap to go back"
+              onClick={() => move(-1)}
+            >
+              <ChevronsDown size={32} />
+            </button>
+            {!!back && (
               <button
+                class="sr-latest"
                 onClick={() => {
                   direction.current = 1
                   save({ ...book, [track]: { ...session, back: 0 } })
                 }}
               >
-                Latest
+                Latest <ArrowRight size={16} />
               </button>
-            ) : (
-              <>
-                <MoveUp size={14} />
-                Swipe up
-              </>
             )}
-          </span>
-          <button class={result || back ? 'sr-go' : 'sr-skip'} ref={next} onClick={() => move(1)}>
-            {back ? 'Forward' : result ? 'Next question' : 'Skip'}
-            <ArrowRight size={17} />
-          </button>
-        </div>
-      )}
+          </div>
+        )}
+      </div>
       {!recall && (
         <a class="sr-planlink" href={href('plan')}>
-          <Map size={22} />
-          <span>
-            My revision plan
-          </span>
-          <ArrowUpRight size={18} />
+          <Map size={17} /> My revision plan <ArrowUpRight size={15} />
         </a>
       )}
     </div>
