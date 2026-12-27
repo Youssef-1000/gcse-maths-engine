@@ -15,6 +15,18 @@ function report(success: boolean, message: string) {
   else console.log(message)
 }
 
+// These two indexes are already checked by check-answer-indexes.ts with Node fetch.
+// Use the same client and verify their HTML titles here as well.
+async function checkIndex(url: string, expected: RegExp) {
+  const response = await fetch(url, { signal: AbortSignal.timeout(25000) })
+  const html = await response.text()
+  const title = html.match(/<title[^>]*>([^<]+)<\/title>/i)?.[1].trim() ?? ''
+  if (response.status !== 200 || response.url !== url ||
+      !response.headers.get('content-type')?.startsWith('text/html') || !expected.test(title))
+    throw Error(`Unexpected response ${response.status} at ${response.url} – ${title.slice(0, 100)}`)
+  return { html, title }
+}
+
 async function checkPage(destination: string, expectedTitle: RegExp) {
   const { stdout } = await curl(
     'curl',
@@ -80,7 +92,8 @@ async function checkCalendar(html: string) {
 
 for (const resource of registry) {
   try {
-    const { html, title } = await checkPage(resource.url, resource.expectedTitle)
+    const check = resource.type === 'paper-index' ? checkIndex : checkPage
+    const { html, title } = await check(resource.url, resource.expectedTitle)
     if (resource.type === 'challenge') {
       checkSpicy(html)
       if (process.argv.includes('--booklets') || process.argv.includes('--spicy')) {
