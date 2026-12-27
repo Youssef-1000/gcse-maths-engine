@@ -2,13 +2,13 @@ import { igcseDirectory } from './igcse-topics.ts'
 
 // Third-party destinations only. A link stays hidden until a successful check is reviewed.
 export type Board = 'AQA' | 'Pearson Edexcel' | 'OCR'
-export type Resource = {
+type Resource = {
   title: string
   provider: string
   url: string
   topic: string
   difficulty: string
-  type: 'daily' | 'booklets' | 'international-booklets' | 'lessons' | 'tool' | 'challenge' | 'papers' | 'terms'
+  type: 'daily' | 'booklets' | 'international-booklets' | 'challenge' | 'papers' | 'terms'
   attribution: string
   terms: string
   expectedTitle: RegExp
@@ -42,18 +42,6 @@ export const registry: Resource[] = [
     attribution: 'Corbettmaths',
     terms: corbett,
     expectedTitle: /Terms and Conditions.*Corbettmaths/i,
-    verified: '2026-12-14',
-  },
-  {
-    title: 'Videos and worksheets',
-    provider: 'Corbettmaths',
-    url: 'https://corbettmaths.com/contents/',
-    topic: 'All topics',
-    difficulty: 'All levels',
-    type: 'lessons',
-    attribution: 'Corbettmaths',
-    terms: corbett,
-    expectedTitle: /videos.*worksheets/i,
     verified: '2026-12-14',
   },
   {
@@ -91,18 +79,6 @@ export const registry: Resource[] = [
     terms: linkOnly,
     expectedTitle: /Spicy Questions.*1st Class Maths/i,
     verified: '2026-12-19',
-  },
-  {
-    title: 'Graphing calculator',
-    provider: 'Desmos',
-    url: 'https://www.desmos.com/calculator',
-    topic: 'Algebra',
-    difficulty: 'All levels',
-    type: 'tool',
-    attribution: 'Desmos',
-    terms: linkOnly,
-    expectedTitle: /graphing calculator/i,
-    verified: '2026-12-14',
   },
   {
     title: 'GCSE Maths assessment resources',

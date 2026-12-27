@@ -12,7 +12,7 @@ import { useStudy, type Study } from './state'
 import { Dashboard } from './Learning'
 import { TopicQuestion } from './TopicQuestion'
 import { Topics, TopicPage } from './Topics'
-import { allTopics, internationalByCode, internationalFor } from './igcse-topics'
+import { topicByCode, internationalByCode, internationalFor } from './igcse-topics'
 import type { ExamBoard } from './timetables'
 import { Boundaries } from './Boundaries'
 import { Papers } from './Papers'
@@ -123,7 +123,7 @@ type StudyPageProps = { page: string; slug: string; booklet?: string; study: Stu
 
 function StudyPage({ page, slug, booklet, study }: StudyPageProps) {
   const { level, select, board } = study
-  const topic = page === 'topic' ? allTopics.find((t) => t.code === slug) : undefined
+  const topic = page === 'topic' ? topicByCode(slug) : undefined
   const international = internationalByCode.get(slug)
   // A shared topic URL identifies a particular syllabus. Opening the link alone
   // should never overwrite a saved preference.

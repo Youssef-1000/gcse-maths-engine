@@ -1,4 +1,4 @@
-import { genieTopics, type GenieTopic } from './maths-genie.ts'
+import { gcseByCode, type GenieTopic } from './maths-genie.ts'
 import { prerequisites } from './prerequisites.ts'
 
 // Public directory metadata only. The exact provider slugs include exceptions
@@ -137,8 +137,11 @@ export const igcseTopics: InternationalTopic[] = entries.map(([code, title, slug
   }
 })
 
-export const allTopics = [...genieTopics, ...igcseTopics]
 export const internationalByCode = new Map(igcseTopics.map((topic) => [topic.code, topic]))
+
+export function topicByCode(code: string) {
+  return gcseByCode.get(code) ?? internationalByCode.get(code)
+}
 
 // Where a skill occurs twice, prefer the matching grade for incoming GCSE links.
 export function internationalFor(skill: string) {
