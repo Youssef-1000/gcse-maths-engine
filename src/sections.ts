@@ -5,6 +5,11 @@ const sections = {
     'SpawnPoint Maths',
     'SpawnPoint Maths offers free GCSE maths revision with daily practice, topic questions and past papers for your level. Created by Youssef Bentley.',
   ],
+  gauntlet: [
+    'gauntlet/',
+    'Grade 9 Gauntlet – Daily GCSE maths game',
+    '9 levels. 3 lives. Can you reach Grade 9? Play a free daily non-calculator GCSE maths game, compare results with friends and practise your toughest topics.',
+  ],
   forge: [
     'equation-forge/',
     'Equation Forge – Daily GCSE maths game',
@@ -66,6 +71,7 @@ export type Section = keyof typeof sections
 
 // Shared by the browser loader and the static-page preload generator.
 const activities = {
+  gauntlet: 'Gauntlet',
   forge: 'EquationForge',
   websites: 'Websites',
   topics: 'Topics',
@@ -95,15 +101,16 @@ export const sectionPages = Object.entries(sections).map(([key, [path, title, de
 
 export function metadata(page: Page) {
   const home = page.key === 'home'
+  const game = page.key === 'forge' || page.key === 'gauntlet'
   const title = page.title + (home ? '' : ' | SpawnPoint Maths')
   const url = site + page.path
   return {
     title,
     url,
-    resource: page.key.startsWith('topic/') || page.key === 'forge'
+    resource: page.key.startsWith('topic/') || game
       ? JSON.stringify({
           '@context': 'https://schema.org',
-          '@type': page.key === 'forge' ? ['Game', 'LearningResource'] : 'LearningResource',
+          '@type': game ? ['Game', 'LearningResource'] : 'LearningResource',
           name: page.title,
           url,
           description: page.description,
@@ -114,9 +121,9 @@ export function metadata(page: Page) {
           creator: { '@id': 'https://youssefmaths.com/#person' },
         }).replaceAll('<', '\\u003c')
       : '',
-    image: page.key === 'forge' ? site + 'equation-forge-share.png' : '',
+    image: game ? site + page.path.slice(0, -1) + '-share.png' : '',
     tags: {
-      'twitter:card': page.key === 'forge' ? 'summary_large_image' : 'summary',
+      'twitter:card': game ? 'summary_large_image' : 'summary',
       description: page.description,
       'og:url': url,
       'og:title': home ? "Don't know where to begin?" : title,

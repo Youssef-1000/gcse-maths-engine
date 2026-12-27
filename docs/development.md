@@ -1,5 +1,9 @@
 # Developer guide
 
+## Daily game beta
+
+The [Gauntlet handover](grade-9-gauntlet.md) covers the daily rotation, marking rules, animation, local statistics and optional vote for both beta games.
+
 ## Equation Forge
 
 See the [game handover](equation-forge.md), [puzzle authoring guide](forge-families.md), [equivalence policy](forge-algebra.md) and [independent verification report](forge-verification.md). The game has its own entry points under `engine/forge/`. Its daily challenge is separate from the revision warm-up.

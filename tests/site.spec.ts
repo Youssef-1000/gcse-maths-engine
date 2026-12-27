@@ -18,6 +18,7 @@ test('first visits load only the scripts for the current activity', async ({ pag
     ['', 85_000],
     ['daily-warm-up/', 105_000],
     ['equation-forge/', 155_000],
+    ['gauntlet/', 185_000],
     ['topics/', 160_000],
     ['topics/cylinders/', 220_000],
   ] as const) {
@@ -397,7 +398,11 @@ test('keyboard, level help, search and independent study', async ({ page, isMobi
   await expect(page.getByText('Skip to content')).toBeFocused()
   await page.keyboard.press('Enter')
   await page.keyboard.press('Tab')
+  await expect(page.getByRole('link', { name: 'Play Grade 9 Gauntlet' })).toBeFocused()
+  await page.keyboard.press('Tab')
   await expect(page.getByRole('link', { name: 'Play Equation Forge' })).toBeFocused()
+  await page.keyboard.press('Tab')
+  await expect(page.getByRole('button', { name: 'Vote on the games' })).toBeFocused()
   await page.keyboard.press('Tab')
   await expect(page.getByRole('button', { name: 'How levels work' })).toBeFocused()
   await page.keyboard.press('Enter')
