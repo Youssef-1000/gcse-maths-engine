@@ -1,6 +1,7 @@
+import { topicHint } from '../src/topic-hint.ts'
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { igcseTopics, internationalByCode, internationalFor, topicHint } from '../src/igcse-topics.ts'
+import { igcseTopics, internationalByCode, internationalFor } from '../src/igcse-topics.ts'
 import { genieTopics, grades } from '../src/maths-genie.ts'
 import { byPath, topicHref } from '../src/routes.ts'
 

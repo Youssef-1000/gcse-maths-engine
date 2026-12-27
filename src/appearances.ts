@@ -1,5 +1,5 @@
 import type { Tier } from './exam-papers.ts'
-import { edexcelSessions } from './edexcel.ts'
+import { edexcelSessions } from './edexcel-sessions.ts'
 import type { GenieTopic } from './maths-genie.ts'
 import type { Level } from '../engine/index.ts'
 import { questionTopics } from './question-topics.ts'

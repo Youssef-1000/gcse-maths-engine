@@ -1,5 +1,6 @@
 import { CopyLink } from './CopyLink'
-import { byKey, href, topicHref } from './routes'
+import { href } from './sections'
+import { byKey, topicHref } from './routes'
 import { ArrowLeft, ArrowUpRight, ChevronDown, FileText } from 'lucide-preact'
 import { ExamSketch } from './ExamSketch'
 import { seriesTiers } from './appearances'

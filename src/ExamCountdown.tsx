@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'preact/hooks'
 import { ArrowRight, ArrowUpRight, ChevronDown } from 'lucide-preact'
-import { href } from './routes'
+import { href } from './sections'
 import type { Study } from './state'
 import { boardNames, nextExam, ukDate, type ExamBoard } from './timetables'
 import './countdown.css'

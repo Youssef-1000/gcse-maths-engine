@@ -7,7 +7,7 @@ import { internationalPapers, internationalYears } from './igcse'
 import { pmt, pmtIndex, type ModelAnswer } from './model-answers'
 import type { Study } from './state'
 import { boardNames } from './timetables'
-import { href } from './routes'
+import { href } from './sections'
 import { resources } from './resources'
 
 const available = boards.flatMap((name) => {

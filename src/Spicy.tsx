@@ -1,4 +1,4 @@
-import { href } from './routes'
+import { href } from './sections'
 import { CopyLink } from './CopyLink'
 import { ArrowUpRight, CirclePlay, FileText, Flame } from 'lucide-preact'
 import { challengesFor } from './spicy-topics'

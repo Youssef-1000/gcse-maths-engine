@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'preact/hooks'
 import { Check, Link2 } from 'lucide-preact'
-import { site } from './routes'
+import { site } from './sections'
 
 export function CopyLink({ path }: { path: string }) {
   const [state, setState] = useState<'ready' | 'copied' | 'manual'>('ready')

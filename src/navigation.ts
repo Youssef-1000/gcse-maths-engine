@@ -1,6 +1,7 @@
 import { topics, type Level } from '../engine/index.ts'
 import { catalog } from './catalog'
-import { bookletNumber, byKey, byPath, metadata, topicHref } from './routes'
+import { metadata } from './sections'
+import { views, viewForPath, sectionsByKey, sectionsByPath } from './views'
 
 export function navigate(url: string, state: unknown = null) {
   history.pushState(state, '', url)
@@ -13,13 +14,15 @@ export function followLink(e: MouseEvent) {
   if (!link || link.target || link.hasAttribute('download') || !link.href.startsWith(document.baseURI))
     return
   const path = link.pathname.slice(new URL(document.baseURI).pathname.length)
-  if (!byPath.has(path)) return
+  if (!viewForPath(path)) return
   e.preventDefault()
   if (link.href !== location.href) navigate(link.href)
 }
 
 // Resolve old bookmarks against the student's level once, without adding a Back step.
 export function currentRoute(level: Level) {
+  const byPath = views.directory?.byPath ?? sectionsByPath
+  const byKey = views.directory?.byKey ?? sectionsByKey
   if (
     location.hash &&
     location.hash !== '#content' &&
@@ -30,7 +33,7 @@ export function currentRoute(level: Level) {
     if (['topic', 'edexcel', 'drill'].includes(page)) {
       const legacy = topics.find((t) => t === slug)
       const code = legacy ? catalog[legacy].codes[level] : slug
-      path = byKey.has('topic/' + code) ? topicHref(code, Number(booklet) - 1) : './topics/'
+      path = byKey.has('topic/' + code) ? views.directory!.topicHref(code, Number(booklet) - 1) : './topics/'
     } else if (page === 'question') {
       const question = byKey.get('question/' + slug)
       if (!question) return 'question/invalid'
@@ -40,12 +43,12 @@ export function currentRoute(level: Level) {
   }
   const path = location.pathname.slice(new URL(document.baseURI).pathname.length)
   const key = byPath.get(path.replace(/index\.html$/, ''))?.key ?? 'home'
-  const booklet = bookletNumber(key, new URLSearchParams(location.search).get('booklet'))
+  const booklet = views.directory?.bookletNumber(key, new URLSearchParams(location.search).get('booklet'))
   return booklet ? key + '/' + booklet : key
 }
 
 export function updateHead(route: string) {
-  const page = byKey.get(route.split('/').slice(0, 2).join('/'))
+  const page = (views.directory?.byKey ?? sectionsByKey).get(route.split('/').slice(0, 2).join('/'))
   if (!page) return
   const { title, url, tags, resource } = metadata(page)
   document.getElementById('learning-resource')?.remove()

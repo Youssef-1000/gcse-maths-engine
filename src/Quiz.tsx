@@ -1,4 +1,5 @@
-import { href, topicHref } from './routes'
+import { href } from './sections'
+import { topicHref } from './topic-links'
 import { useRef, useState, useEffect } from 'preact/hooks'
 import { ArrowRight, ChevronRight, RotateCcw } from 'lucide-preact'
 import {

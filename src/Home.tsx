@@ -1,6 +1,6 @@
 import { ExamCountdown } from './ExamCountdown'
 import type { Study } from './state'
-import { href } from './routes'
+import { href } from './sections'
 import type { Level } from '../engine/index.ts'
 import { ArrowRight, Info } from 'lucide-preact'
 import { useRef } from 'preact/hooks'
