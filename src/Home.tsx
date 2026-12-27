@@ -109,6 +109,9 @@ export function Home({ study }: { study: Study }) {
           too difficult, start with simpler ones and build your confidence. If you’re aiming for a
           higher grade, you’ll find the challenging questions you’ve been looking for.
         </p>
+        <a class="text-button website-link" href={href('websites')}>
+          Recommended websites <ArrowRight size={18} aria-hidden="true" />
+        </a>
       </section>
     </>
   )

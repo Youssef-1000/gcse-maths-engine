@@ -1,3 +1,5 @@
+import { genieIndex, pmtIndex, pmt } from './model-answers.ts'
+
 export const igcseDirectory = 'https://mathsgenie.co.uk/igcse/maths/edexcel/worksheets'
 
 // Third-party destinations only. A link stays hidden until a successful check is reviewed.
@@ -8,7 +10,7 @@ type Resource = {
   url: string
   topic: string
   difficulty: string
-  type: 'daily' | 'booklets' | 'international-booklets' | 'challenge' | 'papers' | 'terms'
+  type: 'daily' | 'booklets' | 'international-booklets' | 'challenge' | 'papers' | 'terms' | 'paper-index'
   attribution: string
   terms: string
   expectedTitle: RegExp
@@ -67,6 +69,30 @@ export const registry: Resource[] = [
     terms: linkOnly,
     expectedTitle: /Edexcel IGCSE Maths Exam Booklets.*MathsGenie/i,
     verified: '2026-12-23',
+  },
+  {
+    title: 'Edexcel GCSE past papers and worked answers',
+    provider: 'Maths Genie',
+    url: genieIndex,
+    topic: 'Past papers',
+    difficulty: 'Both tiers',
+    type: 'paper-index',
+    attribution: 'Maths Genie',
+    terms: papers,
+    expectedTitle: /Maths Genie/i,
+    verified: '2026-12-27',
+  },
+  {
+    title: 'GCSE and IGCSE past papers and model answers',
+    provider: pmt,
+    url: pmtIndex,
+    topic: 'Past papers',
+    difficulty: 'Both tiers',
+    type: 'paper-index',
+    attribution: pmt,
+    terms: papers,
+    expectedTitle: /GCSE Math.*Paper/i,
+    verified: '2026-12-27',
   },
   {
     title: 'Spicy Questions',
