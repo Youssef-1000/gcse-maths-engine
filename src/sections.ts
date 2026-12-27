@@ -1,0 +1,114 @@
+export const site = 'https://spawnpointmaths.com/'
+const sections = {
+  home: [
+    '',
+    'SpawnPoint Maths',
+    'SpawnPoint Maths offers free GCSE maths revision with daily practice, topic questions and past papers for your level. Created by Youssef Bentley.',
+  ],
+  topics: [
+    'topics/',
+    'GCSE Maths topics',
+    'Browse GCSE and Edexcel iGCSE Maths A by grade. Find prerequisites, Maths Genie resources, Edexcel questions with worked solutions and suggested next steps.',
+  ],
+  dashboard: [
+    'dashboard/',
+    'Dashboard',
+    'Choose a GCSE maths revision activity for your practice level.',
+  ],
+  daily: [
+    'daily-warm-up/',
+    'Daily warm-up',
+    'Find today’s Corbettmaths 5-a-day GCSE maths worksheet and solutions, or choose a different date and practice level.',
+  ],
+  boundaries: [
+    'grade-boundaries/',
+    'Grade boundary explorer',
+    'Calculate a GCSE Maths grade across a full set of papers and compare historical Edexcel, AQA and Edexcel iGCSE Maths A boundaries by tier and series.',
+  ],
+  exam: [
+    'past-papers/',
+    'GCSE and IGCSE Maths past papers',
+    'Find GCSE and IGCSE maths past papers, mark schemes and available model answers by exam board, tier, year and paper.',
+  ],
+  random: [
+    'random-exam-questions/',
+    'Random exam questions',
+    'Try a random Edexcel GCSE maths question at your chosen grade and check your answer.',
+  ],
+  spicy: [
+    'spicy-questions/',
+    'Spicy Questions',
+    'Challenge yourself with 1st Class Maths Spicy Questions and video solutions for GCSE maths.',
+  ],
+  diagnostic: [
+    'find-your-level/',
+    'Find your level',
+    'Try a free GCSE maths diagnostic and get a suggested starting level and topics to revisit.',
+  ],
+  search: [
+    'search/',
+    'Search topics',
+    'Search GCSE maths topics by skill, grade or Maths Genie topic code.',
+  ],
+}
+
+export type Section = keyof typeof sections
+
+// Shared by the browser loader and the static-page preload generator.
+const activities = {
+  topics: 'Topics',
+  search: 'Topics',
+  topic: 'TopicPage',
+  question: 'TopicQuestion',
+  exam: 'Papers',
+  random: 'RandomExam',
+  daily: 'Daily',
+  diagnostic: 'Quiz',
+  boundaries: 'Boundaries',
+  spicy: 'Spicy',
+} as const satisfies Record<Exclude<Section, 'home' | 'dashboard'> | 'topic' | 'question', string>
+
+export function activityFor(key: string) {
+  return Object.hasOwn(activities, key) ? activities[key as keyof typeof activities] : undefined
+}
+
+export function href(section: Section) {
+  return './' + sections[section][0]
+}
+
+export type Page = { key: string; path: string; title: string; description: string }
+export const sectionPages = Object.entries(sections).map(([key, [path, title, description]]) => ({
+  key, path, title, description,
+}))
+
+export function metadata(page: Page) {
+  const home = page.key === 'home'
+  const title = page.title + (home ? '' : ' | SpawnPoint Maths')
+  const url = site + page.path
+  return {
+    title,
+    url,
+    resource: page.key.startsWith('topic/')
+      ? JSON.stringify({
+          '@context': 'https://schema.org',
+          '@type': 'LearningResource',
+          name: page.title,
+          url,
+          description: page.description,
+          inLanguage: 'en-GB',
+          educationalLevel: page.path.startsWith('topics/igcse/') ? 'International GCSE' : 'GCSE',
+          isAccessibleForFree: true,
+          isPartOf: { '@id': site + '#website' },
+          creator: { '@id': 'https://youssefmaths.com/#person' },
+        }).replaceAll('<', '\\u003c')
+      : '',
+    tags: {
+      description: page.description,
+      'og:url': url,
+      'og:title': home ? "Don't know where to begin?" : title,
+      'og:description': home ? 'Start here.' : page.description,
+      'twitter:title': home ? "Don't know where to begin?" : title,
+      'twitter:description': home ? 'Start here.' : page.description,
+    },
+  }
+}

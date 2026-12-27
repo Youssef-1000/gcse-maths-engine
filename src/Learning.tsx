@@ -1,5 +1,5 @@
 import { boardNames, type ExamBoard } from './timetables'
-import { href } from './routes'
+import { href } from './sections'
 import { ArrowRight, Asterisk, Flame, CalendarDays, Star, ScrollText, BookOpen } from 'lucide-preact'
 import type { Level, Question } from '../engine/index.ts'
 import { levels } from './levels'

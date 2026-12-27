@@ -1,4 +1,4 @@
-import { href } from './routes'
+import { href } from './sections'
 import { CopyLink } from './CopyLink'
 import { useState } from 'preact/hooks'
 import { ArrowUpRight, Shuffle } from 'lucide-preact'

@@ -1,4 +1,4 @@
-import { href, topicHref, type Section } from './routes'
+import { href, type Section } from './sections'
 import { render } from 'preact'
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { ChevronDown, LayoutDashboard, Menu, Moon, Search, Sun, X } from 'lucide-preact'
@@ -10,16 +10,10 @@ import type { Level } from '../engine/index.ts'
 import { levels } from './levels'
 import { useStudy, type Study } from './state'
 import { Dashboard } from './Learning'
-import { TopicQuestion } from './TopicQuestion'
-import { Topics, TopicPage } from './Topics'
-import { topicByCode, internationalByCode, internationalFor } from './igcse-topics'
+import { prepareView, views } from './views'
 import type { ExamBoard } from './timetables'
-import { Boundaries } from './Boundaries'
-import { Papers } from './Papers'
-import { RandomExam } from './RandomExam'
-import { Spicy } from './Spicy'
-import { Daily } from './Daily'
-import { Diagnostic } from './Quiz'
+import './topics.css'
+import './boundaries.css'
 import './styles.css'
 import './study.css'
 import './questions.css'
@@ -123,20 +117,23 @@ type StudyPageProps = { page: string; slug: string; booklet?: string; study: Stu
 
 function StudyPage({ page, slug, booklet, study }: StudyPageProps) {
   const { level, select, board } = study
-  const topic = page === 'topic' ? topicByCode(slug) : undefined
-  const international = internationalByCode.get(slug)
+  const {
+    Daily, Boundaries, Papers, RandomExam, Spicy, Quiz: Diagnostic, Topics, TopicPage, TopicQuestion, directory,
+  } = views
+  const topic = page === 'topic' ? directory?.topicByCode(slug) : undefined
+  const international = directory?.internationalByCode.get(slug)
   // A shared topic URL identifies a particular syllabus. Opening the link alone
   // should never overwrite a saved preference.
   const pageBoard = international ? 'igcse' : topic && board === 'igcse' ? 'edexcel' : board
   function changeBoard(next: ExamBoard) {
     study.setBoard(next)
-    if (!topic || (next === 'igcse') === !!international) return
-    const target = international ? international.sharedSkill : internationalFor(topic.code)?.code
+    if (!directory || !topic || (next === 'igcse') === !!international) return
+    const target = international ? international.sharedSkill : directory.internationalFor(topic.code)?.code
     if (!target) {
       navigate(href('topics'))
       return
     }
-    history.replaceState(history.state, '', topicHref(target))
+    history.replaceState(history.state, '', directory.topicHref(target))
     window.dispatchEvent(new Event('app-navigation'))
   }
   return (
@@ -173,20 +170,21 @@ function StudyPage({ page, slug, booklet, study }: StudyPageProps) {
         <p role="status">Browser storage unavailable. Your choices will last for this visit.</p>
       )}
       {page === 'dashboard' && <Dashboard level={level} board={board} />}
-      {page === 'boundaries' && <Boundaries defaultBoard={board} defaultTier={level >= 2 ? 'Higher' : 'Foundation'} />}
-      {page === 'exam' && <Papers level={level} study={study} />}
-      {(page === 'topics' || page === 'search') && <Topics board={board} level={level} search={page === 'search'} />}
-      {page === 'question' && <TopicQuestion id={slug} />}
-      {page === 'topic' &&
-        (topic ? (
-          <TopicPage board={board} key={topic.code} level={level} topic={topic} booklet={booklet} />
-        ) : (
-          <Topics board={board} level={level} search={false} />
-        ))}
-      {page === 'random' && <RandomExam key={level} level={level} />}
-      {page === 'spicy' && <Spicy />}
-      {page === 'daily' && <Daily level={level} />}
-      {page === 'diagnostic' && <Diagnostic study={study} />}
+      {page === 'boundaries' && Boundaries && (
+        <Boundaries defaultBoard={board} defaultTier={level >= 2 ? 'Higher' : 'Foundation'} />
+      )}
+      {page === 'exam' && Papers && <Papers level={level} study={study} />}
+      {(page === 'topics' || page === 'search') && Topics && (
+        <Topics board={board} level={level} search={page === 'search'} />
+      )}
+      {page === 'question' && TopicQuestion && <TopicQuestion id={slug} />}
+      {page === 'topic' && topic && TopicPage && (
+        <TopicPage board={board} key={topic.code} level={level} topic={topic} booklet={booklet} />
+      )}
+      {page === 'random' && RandomExam && <RandomExam key={level} level={level} />}
+      {page === 'spicy' && Spicy && <Spicy />}
+      {page === 'daily' && Daily && <Daily level={level} />}
+      {page === 'diagnostic' && Diagnostic && <Diagnostic study={study} />}
     </div>
   )
 }
@@ -195,6 +193,7 @@ function App() {
   const study = useStudy()
   const [route, setRoute] = useState(() => currentRoute(study.level))
   const mounted = useRef(false)
+  const navigation = useRef(0)
   const [page, slug, booklet] = route.split('/')
   const home = page === 'home'
   useLayoutEffect(() => updateHead(route), [route])
@@ -215,8 +214,25 @@ function App() {
     mounted.current = true
   }, [route])
   useLayoutEffect(() => {
-    function syncRoute() {
-      setRoute(currentRoute(study.level))
+    async function syncRoute() {
+      const request = ++navigation.current
+      // Keep the old content in place, but don't apply input to its filters
+      // while a new route is loading. Header navigation and Back remain usable.
+      const content = document.getElementById('content')!
+      content.inert = true
+      content.setAttribute('aria-disabled', 'true')
+      try {
+        await prepareView(new URL(location.href))
+        if (request === navigation.current) setRoute(currentRoute(study.level))
+      } catch {
+        // A new deployment can invalidate a previously cached chunk URL.
+        if (request === navigation.current) location.reload()
+      } finally {
+        if (request === navigation.current) {
+          content.inert = false
+          content.removeAttribute('aria-disabled')
+        }
+      }
     }
     function shortcut(e: KeyboardEvent) {
       if (
@@ -272,5 +288,20 @@ function App() {
 // Freeze the build's relative base before pushState changes the current path.
 document.querySelector('base')!.href = document.baseURI
 const root = document.getElementById('app')!
-root.replaceChildren()
-render(<App />, root)
+async function start() {
+  const url = location.href
+  try {
+    await prepareView(new URL(url))
+  } catch {
+    // Leave the generated HTML and its resource links usable if offline.
+    const retry = document.createElement('button')
+    retry.textContent = 'Retry loading this page'
+    retry.onclick = () => location.reload()
+    root.prepend(retry)
+    return
+  }
+  if (url !== location.href) return void start()
+  root.replaceChildren()
+  render(<App />, root)
+}
+void start()

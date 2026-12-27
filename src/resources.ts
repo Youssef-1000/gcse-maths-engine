@@ -1,4 +1,4 @@
-import { igcseDirectory } from './igcse-topics.ts'
+export const igcseDirectory = 'https://mathsgenie.co.uk/igcse/maths/edexcel/worksheets'
 
 // Third-party destinations only. A link stays hidden until a successful check is reviewed.
 export type Board = 'AQA' | 'Pearson Edexcel' | 'OCR'

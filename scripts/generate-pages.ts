@@ -1,9 +1,30 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { createServer } from 'vite'
+import { createServer, type Manifest } from 'vite'
+import { activityFor } from '../src/sections.ts'
 import { byKey, byPath, metadata, pages, site, type Page } from '../src/routes.ts'
 
 if (pages.length !== byPath.size || pages.length !== byKey.size) throw Error('Duplicate page URL or ID')
 const template = readFileSync('dist/index.html', 'utf8')
+
+// Start the requested activity's scripts alongside the app, even on deep links.
+// Use Vite's static import graph only, so optional activities stay on demand.
+const manifest: Manifest = JSON.parse(readFileSync('dist/.vite/manifest.json', 'utf8'))
+
+function preloadLinks(page: Page) {
+  const activity = activityFor(page.key.split('/')[0])
+  if (!activity) return ''
+  const files = new Set<string>()
+  function visit(key: string) {
+    const chunk = manifest[key]
+    if (!chunk) throw Error('Missing script in Vite manifest: ' + key)
+    if (chunk.isEntry || files.has(chunk.file)) return
+    files.add(chunk.file)
+    chunk.imports?.forEach(visit)
+  }
+  visit('src/' + activity + '.tsx')
+  return [...files].map((file) => '<link rel="modulepreload" crossorigin href="./' + file + '">').join('')
+}
+
 const escape = (s: string) =>
   s.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;')
 
@@ -12,6 +33,7 @@ function html(page: Page, content: string) {
   const base = '../'.repeat(page.path.split('/').length - 1) || './'
   let document = template
     .replace('<base href="/"', '<base href="' + base + '"')
+    .replace('</head>', preloadLinks(page) + '</head>')
     .replace('<title>SpawnPoint Maths</title>', '<title>' + escape(title) + '</title>')
     .replace('rel="canonical" href="' + site + '"', 'rel="canonical" href="' + url + '"')
   for (const [name, value] of Object.entries(tags)) {

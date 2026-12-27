@@ -3,8 +3,7 @@ import { ArrowUpRight, Calculator, ChartNoAxesCombined, ListOrdered } from 'luci
 import { boardNames, type ExamBoard } from './timetables'
 import { formats, resultFor, seriesFor, thresholds, typical, validMark, type Tier } from './boundaries'
 import { CopyLink } from './CopyLink'
-import { href } from './routes'
-import './boundaries.css'
+import { href } from './sections'
 
 function percent(mark: number, total: number) {
   return Number((100 * mark / total).toFixed(1)) + '%'

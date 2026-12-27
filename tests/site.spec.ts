@@ -12,6 +12,34 @@ test.beforeEach(async ({ page }) => {
   await page.goto('./')
 })
 
+test('first visits load only the scripts for the current activity', async ({ page }) => {
+  // Decoded sizes measure the code a phone must parse, independent of server compression.
+  for (const [path, budget] of [
+    ['', 85_000],
+    ['daily-warm-up/', 105_000],
+    ['topics/', 160_000],
+    ['topics/cylinders/', 220_000],
+  ] as const) {
+    if (path) await page.goto('./' + path)
+    await expect(page.locator('main#content')).toBeVisible()
+    const { bytes, scripts, hinted } = await page.evaluate(() => {
+      const scripts = (performance.getEntriesByType('resource') as PerformanceResourceTiming[])
+        .filter((entry) => entry.name.startsWith(document.baseURI) && entry.name.endsWith('.js'))
+      return {
+        bytes: scripts.reduce((total, script) => total + script.decodedBodySize, 0),
+        scripts: scripts.map((entry) => entry.name).sort(),
+        hinted: Array.from(document.querySelectorAll<HTMLLinkElement>('head link[rel=modulepreload]'),
+          (link) => link.href).sort(),
+      }
+    })
+    expect(bytes, path).toBeGreaterThan(0)
+    expect(bytes, path).toBeLessThan(budget)
+    // Each direct link should discover its dependencies in HTML, without a second round trip.
+    const entry = await page.locator('script[type=module]').evaluate((tag: HTMLScriptElement) => tag.src)
+    expect(scripts, path).toEqual([entry, ...hinted].sort())
+  }
+})
+
 test('the GA4 tag is configured once per document and stays in place during navigation', async ({ page }) => {
   const tag = page.locator('script[src*="googletagmanager.com/"]')
   const check = async () => {

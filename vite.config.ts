@@ -4,8 +4,22 @@ import { defineConfig } from 'vite'
 export default defineConfig({
   base: './',
   build: {
+    manifest: true,
     license: { fileName: 'third-party.md' },
-    rolldownOptions: { input: ['index.html', 'youssef-bentley/index.html'] },
+    rolldownOptions: {
+      input: ['index.html', 'youssef-bentley/index.html'],
+      output: {
+        // Avoid a separate request for each small shared helper or icon.
+        codeSplitting: {
+          includeDependenciesRecursively: false,
+          groups: [
+            { name: 'activity-ui', test: /CopyLink\.tsx|icons\/(chevron-right|file-text|link-horizontal|check|copy)\.mjs/ },
+            { name: 'syllabus', test: /\/(igcse-topics|topic-links)\.ts$/ },
+            { name: 'frequencies', test: /\/(question-topics|appearances)\.ts$|\/topic-ui\.tsx$/ },
+          ],
+        },
+      },
+    },
   },
   plugins: [
     {
