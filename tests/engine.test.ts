@@ -134,3 +134,10 @@ test('external resources have unique HTTPS destinations and attribution', () => 
     assert.ok(r.attribution && r.terms && r.topic && r.difficulty)
   }
 })
+
+test('daily rotation requires a real calendar date', () => {
+  for (const date of ['2025-02-29', '2025-13-01', '2025-04-31', '20251230', '2025-2-3', ''])
+    assert.throws(() => daily(0, date), RangeError)
+  assert.equal(daily(0, '2000-02-29').length, 5)
+  assert.throws(() => daily(0, '2100-02-29'), RangeError)
+})

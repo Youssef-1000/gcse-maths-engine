@@ -336,6 +336,10 @@ export function generate(
 }
 
 export function daily(level: Level, date: string) {
+  // Reject invalid calendar dates that JavaScript would roll into the next month.
+  const day = new Date(date + 'T00:00:00Z')
+  if (!Number.isFinite(day.getTime()) || day.toISOString().slice(0, 10) !== date)
+    throw new RangeError('Choose a real date in YYYY-MM-DD format.')
   const seed = Number(date.replaceAll('-', ''))
   const start = random(seed)(0, topics.length - 1)
   return generate([...topics.slice(start), ...topics.slice(0, start)], level, 5, seed)
