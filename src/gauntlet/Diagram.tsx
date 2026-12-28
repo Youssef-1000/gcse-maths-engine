@@ -1,9 +1,10 @@
+import { ThemeButton } from '../SiteControls'
 import { Bike, X, ZoomIn } from 'lucide-preact'
 import { useRef } from 'preact/hooks'
 import type { DiagramData } from '../../engine/gauntlet/types'
 
-const blue = '#8edaff', teal = '#59ecd3', gold = '#ffdb86'
-const shape = { stroke: blue, 'stroke-width': 2, fill: '#16415e' }
+const blue = 'var(--diagram-blue)', teal = 'var(--diagram-teal)', gold = 'var(--diagram-gold)'
+const shape = { stroke: blue, 'stroke-width': 2, fill: 'var(--diagram-fill)' }
 const radians = (n: number) => n * Math.PI / 180
 
 function drawing(d: DiagramData) {
@@ -98,8 +99,8 @@ function drawing(d: DiagramData) {
             const width = j === 0 ? 106 : w
             return <g key={j}>
               <rect x={x} y={8 + i * 30} width={width} height="30"
-                fill={i === 0 || j === 0 ? '#214864' : '#102942'} stroke="#6b93af" />
-              <text x={x + width / 2} y={28 + i * 30} fill={cell === '?' ? gold : 'white'}>{cell}</text>
+                fill={i === 0 || j === 0 ? 'var(--diagram-fill)' : 'var(--canvas)'} stroke="#6b93af" />
+              <text x={x + width / 2} y={28 + i * 30} fill={cell === '?' ? gold : 'currentColor'}>{cell}</text>
             </g>
           })}
         </g>),
@@ -135,7 +136,7 @@ function drawing(d: DiagramData) {
           <circle cx="127" cy="68" r="56" {...shape} />
           {d.angle && <>
             <path d={`M127 68L${x} ${68 - dy}A56 56 0 0 1 ${x} ${68 + dy}Z`} stroke={teal} stroke-width="2" fill="#14675f" />
-            <text x="161" y="73" font-size="14">{d.angle}</text>
+            <text x="161" y="73" font-size="14" fill="white">{d.angle}</text>
           </>}
           <path d="M71 68H127" stroke={teal} stroke-width="2" />
           <text x="99" y="59">{d.radius}</text>
@@ -181,11 +182,11 @@ export function Diagram({ diagram }: { diagram: DiagramData }) {
   const below = diagram.kind === 'rectangle' || diagram.kind === 'corner'
   const description = label + (sketch ? ' Not to scale.' : '')
   const svg = (large: boolean) => (
-    <svg viewBox={`0 0 300 ${height}`} role="img" aria-label={description} fill="white"
+    <svg viewBox={`0 0 300 ${height}`} role="img" aria-label={description} fill="currentColor"
       font-size="16" text-anchor="middle" font-weight="650" stroke-linejoin="round"
       style={{ display: 'block', margin: 'auto', width: '100%', maxHeight: large ? '75dvh' : '140px' }}>
       {art}
-      {sketch && <text x={below ? 250 : 44} y={below ? height - 9 : 15} font-size="12" fill="#adc4df">Not to scale</text>}
+      {sketch && <text x={below ? 250 : 44} y={below ? height - 9 : 15} font-size="12" fill="var(--body)">Not to scale</text>}
     </svg>
   )
   return <>
@@ -195,10 +196,13 @@ export function Diagram({ diagram }: { diagram: DiagramData }) {
         <ZoomIn aria-hidden="true" size={16} color={blue} />
       </button>
     </div>
-    <dialog ref={ref} aria-label="Enlarged diagram" style={{ background: '#0b2037', color: 'white', width: 'min(98vw, 840px)' }}
+    <dialog ref={ref} aria-label="Enlarged diagram" class="diagram-dialog"
       onClick={e => { if (e.target === e.currentTarget) ref.current?.close() }}>
-      <button type="button" aria-label="Close diagram" style={{ marginLeft: 'auto', display: 'grid', placeItems: 'center', width: '44px', height: '44px' }}
-        onClick={() => ref.current?.close()}><X size={20} /></button>
+      <div class="diagram-tools">
+        <ThemeButton className="icon dialog-theme" />
+        <button type="button" class="icon" autoFocus aria-label="Close diagram"
+          onClick={() => ref.current?.close()}><X size={20} /></button>
+      </div>
       {svg(true)}
     </dialog>
   </>

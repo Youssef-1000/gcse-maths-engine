@@ -256,7 +256,7 @@ test('only Higher Plus adds Spicy Questions and every level recommends the daily
   page,
 }) => {
   const level = page.getByLabel('Practice level')
-  await expect(page.locator('nav a')).toHaveText(['Home', 'Topics', 'Exam papers'])
+  await expect(page.locator('nav a')).toHaveText(['Home', 'Topics', 'Exam papers', 'Scroll Revision', 'Revision plan'])
   for (let i = 0; i < 4; i++) {
     await page.locator('.level').nth(i).click()
     await expect(page.getByRole('heading', { name: 'What are you looking for today?' })).toBeVisible()
@@ -273,7 +273,7 @@ test('only Higher Plus adds Spicy Questions and every level recommends the daily
     const bottom = await exam.boundingBox()
     expect(bottom!.width).toBeCloseTo(grid!.width, 0)
     expect(bottom!.y + bottom!.height).toBeCloseTo(grid!.y + grid!.height, 0)
-    await expect(page.locator('nav a')).toHaveText(['Home', 'Dashboard', 'Topics', 'Exam papers'])
+    await expect(page.locator('nav a')).toHaveText(['Home', 'Dashboard', 'Topics', 'Exam papers', 'Scroll Revision', 'Revision plan'])
     const recommended = page.getByRole('link', { name: /Recommended/ })
     await expect(recommended).toBeVisible()
     await expect(recommended).toHaveAttribute('href', './daily-warm-up/')

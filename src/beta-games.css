@@ -62,3 +62,13 @@
   .beta-games > a img { display: none }
   .ef-top .ef-brand h1 { font-size: 19px }
 }
+
+[data-theme=light] .beta-games > a {
+  color: var(--ink);
+  border: 1px solid var(--line);
+  background: linear-gradient(115deg, #ffedce, #fff9ef);
+  &:nth-of-type(2) { background: linear-gradient(115deg, #e5daff, #f7f4ff) }
+  &:last-of-type { background: linear-gradient(115deg, #caf4ee, #effaf9) }
+  p { color: #304965 }
+  &:hover { border-color: var(--teal) }
+}

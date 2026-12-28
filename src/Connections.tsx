@@ -25,11 +25,10 @@ import {
 } from '../engine/connections/play'
 import { dayKey, nextMidnight, duration } from './game-clock'
 import { load, persist, storageKey } from './connections/data'
-import { href } from './sections'
 import { BetaVote } from './BetaVote'
 import { Modal } from './Modal'
 import { Share } from './GameShare'
-import logo from './assets/mark.svg'
+import { HomeLink, ThemeButton } from './SiteControls'
 import gems from './assets/connections.svg'
 import './connections/style.css'
 
@@ -275,14 +274,10 @@ function Board({
   return (
     <div class={'mc-body' + (motion ? '' : ' mc-still')}>
       <div class="mc-top">
-        <a href={href('home')} aria-label="SpawnPoint Maths home">
-          <img src={logo} alt="" />
-          <span>
-            SpawnPoint <b>Maths</b>
-          </span>
-        </a>
+        <HomeLink />
         <BetaVote compact />
         <div class="mc-tools">
+          <ThemeButton className="mc-theme" />
           <button aria-label="How to play" title="How to play" onClick={() => open('help')}>
             <CircleHelp />
           </button>

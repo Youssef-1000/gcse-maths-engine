@@ -135,9 +135,12 @@ main:has(.sr-app) {
 .sr-bar h1 span {
   color: var(--teal);
 }
-.sr-bar img {
-  width: 29px;
-  display: block;
+.sr-bar .site-home {
+  color: var(--ink);
+  padding-inline: 10px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 22px;
 }
 .sr-bar h1 {
   margin-right: auto;
@@ -235,7 +238,7 @@ main:has(.sr-app) {
   display: block;
   width: 100%;
   position: relative;
-  background: #102941;
+  background: var(--canvas);
   border-radius: 14px;
   padding: 9px 0;
 }
@@ -587,7 +590,10 @@ main:has(.sr-app) {
   }
   .sr-bar {
     gap: 6px;
+    padding-inline: 0;
   }
+  .sr-bar .site-home { padding: 0 }
+  .sr-bar .site-home span { display: none }
   .sr-round {
     height: 40px;
     width: 40px;
@@ -639,13 +645,17 @@ main:has(.sr-app) {
   }
 }
 
-@media (max-height: 420px) {
-  .sr-bar {
-    display: none;
-  }
-  .sr-app:has(.sr-pick) .sr-bar {
-    display: flex;
-  }
+@media (max-width: 355px) {
+  .sr-bar { gap: 3px }
+  .sr-bar .site-home, .sr-bar .sr-round { width: 36px; min-width: 36px; height: 36px; min-height: 36px }
+  .sr-bar h1 { font-size: 17px }
+}
+@media (max-height: 420px) and (min-width: 560px) {
+  .sr-app { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto 1fr auto }
+  .sr-bar { gap: 4px; padding: 0 }
+  .sr-bar .site-home span { display: none }
+  .sr-bar h1 { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden }
+  .sr-deck, .sr-planlink { grid-column: 1 / -1 }
 }
 
 .sr-planlink {

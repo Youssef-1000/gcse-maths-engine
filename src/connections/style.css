@@ -110,20 +110,15 @@ body:has(.mc) > footer {
   gap: 10px;
 }
 .mc-top {
+  position: sticky;
+  top: 6px;
+  z-index: 2;
+  background: #0b1537ed;
+  padding: 5px 9px;
+  border-radius: 17px;
+  border: 1px solid var(--rim);
   width: min(94%, 1240px);
   gap: 14px;
-}
-.mc-top > a {
-  font-size: 21px;
-  font-weight: 820;
-  letter-spacing: -0.045em;
-  gap: 7px;
-}
-.mc-top > a b {
-  color: var(--aqua);
-}
-.mc-top > a img {
-  width: 31px;
 }
 .mc-tools {
   margin-left: auto;
@@ -538,12 +533,6 @@ body:has(.mc) > footer {
   transition: none !important;
 }
 @media (max-width: 620px) {
-  .mc-top > a {
-    font-size: 17px;
-  }
-  .mc-top > a img {
-    width: 26px;
-  }
   .mc-top {
     gap: 7px;
   }
@@ -640,7 +629,6 @@ body:has(.mc) > footer {
   }
 }
 @media (max-width: 365px) {
-  .mc-top > a span,
   .mc-actions button svg {
     display: none;
   }
@@ -720,4 +708,42 @@ body:has(.mc) > footer {
   .mc-split span {
     display: block;
   }
+}
+
+/* Daylight version of the same board, with the same group colours. */
+[data-theme=light] .mc {
+  --focus: #235aca;
+  --rim: #bdcfe4;
+  --aqua: #00675f;
+  background: var(--canvas);
+  color: var(--ink);
+  .mc-sky { background: linear-gradient(160deg, #c3eaff, #f1edff 53%, #bbefe7) }
+  .mc-hills { opacity: .19 }
+  .mc-aurora { opacity: .5 }
+  .mc-top, .mc-mode, .mc-stage, .mc-body > dialog {
+    background: #ffffffed;
+    box-shadow: 0 10px 34px #11264112;
+  }
+  .mc-tools button, .mc-actions button:not(.mc-primary), .ef-quiet, .mc-stats div {
+    background: #edf3fc;
+  }
+  .mc-mode button:not([aria-pressed=true]), .mc-body > dialog, .mc-body > dialog .icon,
+  .ef-share textarea { color: var(--ink) }
+  .mc-body > dialog .icon:hover, .ef-share textarea { background: var(--canvas) }
+  p, .mc-bar, .mc-info { color: var(--body) }
+  h1, .mc-foot { text-shadow: none }
+  .mc-foot { color: var(--ink) }
+  h1 span { color: #593b99 }
+  .mc-title p { color: var(--aqua) }
+  .mc-stage:has(.mc-miss) .mc-info { color: #914009 }
+  .mc-tile:not([aria-pressed=true]) { border-color: #b2c5e4; box-shadow: 0 3px #9eb1d8 }
+  .mc-tile:enabled:hover, .mc-tools button:hover, .mc-actions button:enabled:hover {
+    border-color: var(--teal);
+  }
+}
+[data-theme=dark] .mc-tile:not([aria-pressed=true]) {
+  background: linear-gradient(145deg, #334976, #223257);
+  border-color: #758ab3;
+  color: #f5f9ff;
+  box-shadow: 0 4px #0a152e;
 }

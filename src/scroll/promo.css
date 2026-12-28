@@ -272,3 +272,23 @@
   margin-left: 4px;
   transform: rotate(9deg);
 }
+
+/* Echo the feed's Aurora palette on the home page. */
+[data-theme=light] .sr-invite {
+  background: radial-gradient(ellipse at right bottom, #a0eee4, transparent 70%),
+    linear-gradient(115deg, #e1f6ff, #d5cdff);
+  box-shadow: inset 0 0 0 1px #255d8321;
+  .sr-caption, .sr-demo .sr-lift { color: #005c55 }
+  .sr-pages { box-shadow: -3px 3px #e1f6ff, -4px 4px currentColor }
+  h2, .sr-start + a { color: var(--ink) }
+  p { color: #304965 }
+  .sr-start { color: var(--on-teal); background: var(--teal) }
+  .sr-start:hover { background: var(--hover) }
+  a:focus-visible { outline-color: var(--focus) }
+}
+[data-theme=dark] .sr-stack {
+  > div { background: var(--surface); color: var(--ink); border: 1px solid var(--control) }
+  small, span, em { color: var(--teal) }
+  span, em { background: var(--light) }
+  img { background: #d3ebe8; border-radius: 8px }
+}

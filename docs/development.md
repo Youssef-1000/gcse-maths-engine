@@ -43,11 +43,11 @@ These thresholds are starting heuristics without formal calibration. A student c
 
 ## Website
 
-- `src/main.tsx` handles keyboard navigation and the level picker. `src/navigation.ts` handles link clicks, browser history and old hash bookmarks. Route changes end the current quiz. The Home page always offers all four levels.
+- `src/main.tsx` handles keyboard navigation and the level picker. `src/navigation.ts` handles link clicks, browser history and old hash bookmarks. Route changes end the current quiz. The sticky header links to Home, Scroll Revision and the revision plan. Full-screen activities use the compact Home link from `src/SiteControls.tsx`. The Home page always offers all four levels.
 - `src/Learning.tsx` provides the dashboard and shared resource links. `src/Topics.tsx` searches the Maths Genie directory. `src/TopicPage.tsx` renders individual topics. `src/catalog.ts` connects diagnostic skills and existing bookmarks to the nearest topic codes.
 - `src/Daily.tsx` opens the Corbettmaths 5-a-day worksheet and solutions for the selected level. Today follows the device’s local date. **Check other days** changes both links together and includes 29 February in every year because the provider uses a repeating calendar.
 - `src/Quiz.tsx` handles the diagnostic and withholds feedback until completion. Original practice generators remain available independently in the engine.
-- `index.html` uses light mode unless a student explicitly chose dark mode. It reads `spawnpointmaths.theme` before first paint. `ThemeButton` in `src/main.tsx` saves the selection. With storage disabled the choice lasts through navigation until reload. Test both palettes, including native selects and dialogs, when adding components.
+- The main site and creator profile read `spawnpointmaths.theme` before first paint, defaulting to light mode. `src/SiteControls.tsx` keeps the browser colour, theme buttons, dialogs and other tabs in sync. The profile mounts the same control through `src/profile-theme.tsx`. With storage disabled the choice lasts through navigation until reload. Test both palettes, including native selects and dialogs, when adding components.
 - `src/state.ts` stores the selected level and board under `spawnpointmaths.v1` and preserves counters from earlier versions. It falls back to memory when storage is blocked.
 - `src/Papers.tsx` filters the reviewed paper and mark scheme pairs in `src/exam-papers.ts` and `src/edexcel.ts`. The selected level suggests a tier. Students can change it or use the Edexcel shortcut without losing their other filters.
 
