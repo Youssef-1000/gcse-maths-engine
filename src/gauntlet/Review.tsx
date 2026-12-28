@@ -17,14 +17,14 @@ export function Statistics({ history, stats }: { history: History; stats: Stats 
     {tab === 'Stats' && <>
       <dl class="g-numbers">
         {[
-          ['Games played', games], ['Completion rate', games ? Math.round(100 * wins / games) + '%' : '–'],
+          ['Challenges tried', games], ['Completion rate', games ? Math.round(100 * wins / games) + '%' : '–'],
           ['Avg. cleared', games ? (total / games).toFixed(1) : '–'],
           ['Current streak', streak], ['Best streak', longest], ['Perfect runs', perfect],
         ].map(([label, count]) => <div key={label}><dt>{label}</dt><dd>{count}</dd></div>)}
       </dl>
       <h3>Highest grade reached</h3>
       <div class="g-bars">{distribution.map((n, i) => (
-        <div key={i} aria-label={'Grade ' + (i + 1) + ', ' + n + ' games'}>
+        <div key={i} aria-label={'Grade ' + (i + 1) + ', ' + n + (n === 1 ? ' challenge' : ' challenges')}>
           <b>{n}</b><i style={{ height: Math.max(2, n / Math.max(1, ...distribution) * 70) }} />{i + 1}
         </div>
       ))}</div>

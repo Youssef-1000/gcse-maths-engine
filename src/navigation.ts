@@ -51,15 +51,8 @@ export function currentRoute(level: Level) {
 export function updateHead(route: string) {
   const page = (views.directory?.byKey ?? sectionsByKey).get(route.split('/').slice(0, 2).join('/'))
   if (!page) return
-  const { title, url, tags, resource, image } = metadata(page)
+  const { title, url, tags, resource } = metadata(page)
   document.getElementById('learning-resource')?.remove()
-  document.querySelector('meta[property="og:image"]')?.remove()
-  if (image) {
-    const tag = document.createElement('meta')
-    tag.setAttribute('property', 'og:image')
-    tag.content = image
-    document.head.append(tag)
-  }
   if (resource) {
     const data = document.createElement('script')
     data.type = 'application/ld+json'

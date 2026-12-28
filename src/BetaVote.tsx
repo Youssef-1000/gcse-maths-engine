@@ -2,7 +2,7 @@ import { useRef, useState } from 'preact/hooks'
 import { Modal } from './Modal'
 import { site } from './sections'
 
-const choices = { gauntlet: 'Grade 9 Gauntlet', connections: 'Maths Connections', forge: 'Equation Forge', all: 'All three games', none: 'None of these' }
+const choices = { gauntlet: 'Grade 9 Gauntlet', connections: 'Maths Connections', forge: 'Equation Forge', all: 'All three challenges', none: 'None of these' }
 const storageKey = 'spawnpointmaths.beta.vote.2'
 type Choice = keyof typeof choices
 let local: Choice | undefined
@@ -43,11 +43,11 @@ export function BetaVote({ compact = false }: { compact?: boolean }) {
         setVote(previous())
         setBlocked(false)
         ref.current?.showModal()
-      }}>{compact ? 'Beta' : 'Vote on the games'}</button>
-      <Modal title="Help us choose our games" dialogRef={ref}>
+      }}>{compact ? 'Beta' : 'Vote on the challenges'}</button>
+      <Modal title="Help us choose our daily maths challenges" dialogRef={ref}>
         <div class="beta-ballot">
           {vote ? <p role="status">{live ? 'Thanks for voting!' : 'Preview vote saved on this browser only.'} Your choice was <b>{choices[vote]}</b>.</p> : <>
-            <p>We’re trying out new daily games. Which would you most like us to keep?</p>
+            <p>We’re trying out new daily maths challenges. Which would you most like us to keep?</p>
             {(Object.keys(choices) as Choice[]).map(id => (
               <button key={id} aria-pressed={id === picked} onClick={() => pick(id)}>{choices[id]}</button>
             ))}

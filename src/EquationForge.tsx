@@ -68,7 +68,7 @@ export function EquationForge() {
           <button onClick={() => show('help')} aria-label="How to play" title="How to play">
             <CircleHelp size={20} aria-hidden="true" /><span>How to play</span>
           </button>
-          <button onClick={() => show('stats')} aria-label="Game statistics" title="Game statistics">
+          <button onClick={() => show('stats')} aria-label="Challenge statistics" title="Challenge statistics">
             <ChartNoAxesColumn size={20} aria-hidden="true" /><span>Statistics</span>
           </button>
         </div>
@@ -81,10 +81,10 @@ export function EquationForge() {
           <button onClick={() => show('help')} title="How scoring works" class="ef-score">
             <Flame size={18} aria-hidden="true" />{score(run)} / 100 <span>points</span>
           </button>
-          <span>New game at midnight UK time</span>
+          <span>New challenge at midnight UK time</span>
         </div>}
       </div>
-      <Modal title={dialog === 'help' ? 'How to play' : 'Game statistics'} dialogRef={modal}>
+      <Modal title={dialog === 'help' ? 'How to play' : 'Challenge statistics'} dialogRef={modal}>
         {dialog === 'help' ? <Guide /> : <Stats key={opened} book={book} reset={() => persist({ ...newBook(book.date), today: book.today, practice: book.practice })} />}
       </Modal>
     </div>

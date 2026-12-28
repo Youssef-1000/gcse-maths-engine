@@ -73,7 +73,7 @@ export function staticContent(page: Page) {
           <h2>Your next scroll could improve your maths.</h2>
           <a href={href('scroll')}>Start Scrolling</a>
           <h2>We need your help</h2>
-          <p>Try our beta games and help us decide which ones to keep.</p>
+          <p>Try our daily maths challenges and help us decide which ones to keep.</p>
           <a href={href('gauntlet')}>Play Grade 9 Gauntlet</a>{' '}
           <a href={href('connections')}>Play Maths Connections</a>{' '}
           <a href={href('forge')}>Play Equation Forge</a>

@@ -26,7 +26,7 @@ export function Result({ run, date, stats, q, review }: Props) {
   return (
     <section class="g-result g-panel">
       {won && <img class="g-crown" src={crown} alt="" />}
-      <div class="g-eyebrow">{won ? 'Gauntlet conquered' : 'Game over · ' + worlds[grade - 1]}</div>
+      <div class="g-eyebrow">{won ? 'Gauntlet conquered' : 'Challenge over · ' + worlds[grade - 1]}</div>
       <h2 tabIndex={-1}>{won ? 'Grade 9 Champion' : 'You reached Grade ' + grade}</h2>
       <p class="g-sub">{won && lives(run) === 3 && 'Perfect run · '}{run.cleared}/9 grades completed</p>
       <div class="g-pattern" role="group" aria-label="Attempts by grade">
@@ -45,7 +45,7 @@ export function Result({ run, date, stats, q, review }: Props) {
         <div><dt>First try</dt><dd>{Math.round(100 * clean(run) / grade)}%</dd></div>
         <div><dt>Day streak</dt><dd>{stats.streak}</dd></div>
         <div><dt>Best grade</dt><dd>{stats.best}</dd></div>
-        <div><dt>Next game</dt><dd><Timer date={date} run={run} /></dd></div>
+        <div><dt>Next challenge</dt><dd><Timer date={date} run={run} /></dd></div>
       </dl>
       {!won && <div class="g-revision">
         <h3>{q.topic}</h3>
