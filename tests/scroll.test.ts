@@ -287,3 +287,16 @@ test('retrieval schedule respects tier boundaries and recycles misses sooner', (
     )
   }
 })
+
+test('fixed levels keep the first question, retries and stretch questions inside the grade band', () => {
+  const bands = [[1, 3], [4, 5], [6, 7], [8, 9]]
+  for (const [low, high] of bands) {
+    const pool = bank.filter(item => item.difficulty >= low && item.difficulty <= high)
+    let model = empty()
+    for (let i = 0; i < 60; i++) {
+      const question = draw(model, 'feed', 47, i, prerequisites, pool)
+      assert.ok(pool.some(item => item.id === question.id))
+      model = observe(model, 'feed', question, i % 8 < 4, i)
+    }
+  }
+})

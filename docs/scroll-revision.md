@@ -5,10 +5,11 @@
 | Route | Purpose |
 | --- | --- |
 | `/scroll-revision/` | For You opens on a distance–time graph. No level, board or account is required. Share always sends this public URL. |
+| `/scroll-revision/?level=0` through `?level=3` | Set level limits questions by difficulty to Foundation (1–3), Foundation Plus (4–5), Higher (6–7) or Higher Plus (8–9). Each level remembers its current card and history. Select For You to return to adaptive practice. |
 | `/scroll-revision/formula-recall/` | Choose Foundation or Higher. Change tier from the question card. Each has its own review history. |
 | `/scroll-revision/plan/` | Reopen via My plan on the homepage. Browse topic suggestions, explore linked resources and use Print / Save PDF. Saving a file uses the device print dialog. |
 
-Once For You has enough evidence, the practice level follows its estimate across pages and open tabs on this browser. A saved level or an explicit choice on the homepage, quiz results or practice picker takes priority. Choose Auto in the picker or revision plan to resume updates. Reset removes the estimate and keeps manual choices. The original quiz stays at `/find-your-level/` during validation. The new feature uses GCSE content, including when a student has an iGCSE preference elsewhere. The plan names Edexcel papers explicitly, including when AQA is selected. These questions have topic matches and worked solutions in the local catalogue.
+Fixed levels share the For You estimate and revision plan. Selecting a feed leaves the dashboard preference unchanged. Once For You has enough evidence, the practice level follows its estimate across pages and open tabs on this browser. A saved level or an explicit choice on the homepage, quiz results or practice picker takes priority. Choose Auto in the picker or revision plan to resume updates. Reset removes the estimate and keeps manual choices. The original quiz stays at `/find-your-level/` during validation. The new feature uses GCSE content, including when a student has an iGCSE preference elsewhere. The plan names Edexcel papers explicitly, including when AQA is selected. These questions have topic matches and worked solutions in the local catalogue.
 
 ## Navigating the feed
 

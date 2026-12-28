@@ -1,11 +1,27 @@
+import type { Level } from '../../engine/core.ts'
+import { gradeLevel } from '../maths-genie.ts'
 import { storageKey, publishBook } from './sync.ts'
 import { useState, useEffect } from 'preact/hooks'
 import { bank } from '../../engine/scroll/bank.ts'
 import { facts } from '../../engine/scroll/recall.ts'
 import { empty, type Model, type Draw, type Track } from '../../engine/scroll/model.ts'
 type Entry = { current: Draw; result?: { value: string; hit: boolean } }
-type Session = Partial<Entry> & { model: Model; history?: Entry[]; back?: number }
+type Position = Partial<Entry> & { history?: Entry[]; back?: number }
+export type Session = Position & { model: Model }
+export const levelPool = (level: Level) => bank.filter(item => gradeLevel(item.difficulty) === level)
+
+function validatePosition(s: Position, pool: readonly { id: string }[]) {
+  const valid = (d?: Draw) => !!d && Number.isSafeInteger(d.seed) && pool.some(f => f.id === d.id)
+  s.history = Array.isArray(s.history) ? s.history.slice(-100).filter(e => valid(e?.current)) : []
+  if (!Number.isInteger(s.back) || !s.back || s.back < 0 || s.back > s.history.length) s.back = 0
+  if (!valid(s.current)) {
+    delete s.current
+    delete s.result
+  }
+}
+
 export type Book = Record<Track, Session> & {
+  levels?: Partial<Record<Level, Position>>
   salt: number
   tier?: Exclude<Track, 'feed'>
 }
@@ -50,16 +66,11 @@ function read() {
         for (const [k, v] of Object.entries(m.seen))
           if (!keys.has(k) || !v || !Number.isFinite(v.mass) || !Number.isFinite(v.hits))
             delete m.seen[k]
-        const valid = (d?: Draw) =>
-          !!d && Number.isSafeInteger(d.seed) && pool.some((f) => f.id === d.id)
-        s.history = Array.isArray(s.history)
-          ? s.history.slice(-100).filter((e) => valid(e?.current))
-          : []
-        if (!Number.isInteger(s.back) || !s.back || s.back < 0 || s.back > s.history.length) s.back = 0
-        if (!valid(s.current)) {
-          delete s.current
-          delete s.result
-        }
+        validatePosition(s, pool)
+      }
+      for (const level of [0, 1, 2, 3] as const) {
+        const position = book.levels?.[level]
+        if (position) validatePosition(position, levelPool(level))
       }
       return { book, temporary, raw }
     } catch {

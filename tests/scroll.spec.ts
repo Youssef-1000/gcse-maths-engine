@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 import { empty, observe } from '../engine/scroll/model.ts'
-import { storageKey, type Book } from '../src/scroll/store.ts'
+import { storageKey, levelPool, type Book } from '../src/scroll/store.ts'
 const pageURL = './scroll-revision/'
 const book = (): Book => ({
   salt: 47,
@@ -403,4 +403,44 @@ test('Long cards show swipe arrows only at the matching scroll edge', async ({ p
   await back.click()
   await expect(card.locator('.sr-feedback')).toBeVisible()
   await expect(back).toBeHidden()
+})
+
+test('Set level offers four bounded feeds with separate positions and shared progress', async ({ page }) => {
+  await seed(page, book())
+  await page.goto(pageURL)
+  const picker = page.getByRole('button', { name: /^Set level/ })
+  const menu = page.locator('.sr-level-list')
+  await picker.click()
+  await expect(menu.getByRole('link')).toHaveCount(4)
+  await expect(menu).toBeInViewport({ ratio: 1 })
+  await accessible(page)
+  await page.keyboard.press('Escape')
+  await expect(menu).toBeHidden()
+  await page.getByRole('link', { name: 'Formula Recall' }).click()
+  await expect(page.locator('.sr-pick')).toBeVisible()
+  for (const level of [0, 1, 2, 3] as const) {
+    await picker.click()
+    await menu.getByRole('link').nth(level).click()
+    await expect(page).toHaveURL(new RegExp('level=' + level + '$'))
+    await expect(picker).toHaveText('Grades ' + ['1–3', '4–5', '6–7', '8–9'][level])
+    await expect(menu).toBeHidden()
+    await page.locator('.sr-show').click()
+    const first = (await read(page)).levels![level]!.current!
+    await btn(page, 'Next question').click()
+    await expect(page.locator('.sr-show')).toBeVisible()
+    const second = (await read(page)).levels![level]!.current!
+    for (const question of [first, second]) {
+      expect(levelPool(level).some(item => item.id === question.id)).toBe(true)
+    }
+  }
+  const before = await read(page)
+  await page.reload()
+  await expect(picker).toHaveText('Grades 8–9')
+  await btn(page, 'Back').click()
+  await expect(page.locator('.sr-feedback')).toBeVisible()
+  await page.getByRole('link', { name: 'For You' }).click()
+  await expect(page.locator('.sr-plot')).toBeVisible()
+  await expect(picker).toHaveText('Set level')
+  expect(before.feed.model.count).toBe(4)
+  expect(before.feed.current?.id).toBe('journey')
 })
