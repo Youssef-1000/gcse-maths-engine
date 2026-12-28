@@ -233,7 +233,7 @@ function Input({
       class="sr-input"
       onSubmit={(e) => {
         e.preventDefault()
-        submit(value)
+        if (value.trim()) submit(value)
       }}
     >
       <div>
@@ -292,7 +292,6 @@ function Symbols({ text }: { text: string }) {
 }
 export function ScrollRevision({ recall, board }: { recall: boolean; board: ExamBoard }) {
   const { book, temporary, save, reset } = useBook()
-  const viewport = useRef<HTMLDivElement>(null)
   const lastWheel = useRef(-1000)
   const wheelDistance = useRef(0)
   const direction = useRef(1)
@@ -331,7 +330,7 @@ export function ScrollRevision({ recall, board }: { recall: boolean; board: Exam
   }
   useEffect(() => {
     clear()
-    if (viewport.current) viewport.current.scrollTop = 0
+    if (panel.current) panel.current.scrollTop = 0
   }, [id, picking])
   useEffect(() => {
     if (!current && !picking) save({ ...book, [track]: { ...session, current: d } })
@@ -339,9 +338,15 @@ export function ScrollRevision({ recall, board }: { recall: boolean; board: Exam
   useEffect(() => {
     if (!result || picking) return
     next.current?.focus({ preventScroll: true })
-    const view = viewport.current
-    if (view && !back) view.scrollTop = view.scrollHeight
+    if (!back) showFeedback()
   }, [id, !!result, picking])
+  function showFeedback() {
+    const view = panel.current
+    const feedback = view?.querySelector('.sr-feedback')
+    if (!view || !feedback) return
+    // Keep the answer heading visible even if the explanation exceeds one screen.
+    view.scrollTop += feedback.getBoundingClientRect().top - view.getBoundingClientRect().top - 8
+  }
   function answer(value: string) {
     if (result || picking) return
     const verdict = !value
@@ -358,19 +363,16 @@ export function ScrollRevision({ recall, board }: { recall: boolean; board: Exam
     const hit = verdict === 'correct'
     const updated = observe(model, track, d, hit, Date.now())
     const entry = { current: d, result: { value, hit } }
-    // A skipped card can be answered on return. An answered card is read-only.
+    // Older histories can contain unanswered cards. Mark them only once.
     const patch = back
       ? { history: history.map((e, i) => (i === history.length - back ? entry : e)) }
       : entry
     save({ ...book, [track]: { ...session, ...patch, model: updated } })
     setBad(false)
-    if (back)
-      requestAnimationFrame(() => {
-        if (viewport.current) viewport.current.scrollTop = viewport.current.scrollHeight
-      })
+    if (back) requestAnimationFrame(showFeedback)
   }
   function move(step: 1 | -1) {
-    if (picking || (step < 0 && back === history.length)) return
+    if (picking || (step > 0 ? !result : back === history.length)) return
     if (!back && step < 0) {
       const text = panel.current?.querySelector('input')?.value
       draft.current = text ? { seed: d.seed, text } : null
@@ -380,13 +382,12 @@ export function ScrollRevision({ recall, board }: { recall: boolean; board: Exam
     if (back || step < 0) {
       save({ ...book, [track]: { ...session, back: back - step } })
     } else {
-      const updated = result ? model : observe(model, track, d, null, Date.now())
       save({
         ...book,
         [track]: {
-          model: updated,
+          model,
           history: [...history.slice(-99), { current: d, result }],
-          current: draw(updated, track, book.salt, Date.now(), prerequisites),
+          current: draw(model, track, book.salt, Date.now(), prerequisites),
         },
       })
     }
@@ -409,7 +410,9 @@ export function ScrollRevision({ recall, board }: { recall: boolean; board: Exam
         }
       }}
     >
-      <div class="sr-aurora" aria-hidden="true" />
+      <div class="sr-aurora" aria-hidden="true">
+        <div class="sr-reflection" />
+      </div>
       <div class="sr-bar">
         <HomeLink />
         <h1>
@@ -441,10 +444,10 @@ export function ScrollRevision({ recall, board }: { recall: boolean; board: Exam
         class="sr-deck"
         onTouchStart={(e) => {
           const t = e.touches[0],
-            el = viewport.current!
+            el = panel.current!
           releaseDrag()
           start.current =
-            !picking && e.touches.length === 1 && !(e.target as Element).closest('input,dialog,[draggable=true]')
+            !picking && !!result && e.touches.length === 1 && !(e.target as Element).closest('input,dialog,[draggable=true]')
               ? {
                   time: e.timeStamp,
                   x: t.clientX,
@@ -463,7 +466,9 @@ export function ScrollRevision({ recall, board }: { recall: boolean; board: Exam
           if (Math.abs(t.clientX - s.x) > Math.max(12, Math.abs(dy))) return releaseDrag()
           // Leave native scrolling alone unless the gesture began at the relevant edge.
           const allowed = dy > 0 ? s.bottom : s.top && back < history.length
-          const offset = allowed ? -96 * Math.tanh(dy / 140) : 0
+          // The card itself scrolls. Its frame stays unclipped during an edge drag.
+          const travel = Math.min(84, Math.max(0, (e.currentTarget.clientHeight - card.offsetHeight) / 2 - 8))
+          const offset = allowed && travel ? -travel * Math.tanh(dy / (travel * 1.6)) : 0
           card.style.transition = 'none'
           card.style.translate = '0 ' + offset + 'px'
         }}
@@ -476,7 +481,7 @@ export function ScrollRevision({ recall, board }: { recall: boolean; board: Exam
           const dy = s.y - t.clientY
           const distance = Math.abs(dy)
           const duration = Math.max(1, e.timeStamp - s.time)
-          const threshold = Math.min(72, Math.max(48, viewport.current!.clientHeight * 0.12))
+          const threshold = Math.min(72, Math.max(48, panel.current!.clientHeight * 0.12))
           const flick = distance >= 30 && distance / duration >= 0.45
           if (distance <= Math.abs(s.x - t.clientX) * 1.4 || (!flick && distance < threshold)) return
           if (dy > 0 ? !s.bottom : !s.top || back === history.length) return
@@ -485,7 +490,7 @@ export function ScrollRevision({ recall, board }: { recall: boolean; board: Exam
         }}
         onWheel={(e) => {
           if (e.ctrlKey || picking || (e.target as Element).closest('dialog')) return
-          const v = viewport.current!,
+          const v = panel.current!,
             dy = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? v.clientHeight : 1)
           // A single gesture can scroll long content OR turn a page, never both.
           if (e.timeStamp - lastWheel.current > 190) wheelDistance.current = 0
@@ -508,21 +513,22 @@ export function ScrollRevision({ recall, board }: { recall: boolean; board: Exam
           <div class="sr-cue">
             <button
               ref={next}
-              aria-label={back ? 'Forward' : result ? 'Next question' : 'Skip'}
-              title="Swipe up or tap to advance"
+              disabled={!result}
+              aria-label={back ? 'Forward' : 'Next question'}
+              title={result ? 'Swipe up or tap to advance' : 'Answer first or choose “I’m not sure”'}
               onClick={() => move(1)}
             >
               <ChevronsUp size={32} />
             </button>
           </div>
         )}
-        <div class="sr-viewport" ref={viewport}>
+        <div class="sr-frame">
           {board === 'igcse' && (
             <p class="sr-note">Scroll Revision covers GCSE only. Your iGCSE preference is unchanged.</p>
           )}
           {temporary && <p role="status">Storage unavailable. Progress lasts for this visit.</p>}
           {picking ? (
-            <div class="sr-window sr-pick">
+            <div class="sr-window sr-pick" ref={panel}>
               <span class="sr-label">Formula Recall</span>
               <h2>Which paper are you taking?</h2>
               <p>Recall each formula before revealing it. We’ll bring back the ones you forget.</p>
@@ -557,7 +563,7 @@ export function ScrollRevision({ recall, board }: { recall: boolean; board: Exam
               <div
                 ref={panel}
                 tabIndex={-1}
-                class={'sr-window' + (direction.current < 0 ? ' sr-back' : '')}
+                class={'sr-window sr-viewport' + (direction.current < 0 ? ' sr-back' : '')}
                 key={id}
                 aria-labelledby="sr-question"
               >
@@ -690,8 +696,7 @@ export function ScrollRevision({ recall, board }: { recall: boolean; board: Exam
                     {fact && <Sheet board={board} tier={track} />}
                   </div>
                 ) : (
-                  !preview &&
-                  !flash && (
+                  !turned && (
                     <button class="sr-show" onClick={() => answer('')}>
                       I’m not sure · Show me
                     </button>
@@ -707,7 +712,7 @@ export function ScrollRevision({ recall, board }: { recall: boolean; board: Exam
               class="sr-prev"
               disabled={back === history.length}
               aria-label="Back"
-              title="Swipe down or tap to go back"
+              title={result ? 'Swipe down or tap to go back' : 'Tap to review previous answers'}
               onClick={() => move(-1)}
             >
               <ChevronsDown size={32} />
@@ -715,6 +720,7 @@ export function ScrollRevision({ recall, board }: { recall: boolean; board: Exam
             {!!back && (
               <button
                 class="sr-latest"
+                disabled={!result}
                 onClick={() => {
                   direction.current = 1
                   save({ ...book, [track]: { ...session, back: 0 } })

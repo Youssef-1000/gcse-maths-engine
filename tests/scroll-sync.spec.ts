@@ -58,6 +58,8 @@ test('Scroll Revision follows a drag, cancels cleanly and accepts a short flick'
   await page.goto('./scroll-revision/')
   const card = page.locator('.sr-window')
   await expect(card).toBeVisible()
+  await page.locator('.sr-show').click()
+  await expect(page.locator('.sr-feedback')).toBeVisible()
   await page.locator('.sr-viewport').evaluate(el => { el.scrollTop = el.scrollHeight })
   const offsets = await card.evaluate(el => {
     const send = (type: string, x: number, y: number) => {
@@ -67,14 +69,19 @@ test('Scroll Revision follows a drag, cancels cleanly and accepts a short flick'
     send('touchstart', 120, 400)
     send('touchmove', 120, 360)
     const drag = (el as HTMLElement).style.translate
+    const rect = el.getBoundingClientRect()
+    const deck = el.closest('.sr-deck')!.getBoundingClientRect()
+    const contained = rect.top >= deck.top && rect.bottom <= deck.bottom &&
+      getComputedStyle(el.parentElement!).overflow === 'visible'
     send('touchcancel', 120, 360)
     const released = (el as HTMLElement).style.translate
     send('touchstart', 120, 400)
     send('touchend', 230, 315)
     send('touchstart', 120, 400)
     send('touchend', 120, 390)
-    return { drag, released }
+    return { drag, released, contained }
   })
+  expect(offsets.contained).toBe(true)
   expect(offsets.drag).toContain('-')
   expect(offsets.released).toBe('')
   await expect(page.locator('.sr-prev')).toBeDisabled()

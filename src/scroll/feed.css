@@ -28,6 +28,7 @@ main:has(.sr-app) {
   position: absolute;
   inset: 0;
   z-index: -1;
+  overflow: hidden;
   pointer-events: none;
   background:
     radial-gradient(ellipse 82% 55% at 0 25%, #7ce8d9, transparent),
@@ -35,6 +36,32 @@ main:has(.sr-app) {
     radial-gradient(ellipse 92% 60% at 105% 84%, #73e0e7, transparent),
     radial-gradient(ellipse 85% 52% at 10% 108%, #b7afff, transparent),
     #f3f7ff;
+}
+/* Soft spectral reflections stay behind the stationary network and controls. */
+.sr-reflection {
+  position: absolute;
+  inset: -12%;
+  background:
+    radial-gradient(ellipse 51% 48% at 95% 23%, #ff60555c, #ffab5542 48%, transparent 78%),
+    radial-gradient(ellipse 40% 42% at 9% 79%, #ff76574d, transparent 72%),
+    linear-gradient(124deg, transparent 20%, #fff6 28%, #ffffff12 29%, transparent 36% 63%,
+      #ff8b8830 67%, #ffbc7540 69%, #fff4a73b 71%, #90ffd733 73%, #8aceff45 75%, #b68eff41 77%, transparent 81%);
+}
+.sr-reflection::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 72% 54% at 10% 5%, transparent 69%,
+    #ef9cff30 74%, #77baff47 76%, #84ffce40 78%, #ffed9e45 80%, #ff9b7c3b 82%, transparent 88%);
+  filter: blur(5px);
+}
+[data-theme='dark'] .sr-reflection { opacity: .54 }
+@media (prefers-reduced-motion: no-preference) {
+  .sr-reflection { animation: srDrift 18s ease-in-out infinite alternate }
+  @keyframes srDrift {
+    from { transform: translate(-3%, -2%) rotate(-3deg) }
+    to { transform: translate(4%, 4%) rotate(4deg) }
+  }
 }
 .sr-aurora::before,
 .sr-aurora::after {
@@ -94,20 +121,14 @@ main:has(.sr-app) {
   font-weight: 700;
   padding-inline: 10px;
 }
-.sr-viewport {
+.sr-frame {
   min-height: 0;
   display: flex;
   flex-direction: column;
-  overflow: auto;
-  overscroll-behavior-y: none;
-  scrollbar-width: thin;
   gap: 8px;
   padding: 8px 5px;
 }
-.sr-viewport > * {
-  flex-shrink: 0;
-}
-.sr-viewport > :is(p, .sr-note) {
+.sr-frame > :is(p, .sr-note) {
   background: var(--surface);
   padding: 8px 13px;
   border-radius: 12px;
@@ -185,7 +206,12 @@ main:has(.sr-app) {
   color: var(--teal);
   box-shadow: var(--card-shadow);
 }
+.sr-window > * { flex-shrink: 0 }
 .sr-window {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior-y: none;
+  scrollbar-width: thin;
   padding: clamp(16px, 4.7vw, 29px);
   background: var(--surface);
   border-radius: 26px;
@@ -531,7 +557,7 @@ main:has(.sr-app) {
 .sr-back {
   --enter: -34px;
 }
-.sr-prev:disabled {
+.sr-cue button:disabled {
   opacity: 0.53;
   cursor: default;
 }
@@ -598,7 +624,7 @@ main:has(.sr-app) {
     height: 40px;
     width: 40px;
   }
-  .sr-viewport {
+  .sr-frame {
     padding-block: 5px;
   }
   .sr-window {
@@ -694,7 +720,15 @@ main:has(.sr-app) {
     padding: 8px 12px;
   }
 }
-@media (max-height: 500px) {
+@media (max-height: 625px) {
+  .sr-frame { padding-block: 1px }
+  .sr-label { padding-block: 3px }
+  .sr-cue svg { height: 26px }
+  .sr-window { padding: 9px 12px; gap: 7px }
+  .sr-window h2 { font-size: 18px }
+  .sr-plot { height: 106px }
+  .sr-options { gap: 6px }
+  .sr-options button { padding-block: 5px }
   .sr-cue {
     flex-basis: 32px;
   }
