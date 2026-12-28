@@ -538,19 +538,15 @@ export function ScrollRevision({ recall, board }: { recall: boolean; board: Exam
       >
         {!picking && (
           <div class="sr-cue">
-            {result ? (
+            {canGoBack && (
               <button
-                ref={next}
-                aria-label={back ? 'Forward' : 'Next question'}
-                title={edges.bottom ? 'Swipe up or tap to advance' : 'Tap to advance'}
-                onClick={() => move(1)}
+                class="sr-prev"
+                aria-label="Back"
+                title={edges.top ? 'Swipe down or tap to go back' : 'Tap to go back'}
+                onClick={() => move(-1)}
               >
-                {edges.bottom ? <ChevronsUp size={32} /> : 'Next'}
+                {edges.top ? <ChevronsUp size={32} /> : 'Back'}
               </button>
-            ) : (
-              <span class="sr-hint">
-                {flash && turned ? 'Rate your recall to continue' : 'Answer to swipe up'}
-              </span>
             )}
           </div>
         )}
@@ -740,15 +736,19 @@ export function ScrollRevision({ recall, board }: { recall: boolean; board: Exam
         </div>
         {!picking && (
           <div class="sr-cue">
-            {canGoBack && (
+            {result ? (
               <button
-                class="sr-prev"
-                aria-label="Back"
-                title={edges.top ? 'Swipe down or tap to go back' : 'Tap to go back'}
-                onClick={() => move(-1)}
+                ref={next}
+                aria-label={back ? 'Forward' : 'Next question'}
+                title={edges.bottom ? 'Swipe up or tap to advance' : 'Tap to advance'}
+                onClick={() => move(1)}
               >
-                {edges.top ? <ChevronsDown size={32} /> : 'Back'}
+                {edges.bottom ? <ChevronsDown size={32} /> : 'Next'}
               </button>
+            ) : (
+              <span class="sr-hint">
+                {flash && turned ? 'Rate your recall to continue' : 'Answer to swipe up'}
+              </span>
             )}
             {!!back && result && (
               <button
