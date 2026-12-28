@@ -24,50 +24,50 @@ main:has(.sr-app) {
 .sr-app > :not(.sr-deck) {
   flex-shrink: 0;
 }
-.sr-aurora {
+.sr-silk {
   position: absolute;
   inset: 0;
   z-index: -1;
   overflow: hidden;
   pointer-events: none;
-  background:
-    radial-gradient(ellipse 82% 55% at 0 25%, #7ce8d9, transparent),
-    radial-gradient(ellipse 80% 62% at 105% 0, #baaafa, transparent),
-    radial-gradient(ellipse 92% 60% at 105% 84%, #73e0e7, transparent),
-    radial-gradient(ellipse 85% 52% at 10% 108%, #b7afff, transparent),
-    #f3f7ff;
+  background: linear-gradient(146deg, #595df555, transparent 28% 70%, #fc466a55), #dee8ff;
 }
-/* Soft spectral reflections stay behind the stationary controls. */
+[data-theme='dark'] .sr-silk {
+  background: linear-gradient(146deg, #595df566, transparent 28% 70%, #fc466a66), #100d29;
+}
+/* Opposing folds share a shape, with the lower one reflected and out of phase. */
 .sr-reflection {
   position: absolute;
-  inset: -12%;
-  background:
-    radial-gradient(ellipse 51% 48% at 95% 23%, #ff60555c, #ffab5542 48%, transparent 78%),
-    radial-gradient(ellipse 40% 42% at 9% 79%, #ff76574d, transparent 72%),
-    linear-gradient(124deg, transparent 20%, #fff6 28%, #ffffff12 29%, transparent 36% 63%,
-      #ff8b8830 67%, #ffbc7540 69%, #fff4a73b 71%, #90ffd733 73%, #8aceff45 75%, #b68eff41 77%, transparent 81%);
+  inset: 0 -34%;
+  opacity: .62;
+  filter: blur(4px);
 }
-.sr-reflection::before {
+[data-theme='dark'] .sr-reflection { opacity: .88 }
+.sr-reflection + .sr-reflection {
+  rotate: 180deg;
+  filter: hue-rotate(40deg) blur(4px);
+  animation-delay: -6s;
+}
+.sr-reflection::before,
+.sr-reflection::after {
   content: '';
   position: absolute;
-  inset: 0;
-  background: radial-gradient(ellipse 72% 54% at 10% 5%, transparent 69%,
-    #ef9cff30 74%, #77baff47 76%, #84ffce40 78%, #ffed9e45 80%, #ff9b7c3b 82%, transparent 88%);
-  filter: blur(5px);
+  inset: 16% 0 24%;
+  border-radius: 48%;
+  rotate: -18deg;
+  background: linear-gradient(166deg, #6fffff 3%, #08cbe8 7%, #2742d2 13%, #a44af2 20%, #ff795c 27%, transparent 45%);
+  box-shadow: 0 -14px 50px #207dff6b;
 }
-[data-theme='dark'] .sr-reflection { opacity: .54 }
+.sr-reflection::after {
+  top: 20%;
+  rotate: 20deg;
+  background: linear-gradient(185deg, #ffc786 3%, #ff657b 6%, #cc33ca 10%, #641add 17%, transparent 25%);
+}
 @media (prefers-reduced-motion: no-preference) {
-  .sr-reflection { animation: srDrift 18s ease-in-out infinite alternate }
+  .sr-reflection { animation: srDrift 15s ease-in-out infinite alternate }
   @keyframes srDrift {
-    from { transform: translate(-3%, -2%) rotate(-3deg) }
-    to { transform: translate(4%, 4%) rotate(4deg) }
+    to { transform: translate(-3%, 3%) rotate(-7deg) }
   }
-}
-[data-theme='dark'] .sr-aurora {
-  background:
-    radial-gradient(ellipse at 0 10%, #115b64, transparent 58%),
-    radial-gradient(ellipse at 105% 85%, #453581, transparent 62%),
-    #0b172c;
 }
 .sr-deck {
   display: flex;
@@ -191,9 +191,10 @@ main:has(.sr-app) {
   overscroll-behavior-y: none;
   scrollbar-width: thin;
   padding: clamp(16px, 4.7vw, 29px);
-  background: var(--surface);
+  background: linear-gradient(145deg, color-mix(in srgb, var(--surface) 94%, transparent), var(--surface) 50%) padding-box,
+    linear-gradient(125deg, #90fbff, #ffffff88 28%, #cba8ff 72%, #ffb8ba) border-box;
   border-radius: 26px;
-  border: 1px solid var(--line);
+  border: 1px solid transparent;
   outline: none;
   display: flex;
   flex-direction: column;
@@ -203,7 +204,7 @@ main:has(.sr-app) {
   animation: srIn 240ms cubic-bezier(.2,.75,.25,1);
   --enter: 34px;
   box-shadow:
-    0 8px 24px #18325412,
+    0 14px 36px #100d3926,
     0 2px 6px #18325410;
 }
 .sr-type {
@@ -536,7 +537,7 @@ main:has(.sr-app) {
   --enter: -34px;
 }
 .sr-cue button:disabled {
-  opacity: 0.53;
+  opacity: 0.74;
   cursor: default;
 }
 .sr-rate {
@@ -713,4 +714,9 @@ main:has(.sr-app) {
   .sr-cue button, .sr-planlink {
     min-height: 32px;
   }
+}
+
+/* Leave room for the explanation without pushing the heading above the card. */
+.sr-window:has(.sr-feedback) {
+  gap: clamp(6px, 1vh, 12px);
 }

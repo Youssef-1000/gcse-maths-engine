@@ -410,7 +410,8 @@ export function ScrollRevision({ recall, board }: { recall: boolean; board: Exam
         }
       }}
     >
-      <div class="sr-aurora" aria-hidden="true">
+      <div class="sr-silk" aria-hidden="true">
+        <div class="sr-reflection" />
         <div class="sr-reflection" />
       </div>
       <div class="sr-bar">

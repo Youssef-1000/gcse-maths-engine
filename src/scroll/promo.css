@@ -273,7 +273,7 @@
   transform: rotate(9deg);
 }
 
-/* Echo the feed's Aurora palette on the home page. */
+/* Use soft colours for the Scroll Revision invitation on the home page. */
 [data-theme=light] .sr-invite {
   background: radial-gradient(ellipse at right bottom, #a0eee4, transparent 70%),
     linear-gradient(115deg, #e1f6ff, #d5cdff);

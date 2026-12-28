@@ -344,7 +344,9 @@ test('Scroll Revision prevents skipping by touch, keyboard, arrow and wheel', as
   const card = page.locator('.sr-viewport')
   const next = btn(page, 'Next question')
   await expect(next).toBeDisabled()
-  await expect(page.locator('.sr-reflection')).toHaveCSS('animation-name', 'none')
+  const folds = page.locator('.sr-reflection')
+  await expect(folds).toHaveCount(2)
+  for (const fold of await folds.all()) await expect(fold).toHaveCSS('animation-name', 'none')
   await card.evaluate(el => {
     el.scrollTop = el.scrollHeight
     const point = (clientY: number) => new Touch({ identifier: 1, target: el, clientX: 120, clientY })
