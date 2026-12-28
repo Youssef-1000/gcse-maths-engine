@@ -24,50 +24,50 @@ main:has(.sr-app) {
 .sr-app > :not(.sr-deck) {
   flex-shrink: 0;
 }
-.sr-aurora {
+.sr-silk {
   position: absolute;
   inset: 0;
   z-index: -1;
   overflow: hidden;
   pointer-events: none;
-  background:
-    radial-gradient(ellipse 82% 55% at 0 25%, #7ce8d9, transparent),
-    radial-gradient(ellipse 80% 62% at 105% 0, #baaafa, transparent),
-    radial-gradient(ellipse 92% 60% at 105% 84%, #73e0e7, transparent),
-    radial-gradient(ellipse 85% 52% at 10% 108%, #b7afff, transparent),
-    #f3f7ff;
+  background: linear-gradient(146deg, #595df555, transparent 28% 70%, #fc466a55), #dee8ff;
 }
-/* Soft spectral reflections stay behind the stationary controls. */
+[data-theme='dark'] .sr-silk {
+  background: linear-gradient(146deg, #595df566, transparent 28% 70%, #fc466a66), #100d29;
+}
+/* Opposing folds share a shape, with the lower one reflected and out of phase. */
 .sr-reflection {
   position: absolute;
-  inset: -12%;
-  background:
-    radial-gradient(ellipse 51% 48% at 95% 23%, #ff60555c, #ffab5542 48%, transparent 78%),
-    radial-gradient(ellipse 40% 42% at 9% 79%, #ff76574d, transparent 72%),
-    linear-gradient(124deg, transparent 20%, #fff6 28%, #ffffff12 29%, transparent 36% 63%,
-      #ff8b8830 67%, #ffbc7540 69%, #fff4a73b 71%, #90ffd733 73%, #8aceff45 75%, #b68eff41 77%, transparent 81%);
+  inset: 0 -34%;
+  opacity: .62;
+  filter: hue-rotate(-38deg) blur(6px);
 }
-.sr-reflection::before {
+[data-theme='dark'] .sr-reflection { opacity: .88 }
+.sr-reflection + .sr-reflection {
+  rotate: 180deg;
+  filter: hue-rotate(65deg) blur(5px);
+  animation-delay: -6s;
+}
+.sr-reflection::before,
+.sr-reflection::after {
   content: '';
   position: absolute;
-  inset: 0;
-  background: radial-gradient(ellipse 72% 54% at 10% 5%, transparent 69%,
-    #ef9cff30 74%, #77baff47 76%, #84ffce40 78%, #ffed9e45 80%, #ff9b7c3b 82%, transparent 88%);
-  filter: blur(5px);
+  inset: 16% 0 24%;
+  border-radius: 48%;
+  rotate: -18deg;
+  background: linear-gradient(166deg, #6fffff 3%, #08cbe8 7%, #2742d2 13%, #a44af2 20%, #ff795c 27%, transparent 45%);
+  box-shadow: 0 -14px 50px #207dff6b;
 }
-[data-theme='dark'] .sr-reflection { opacity: .54 }
+.sr-reflection::after {
+  top: 20%;
+  rotate: 20deg;
+  background: linear-gradient(185deg, #ffc786 3%, #ff657b 6%, #cc33ca 10%, #641add 17%, transparent 25%);
+}
 @media (prefers-reduced-motion: no-preference) {
-  .sr-reflection { animation: srDrift 18s ease-in-out infinite alternate }
+  .sr-reflection { animation: srDrift 15s ease-in-out infinite alternate }
   @keyframes srDrift {
-    from { transform: translate(-3%, -2%) rotate(-3deg) }
-    to { transform: translate(4%, 4%) rotate(4deg) }
+    to { transform: translate(-3%, 3%) rotate(-7deg) }
   }
-}
-[data-theme='dark'] .sr-aurora {
-  background:
-    radial-gradient(ellipse at 0 10%, #115b64, transparent 58%),
-    radial-gradient(ellipse at 105% 85%, #453581, transparent 62%),
-    #0b172c;
 }
 .sr-deck {
   display: flex;
@@ -158,7 +158,7 @@ main:has(.sr-app) {
   grid-template-columns: 0.87fr 1.13fr;
   background: color-mix(in srgb, var(--surface) 65%, transparent);
   border: 1px solid var(--surface);
-  border-radius: 16px;
+  border-radius: 38px;
   gap: 4px;
   padding: 4px;
   position: static;
@@ -171,7 +171,7 @@ main:has(.sr-app) {
 .sr-tabs a {
   justify-content: center;
   padding: 8px 5px;
-  border-radius: 12px;
+  border-radius: 38px;
   font-size: 15px;
   gap: 8px;
   min-height: 43px;
@@ -192,22 +192,27 @@ main:has(.sr-app) {
   scrollbar-width: thin;
   padding: clamp(16px, 4.7vw, 29px);
   background: var(--surface);
-  border-radius: 26px;
-  border: 1px solid var(--line);
+  border-radius: 32px;
+  border: 1px solid #fff6;
   outline: none;
   display: flex;
   flex-direction: column;
-  gap: 19px;
+  gap: 16px;
   margin-block: auto;
   transition: translate 180ms ease-out;
   animation: srIn 240ms cubic-bezier(.2,.75,.25,1);
   --enter: 34px;
-  box-shadow:
-    0 8px 24px #18325412,
-    0 2px 6px #18325410;
+  box-shadow: inset 0 1px #fff6, 0 18px 40px #09083b33;
+}
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  .sr-window {
+    background: color-mix(in srgb, var(--surface) 83%, transparent);
+    -webkit-backdrop-filter: blur(25px);
+    backdrop-filter: blur(25px);
+  }
 }
 .sr-type {
-  justify-content: space-between;
+  justify-content: center;
   color: var(--body);
   font-size: 14px;
   font-weight: 620;
@@ -216,7 +221,7 @@ main:has(.sr-app) {
   font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.085em;
-  border-radius: 8px;
+  border-radius: 38px;
   background: var(--light);
   padding: 7px 10px;
   color: var(--teal);
@@ -224,18 +229,19 @@ main:has(.sr-app) {
   align-self: start;
 }
 .sr-window h2 {
-  font-size: clamp(22px, 5.5vw, 28px);
+  font-size: clamp(23px, 5.5vw, 28px);
   line-height: 1.23;
   letter-spacing: -0.036em;
-  text-wrap: pretty;
+  text-align: center;
+  text-wrap: balance;
 }
 .sr-plot {
   width: 100%;
   height: clamp(140px, 21dvh, 193px);
   color: var(--ink);
-  background: var(--canvas);
+  background: color-mix(in srgb, var(--canvas) 76%, transparent);
   border: 1px solid var(--line);
-  border-radius: 16px;
+  border-radius: 20px;
 }
 .sr-window .g-diagram {
   margin: auto;
@@ -293,6 +299,9 @@ main:has(.sr-app) {
     background 0.15s;
 }
 .sr-options button {
+  border-radius: 30px;
+  box-shadow: none;
+  gap: 15px;
   overflow-wrap: anywhere;
   letter-spacing: -0.015em;
   line-height: 1.25;
@@ -302,9 +311,9 @@ main:has(.sr-app) {
   font-size: 16px;
 }
 .sr-options b {
-  color: var(--body);
-  background: var(--canvas);
-  border-radius: 8px;
+  color: var(--teal);
+  background: var(--light);
+  border-radius: 50%;
   min-width: 28px;
   height: 28px;
   display: grid;
@@ -346,19 +355,20 @@ main:has(.sr-app) {
 }
 .sr-app .sr-show {
   align-self: center;
-  color: var(--body);
-  text-decoration: underline;
-  text-underline-offset: 4px;
+  color: var(--teal);
+  background: var(--light);
+  border-radius: 30px;
+  padding: 6px 19px;
   font-size: 15px;
   font-weight: 650;
   min-height: 42px;
-  margin: -8px auto;
+  margin: 0 auto;
 }
 .sr-go {
   justify-content: center;
   padding: 12px 16px;
   min-height: 46px;
-  border-radius: 13px;
+  border-radius: 38px;
   font-weight: 760;
   background: var(--teal);
   color: var(--on-teal);
@@ -370,6 +380,7 @@ main:has(.sr-app) {
   cursor: default;
 }
 .sr-input input {
+  border-radius: 38px;
   flex: 1;
   min-width: 0;
   width: 100%;
@@ -477,13 +488,10 @@ main:has(.sr-app) {
     gap: 9px;
     padding-top: 5px;
   }
-  .sr-window {
-    gap: 14px;
-    border-radius: 20px;
-  }
+
   .sr-options button {
     padding: 10px 8px;
-    gap: 6px;
+    gap: clamp(6px, 4vw, 15px);
     min-height: 52px;
     font-size: 16px;
   }
@@ -535,9 +543,13 @@ main:has(.sr-app) {
 .sr-back {
   --enter: -34px;
 }
-.sr-cue button:disabled {
-  opacity: 0.53;
-  cursor: default;
+.sr-hint {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--surface) 85%, transparent);
+  border-radius: 20px;
+  padding: 4px 12px;
+  font-size: 13px;
+  font-weight: 650;
 }
 .sr-rate {
   display: flex;
@@ -606,7 +618,6 @@ main:has(.sr-app) {
     padding-block: 5px;
   }
   .sr-window {
-    gap: 13px;
     padding: 16px;
   }
   .sr-label {
@@ -666,7 +677,7 @@ main:has(.sr-app) {
   margin-inline: 5px;
   padding: 12px 18px;
   border: 1.5px solid transparent;
-  border-radius: 19px;
+  border-radius: 38px;
   background:
     linear-gradient(var(--surface), var(--surface)) padding-box,
     linear-gradient(110deg, #2de8d2, #fff 44%, #a18aff) border-box;
@@ -702,7 +713,8 @@ main:has(.sr-app) {
   .sr-frame { padding-block: 1px }
   .sr-label { padding-block: 3px }
   .sr-cue svg { height: 26px }
-  .sr-window { padding: 9px 12px; gap: 7px }
+  .sr-window { padding: 9px 12px; gap: 4px; border-radius: 24px }
+  .sr-app .sr-show { min-height: 36px }
   .sr-window h2 { font-size: 18px }
   .sr-plot { height: 106px }
   .sr-options { gap: 6px }
@@ -713,4 +725,9 @@ main:has(.sr-app) {
   .sr-cue button, .sr-planlink {
     min-height: 32px;
   }
+}
+
+/* Leave room for the explanation without pushing the heading above the card. */
+.sr-window:has(.sr-feedback) {
+  gap: clamp(6px, .85vh, 10px);
 }
