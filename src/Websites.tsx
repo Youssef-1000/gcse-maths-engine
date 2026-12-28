@@ -33,13 +33,20 @@ export function Websites() {
         </div>
       )}
       <div class="directory-grid">
-        {results.map(({ provider, action, course, description, categories, url, shortcuts, icon, tone }) => {
+        {results.map(({ provider, homepage, action, course, description, categories, url, shortcuts, icon, tone }) => {
           const Icon = icons[icon]
           return (
             <article key={provider} class={'panel tone' + tone}>
               <div class="provider-heading">
                 <span class="badge"><Icon aria-hidden="true" /></span>
-                <div><h2>{provider}</h2><span>{course}</span></div>
+                <div>
+                  <h2>
+                    <a href={homepage} target="_blank" rel="noopener noreferrer">
+                      {provider} <ArrowUpRight size={16} aria-hidden="true" />
+                    </a>
+                  </h2>
+                  <span>{course}</span>
+                </div>
               </div>
               <p>{description}</p>
               <ul>{categories.map((category) => <li key={category}>{category}</li>)}</ul>

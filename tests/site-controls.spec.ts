@@ -86,3 +86,28 @@ test('long topic pages keep navigation and revision shortcuts within reach', asy
   await page.locator('.brand').click()
   await expect(page.locator('.hero')).toBeInViewport()
 })
+
+test('first revision plan invites practice and shows recommendations after an answer', async ({ page }) => {
+  await page.goto('./scroll-revision/plan/')
+  const start = page.getByRole('link', { name: 'Try Scroll Revision' })
+  await expect(start).toBeInViewport()
+  await expect(page.getByRole('button', { name: 'Reset Scroll Revision' })).toHaveCount(0)
+  await start.click()
+  const tabs = page.locator('.sr-tabs')
+  const widths = await tabs.evaluate(nav => Array.from(nav.children, item => item.clientWidth))
+  expect(widths[0]).toBeGreaterThan(Math.max(widths[1], widths[2]))
+  await page.locator('.sr-show').click()
+  await page.locator('.sr-planlink').click()
+  await expect(page.locator('.rp-list article').first()).toBeVisible()
+  await expect(start).toHaveCount(0)
+})
+
+test('profile follows the system and shares a manual choice with the main site', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' })
+  await page.goto('./youssef-bentley/')
+  await expect(toggle(page, 'light')).toBeVisible()
+  await page.emulateMedia({ colorScheme: 'light' })
+  await toggle(page, 'dark').click()
+  await page.goto('./')
+  await expect(toggle(page, 'light')).toBeVisible()
+})

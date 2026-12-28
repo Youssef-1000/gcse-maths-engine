@@ -152,22 +152,22 @@ kbd { margin-left: 17px; font: 14px 'DM Sans', sans-serif; color: #526779; backg
   display: block; position: relative; overflow: hidden;
   padding: calc(var(--pad) - 4px) var(--pad) var(--pad); border-radius: 20px;
   border: 1px solid var(--border);
-  height: clamp(228px, 17.9vw, 252px);
+  height: clamp(192px, 15vw, 218px);
+  background: var(--surface);
   transition: transform .18s, box-shadow .18s;
 }
-.level, .welcome {
+.welcome {
   background: linear-gradient(165deg, var(--surface), var(--pale) 80%);
   box-shadow: var(--card-shadow);
 }
 .level:is(:hover, :focus-visible) .round { background: var(--color); color: var(--page) }
 .level:hover { transform: translateY(-4px); box-shadow: 0 9px 18px #21405713; border-color: var(--color) }
 .round { border-radius: 50%; background: color-mix(in srgb, var(--color) 12%, transparent); color: var(--color); width: 36px; height: 36px }
-.level .round { position: absolute; top: calc(var(--pad) - 5px); right: calc(var(--pad) - 4px) }
+.level .round { position: absolute; bottom: var(--pad); right: var(--pad) }
 .signal { display: inline-flex; gap: 3px; align-items: end; height: 24px }
 .signal i { display: block; background: var(--color); width: 6px; border-radius: 2px }
-.level h3 { position: relative; margin: 9px 0 3px; font-size: clamp(20px, 1.7vw, 25px); font-weight: 780; letter-spacing: -.04em }
+.level h3 { position: relative; margin: 0 0 3px; font-size: clamp(20px, 1.7vw, 25px); font-weight: 780; letter-spacing: -.04em }
 .grades { position: relative; color: var(--level-ink); font-size: 16px; font-weight: 640 }
-.scene { position: absolute; bottom: -1px; left: -1px; width: calc(100% + 2px); height: 36% }
 .sky-diagram {
   position: absolute; pointer-events: none; color: var(--level-ink);
   --inverse: #7643b5;
@@ -176,10 +176,7 @@ kbd { margin-left: 17px; font: 14px 'DM Sans', sans-serif; color: #526779; backg
   font: italic 500 20px "Times New Roman", serif; text-anchor: middle;
 }
 .sky-diagram text { fill: currentColor; stroke: none }
-.level .sky-diagram { bottom: 13%; left: 4%; width: min(61%, 163px); height: 37% }
-.level .sky-diagram text { stroke: var(--pale); stroke-width: 2; paint-order: stroke }
-.level.tone2 .sky-diagram { bottom: 16%; width: min(63%, 172px) }
-.level.tone3 .sky-diagram { left: 2%; bottom: 16% }
+.level .sky-diagram { bottom: 8%; left: var(--pad); width: min(60%, 154px); height: 45% }
 .diagnostic-callout { display: flex; align-items: center; gap: 20px; padding: 10px 32px 10px 0; background: linear-gradient(105deg, #def6f0, #f2fcfa); border: 1px solid #added5; border-radius: 19px }
 .diagnostic-callout img { width: 126px; margin-left: 3px }
 .diagnostic-callout h3 { font-size: clamp(20px, 1.65vw, 24px); margin-bottom: 6px; font-weight: 760 }
@@ -264,16 +261,12 @@ dialog::backdrop { background: #10294365 }
   .hero p { max-width: 96%; font-size: 15px; margin-top: 14px }
   .home { padding-top: 16px }
   .home h2 { font-size: 5.5vw }
-  .level { --pad: 14px; padding-top: var(--pad); height: clamp(184px, 45vw, 195px); border-radius: 15px }
-  .level .round { width: 28px; height: 28px; top: 11px; right: 11px }
+  .level { --pad: 14px; padding-top: var(--pad); height: clamp(148px, 40vw, 170px); border-radius: 15px }
+  .level .round { width: 28px; height: 28px; bottom: 11px; right: 11px }
   .round svg { width: 17px }
-  .level .signal { transform: scale(.8); transform-origin: left center }
-  .level h3 { font-size: min(4.3vw, 20px); margin: 5px 0 0; white-space: nowrap }
+  .level h3 { font-size: min(4.3vw, 20px); margin: 0; white-space: nowrap }
   .grades { font-size: 14px }
-  .scene { height: 33% }
-  .level .sky-diagram { left: 1%; width: 68%; height: 34% }
-  .level.tone2 .sky-diagram { left: 4%; width: 70%; bottom: 15% }
-  .level.tone3 .sky-diagram { left: 1%; bottom: 15% }
+  .level .sky-diagram { left: 5%; width: 64%; height: 45% }
   .help { font-size: 12px }
 }
 @media (max-width: 365px) {

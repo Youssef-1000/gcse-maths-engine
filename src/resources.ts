@@ -144,3 +144,10 @@ export const registry: Resource[] = [
   },
 ]
 export const resources = registry.filter((resource) => resource.verified)
+
+// The paper and topic links can point to a legacy host or a course subpage.
+export function providerHomepage(provider: string, destination: string) {
+  if (provider === 'Maths Genie') return new URL('/', igcseDirectory).href
+  if (provider === 'Pearson Edexcel') return new URL('/en/home.html', destination).href
+  return new URL('/', destination).href
+}

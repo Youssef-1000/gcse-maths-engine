@@ -2,6 +2,7 @@ import { House, Moon, Sun } from 'lucide-preact'
 import { useLayoutEffect, useState } from 'preact/hooks'
 
 const key = 'spawnpointmaths.theme'
+let followsSystem = true
 const listeners = new Set<(dark: boolean) => void>()
 const isDark = () => typeof document !== 'undefined' && document.documentElement.dataset.theme === 'dark'
 
@@ -15,14 +16,20 @@ function apply(dark: boolean) {
 
 // Both HTML entry points restore the initial choice before first paint.
 export function initTheme() {
-  apply(isDark())
+  const system = window.matchMedia('(prefers-color-scheme: dark)')
   function refresh() {
     try {
-      apply(localStorage.getItem(key) === 'dark')
+      const saved = localStorage.getItem(key)
+      followsSystem = saved !== 'dark' && saved !== 'light'
+      apply(followsSystem ? system.matches : saved === 'dark')
     } catch {
-      // Keep the current document's choice when storage is unavailable.
+      apply(followsSystem ? system.matches : isDark())
     }
   }
+  refresh()
+  system.addEventListener('change', () => {
+    if (followsSystem) apply(system.matches)
+  })
   window.addEventListener('storage', event => {
     if (event.key === key || event.key === null) refresh()
   })
@@ -32,6 +39,7 @@ export function initTheme() {
 }
 
 function toggleTheme() {
+  followsSystem = false
   apply(!isDark())
   try {
     localStorage.setItem(key, isDark() ? 'dark' : 'light')

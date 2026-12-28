@@ -86,7 +86,13 @@ test('directory is reachable, filterable and attributed, with direct HTTPS desti
   await expect(page.locator('.directory article')).toHaveCount(7)
   const links = await page.locator('.directory article a').evaluateAll((nodes) =>
     nodes.map((a) => [a.getAttribute('href'), a.getAttribute('target'), a.getAttribute('rel')]))
-  expect(links).toHaveLength(9)
+  expect(links).toHaveLength(16)
+  const homepages = await page.locator('.provider-heading a').evaluateAll(nodes => nodes.map(a => a.getAttribute('href')))
+  expect(homepages).toEqual([
+    'https://mathsgenie.co.uk/', 'https://corbettmaths.com/', 'https://qualifications.pearson.com/en/home.html',
+    'https://www.physicsandmathstutor.com/', 'https://www.1stclassmaths.com/', 'https://www.aqa.org.uk/', 'https://www.ocr.org.uk/',
+  ])
+  await expect(page.locator('.provider-actions a')).toHaveCount(9)
   for (const [href, target, rel] of links) {
     expect(href).toMatch(/^https:\/\//)
     expect(target).toBe('_blank')

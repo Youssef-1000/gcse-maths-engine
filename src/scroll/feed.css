@@ -155,7 +155,7 @@ main:has(.sr-app) {
 .sr-app .sr-tabs {
   height: auto;
   display: grid;
-  grid-template-columns: .84fr 1fr 1.24fr;
+  grid-template-columns: 1.24fr 1fr 1.06fr;
   background: color-mix(in srgb, var(--surface) 65%, transparent);
   border: 1px solid var(--surface);
   border-radius: 38px;
@@ -165,6 +165,7 @@ main:has(.sr-app) {
   width: 100%;
   box-shadow: none;
 }
+.sr-tabs > a:first-child { font-weight: 820; font-size: 17px }
 .sr-tabs a[aria-current]::after {
   display: none;
 }
@@ -805,7 +806,11 @@ main:has(.sr-app) {
 }
 @media (max-width: 480px), (max-height: 420px) {
   .sr-tabs > a svg { display: none }
+  .sr-tabs > a:first-child { font-size: clamp(14px, 4vw, 16px) }
+  .sr-tabs > a:last-child { text-align: center; text-wrap: balance }
   .sr-tabs > a, .sr-level { font-size: clamp(12px, 3.6vw, 14px); padding-inline: 1px }
-  .sr-app .sr-tabs { grid-template-columns: .72fr 1.1fr 1.16fr; gap: 2px }
-  .sr-level { padding-left: 7px }
+  .sr-app .sr-tabs { grid-template-columns: 1.14fr 1fr 1fr; gap: 2px }
+  .sr-level { padding-left: 4px }
+  .sr-level button { min-width: 26px }
+  .sr-level span { font-size: clamp(11px, 3.2vw, 14px) }
 }
