@@ -93,7 +93,7 @@ main:has(.sr-app) {
 .sr-cue button:focus-visible {
   background: color-mix(in srgb, var(--surface) 55%, transparent);
 }
-.sr-latest {
+.sr-current {
   position: absolute;
   right: 5px;
   font-weight: 700;
@@ -168,7 +168,7 @@ main:has(.sr-app) {
 .sr-tabs a[aria-current]::after {
   display: none;
 }
-.sr-tabs > a, .sr-level button {
+.sr-tabs > a, .sr-level {
   justify-content: center;
   padding: 8px 5px;
   border-radius: 38px;
@@ -179,7 +179,7 @@ main:has(.sr-app) {
   font-weight: 750;
   color: var(--body);
 }
-.sr-tabs > a[aria-current], .sr-level button.selected, .sr-level button[aria-expanded=true] {
+.sr-tabs > a[aria-current], .sr-level {
   background: var(--page);
   color: var(--teal);
   box-shadow: var(--card-shadow);
@@ -495,7 +495,7 @@ main:has(.sr-app) {
     min-height: 52px;
     font-size: 16px;
   }
-  .sr-tabs > a, .sr-level button {
+  .sr-tabs > a, .sr-level {
     font-size: 14px;
   }
   .sr-go {
@@ -598,7 +598,7 @@ main:has(.sr-app) {
     gap: 7px;
     padding: 6px 8px max(8px, env(safe-area-inset-bottom));
   }
-  .sr-tabs > a, .sr-level button {
+  .sr-tabs > a, .sr-level {
     min-height: 39px;
   }
   .sr-bar h1 {
@@ -654,7 +654,7 @@ main:has(.sr-app) {
     width: 35px;
     height: 35px;
   }
-  .sr-tabs > a, .sr-level button {
+  .sr-tabs > a, .sr-level {
     min-height: 34px;
     padding-block: 3px;
   }
@@ -736,12 +736,45 @@ main:has(.sr-app) {
   position: relative;
   z-index: 3;
   align-self: stretch;
+  display: flex;
+  align-items: center;
+  text-align: center;
+  padding-block: 0;
+  padding-left: 10px;
+  gap: 0;
+  line-height: 1.08;
 }
 .sr-level button {
-  height: 100%;
-  width: 100%;
-  gap: 3px;
-  white-space: nowrap;
+  align-self: stretch;
+  justify-content: center;
+  min-width: 32px;
+  color: inherit;
+  border-radius: 24px;
+}
+.sr-level button[aria-expanded=true] svg { transform: rotate(180deg) }
+.sr-choose-level a {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  font-size: 17px;
+  font-weight: 750;
+  color: var(--ink);
+}
+.sr-choose-level a:hover { border-color: var(--teal) }
+.sr-choose-level img {
+  width: 24%;
+  height: clamp(42px, 7vh, 64px);
+  object-fit: cover;
+  border-radius: 11px;
+}
+.sr-choose-level small { display: block; font-size: 14px; color: var(--teal) }
+.sr-choose-level svg { margin-left: auto; color: var(--teal) }
+@media (max-height: 725px), (max-width: 360px) {
+  .sr-choose-level a { padding: 7px; gap: 8px; font-size: 15px }
 }
 .sr-level-list {
   position: absolute;
@@ -772,6 +805,7 @@ main:has(.sr-app) {
 }
 @media (max-width: 480px), (max-height: 420px) {
   .sr-tabs > a svg { display: none }
-  .sr-tabs > a, .sr-level button { font-size: clamp(12px, 3.6vw, 14px); padding-inline: 1px }
-  .sr-app .sr-tabs { grid-template-columns: .76fr 1fr 1.2fr; gap: 2px }
+  .sr-tabs > a, .sr-level { font-size: clamp(12px, 3.6vw, 14px); padding-inline: 1px }
+  .sr-app .sr-tabs { grid-template-columns: .72fr 1.1fr 1.16fr; gap: 2px }
+  .sr-level { padding-left: 7px }
 }

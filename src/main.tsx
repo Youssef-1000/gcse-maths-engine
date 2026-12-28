@@ -105,7 +105,7 @@ type StudyPageProps = { page: string; slug: string; booklet?: string; study: Stu
 function StudyPage({ page, slug, booklet, study }: StudyPageProps) {
   if ((page === 'scroll' || page === 'recall') && views.ScrollRevision)
     return <views.ScrollRevision recall={page === 'recall'} board={study.board}
-      level={slug ? Number(slug) as Level : undefined} />
+      level={slug === 'set' ? 'set' : slug ? Number(slug) as Level : undefined} />
   if (page === 'plan' && views.RevisionPlan) return <views.RevisionPlan study={study} />
   if (page === 'connections' && views.Connections) return <views.Connections />
   if (page === 'gauntlet' && views.Gauntlet) return <views.Gauntlet />

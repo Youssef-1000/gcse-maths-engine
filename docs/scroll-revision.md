@@ -5,6 +5,7 @@
 | Route | Purpose |
 | --- | --- |
 | `/scroll-revision/` | For You opens on a distance–time graph. No level, board or account is required. Share always sends this public URL. |
+| `/scroll-revision/?level=set` | First visit shows all four levels. The middle tab remembers the choice on this browser. Use the arrow beside the level name to change it. |
 | `/scroll-revision/?level=0` through `?level=3` | Set level limits questions by difficulty to Foundation (1–3), Foundation Plus (4–5), Higher (6–7) or Higher Plus (8–9). Each level remembers its current card and history. Select For You to return to adaptive practice. |
 | `/scroll-revision/formula-recall/` | Choose Foundation or Higher. Change tier from the question card. Each has its own review history. |
 | `/scroll-revision/plan/` | Reopen via My plan on the homepage. Browse topic suggestions, explore linked resources and use Print / Save PDF. Saving a file uses the device print dialog. |
@@ -13,7 +14,7 @@ Fixed levels share the For You estimate and revision plan. Selecting a feed leav
 
 ## Navigating the feed
 
-The question scrolls inside `.sr-viewport`. Submit an answer or choose “I’m not sure” to reveal the feedback. Then swipe up at the lower edge to advance. Flashcards can also be revealed and self-rated. Swipe down at the top or tap Back to review earlier cards, even with a draft in progress. Chevrons appear only at an edge where that swipe is available. A wheel gesture scrolls a long card before moving between cards. Back, Forward, Latest, Page Up and Page Down also work. A new answer to a skipped card counts once. Previously answered cards are read-only. Short, fast flicks also turn a card. The card follows an edge drag and springs back on cancellation unless reduced motion is enabled. Tap the lower double chevron to advance or the upper one to go back. Both feeds share an animated Liquid Silk background at every difficulty. Reduced motion keeps the reflections still.
+The question scrolls inside `.sr-viewport`. Submit an answer or choose “I’m not sure” to reveal the feedback. Then swipe up at the lower edge to advance. Flashcards can also be revealed and self-rated. Swipe down at the top or tap Back to review earlier cards, even with a draft in progress. Chevrons appear only at an edge where that swipe is available. A wheel gesture scrolls a long card before moving between cards. Back, Forward, Current, Page Up and Page Down also work. A new answer to a skipped card counts once. Previously answered cards are read-only. Short, fast flicks also turn a card. The card follows an edge drag and springs back on cancellation unless reduced motion is enabled. Tap the lower double chevron to advance or the upper one to go back. Both feeds share an animated Liquid Silk background at every difficulty. Reduced motion keeps the reflections still.
 
 ## Evidence and recommendations
 

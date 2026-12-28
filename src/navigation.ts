@@ -46,7 +46,7 @@ export function currentRoute(level: Level) {
   const key = byPath.get(path.replace(/index\.html$/, ''))?.key ?? 'home'
   if (key === 'scroll') {
     const level = new URLSearchParams(location.search).get('level')
-    if (level && /^[0-3]$/.test(level)) return 'scroll/' + level
+    if (level && /^(set|[0-3])$/.test(level)) return 'scroll/' + level
   }
   const booklet = views.directory?.bookletNumber(key, new URLSearchParams(location.search).get('booklet'))
   return booklet ? key + '/' + booklet : key

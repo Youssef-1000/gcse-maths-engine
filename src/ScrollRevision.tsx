@@ -298,7 +298,9 @@ function cardEdges(el: HTMLElement) {
   }
 }
 
-function LevelPicker({ level }: { level?: Level }) {
+const levelHref = (level?: number) => href('scroll') + '?level=' + (level ?? 'set')
+
+function LevelPicker({ level }: { level: Level }) {
   const [open, setOpen] = useState(false)
   const root = useRef<HTMLDivElement>(null)
   const button = useRef<HTMLButtonElement>(null)
@@ -321,16 +323,14 @@ function LevelPicker({ level }: { level?: Level }) {
         button.current?.focus()
       }
     }}>
-      <button ref={button} aria-expanded={open}
-        aria-label={level === undefined ? 'Set level' : 'Set level, Grades ' + levels[level].grades}
-        class={level !== undefined ? 'selected' : ''} onClick={() => setOpen(!open)}>
-        {level === undefined ? 'Set level' : 'Grades ' + levels[level].grades}
-        <ChevronDown size={15} />
+      <span aria-current="page">{levels[level].name}</span>
+      <button ref={button} aria-expanded={open} aria-label="Change level" onClick={() => setOpen(!open)}>
+        <ChevronDown size={16} />
       </button>
       {open && (
         <div class="sr-level-list">
           {levels.map(({ name, grades }, i) => (
-            <a key={name} href={href('scroll') + '?level=' + i}
+            <a key={name} href={levelHref(i)}
               aria-current={level === i ? 'page' : undefined} onClick={() => setOpen(false)}>
               {name}<small>Grades {grades}</small>
             </a>
@@ -341,8 +341,10 @@ function LevelPicker({ level }: { level?: Level }) {
   )
 }
 
-export function ScrollRevision({ recall, board, level }: { recall: boolean; board: ExamBoard; level?: Level }) {
+export function ScrollRevision({ recall, board, level: requested }: { recall: boolean; board: ExamBoard; level?: Level | 'set' }) {
   const { book, temporary, save, reset } = useBook()
+  const level = requested === 'set' ? book.selectedLevel : requested
+  const choosingLevel = requested === 'set' && level === undefined
   const lastWheel = useRef(-1000)
   const wheelDistance = useRef(0)
   const direction = useRef(1)
@@ -354,11 +356,11 @@ export function ScrollRevision({ recall, board, level }: { recall: boolean; boar
   function saveSession(updated: Session) {
     if (level === undefined) return save({ ...book, [track]: updated })
     const { model, ...position } = updated
-    save({ ...book, feed: { ...book.feed, model }, levels: { ...book.levels, [level]: position } })
+    save({ ...book, selectedLevel: level, feed: { ...book.feed, model }, levels: { ...book.levels, [level]: position } })
   }
   const { model, history = [], back = 0 } = session
   const { current, result } = back ? history[history.length - back] : session
-  const picking = recall && (choose || !book.tier)
+  const picking = choosingLevel || (recall && (choose || !book.tier))
   const [bad, setBad] = useState(false)
   const [remember, setRemember] = useState(false)
   const start = useRef<{ x: number; y: number; time: number; bottom: boolean; top: boolean } | null>(null)
@@ -412,7 +414,8 @@ export function ScrollRevision({ recall, board, level }: { recall: boolean; boar
   }, [id, picking])
   useEffect(() => {
     if (!current && !picking) saveSession({ ...session, current: d })
-  }, [track, picking, book.salt])
+    else if (level !== undefined && book.selectedLevel !== level) save({ ...book, selectedLevel: level })
+  }, [track, picking, book.salt, level])
   useEffect(() => {
     if (!result || picking) return
     next.current?.focus({ preventScroll: true })
@@ -507,11 +510,15 @@ export function ScrollRevision({ recall, board, level }: { recall: boolean; boar
         <Invite />
       </div>
       <nav class="sr-tabs" aria-label="Revision feed">
-        <a href={href('scroll')} aria-current={!recall && level === undefined ? 'page' : undefined}>
+        <a href={href('scroll')} aria-current={!recall && requested === undefined ? 'page' : undefined}>
           <Layers size={17} />
           For You
         </a>
-        <LevelPicker level={level} />
+        {level === undefined ? (
+          <a href={levelHref(book.selectedLevel)} aria-current={choosingLevel ? 'page' : undefined}>
+            Set level
+          </a>
+        ) : <LevelPicker level={level} />}
         <a href={href('recall')} aria-current={recall ? 'page' : undefined}>
           <BookOpen size={17} />
           Formula Recall
@@ -605,7 +612,18 @@ export function ScrollRevision({ recall, board, level }: { recall: boolean; boar
             <p class="sr-note">Scroll Revision covers GCSE only. Your iGCSE preference is unchanged.</p>
           )}
           {temporary && <p role="status">Storage unavailable. Progress lasts for this visit.</p>}
-          {picking ? (
+          {choosingLevel ? (
+            <div class="sr-window sr-choose-level" ref={panel}>
+              <h2>Choose your level</h2>
+              {levels.map(({ name, grades, image }, i) => (
+                <a key={name} href={levelHref(i)}>
+                  <img src={image} alt="" />
+                  <span>{name}<small>Grades {grades}</small></span>
+                  <ArrowRight size={19} />
+                </a>
+              ))}
+            </div>
+          ) : picking ? (
             <div class="sr-window sr-pick" ref={panel}>
               <span class="sr-label">Formula Recall</span>
               <h2>Which paper are you taking?</h2>
@@ -802,13 +820,13 @@ export function ScrollRevision({ recall, board, level }: { recall: boolean; boar
             )}
             {!!back && result && (
               <button
-                class="sr-latest"
+                class="sr-current"
                 onClick={() => {
                   direction.current = 1
                   saveSession({ ...session, back: 0 })
                 }}
               >
-                Latest <ArrowRight size={16} />
+                Current <ArrowRight size={16} />
               </button>
             )}
           </div>
