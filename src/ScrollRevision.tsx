@@ -516,7 +516,7 @@ export function ScrollRevision({ recall, board, level: requested }: { recall: bo
         </a>
         {level === undefined ? (
           <a href={levelHref(book.selectedLevel)} aria-current={choosingLevel ? 'page' : undefined}>
-            Set level
+            {book.selectedLevel === undefined ? 'Set level' : levels[book.selectedLevel].name}
           </a>
         ) : <LevelPicker level={level} />}
         <a href={href('recall')} aria-current={recall ? 'page' : undefined}>
