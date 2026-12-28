@@ -136,6 +136,7 @@ export function draw(
   salt: number,
   now: number,
   prereqs: Record<string, string[]> = {},
+  pool?: readonly Item[],
 ): Draw {
   const p = random((salt + Math.imul(m.turn, 0x9e3779b1)) >>> 0)
   const roll = () => p(0, 9999) / 10000
@@ -160,12 +161,12 @@ export function draw(
     })
     return { id: rank.sort((a, b) => b.score - a.score)[0].id, seed: p(1, 2 ** 30) }
   }
-  if (!m.turn) return { id: 'journey', seed: salt }
+  if (!m.turn && !pool) return { id: 'journey', seed: salt }
   const retry = last && m.seen[last]?.run <= -2 ? prereqs[last]?.slice(1) : []
   const probe = m.turn % 6 === 4
   const support = m.wrong >= 2
   const offset = probe ? 1.45 : support ? -1.8 : m.turn % 5 === 2 ? -1.45 : -0.48
-  const rank = bank
+  const rank = (pool ?? bank)
     .map((item) => {
       const code = item.code,
         s = m.seen[code],

@@ -44,12 +44,17 @@ export function currentRoute(level: Level) {
   }
   const path = location.pathname.slice(new URL(document.baseURI).pathname.length)
   const key = byPath.get(path.replace(/index\.html$/, ''))?.key ?? 'home'
+  if (key === 'scroll') {
+    const level = new URLSearchParams(location.search).get('level')
+    if (level && /^[0-3]$/.test(level)) return 'scroll/' + level
+  }
   const booklet = views.directory?.bookletNumber(key, new URLSearchParams(location.search).get('booklet'))
   return booklet ? key + '/' + booklet : key
 }
 
 export function updateHead(route: string) {
-  const page = (views.directory?.byKey ?? sectionsByKey).get(route.split('/').slice(0, 2).join('/'))
+  const key = route.startsWith('scroll/') ? 'scroll' : route.split('/').slice(0, 2).join('/')
+  const page = (views.directory?.byKey ?? sectionsByKey).get(key)
   if (!page) return
   const { title, url, tags, resource } = metadata(page)
   document.getElementById('learning-resource')?.remove()

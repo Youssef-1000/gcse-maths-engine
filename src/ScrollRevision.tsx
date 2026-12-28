@@ -15,11 +15,12 @@ import {
   ChevronsUp,
   GripVertical,
 } from 'lucide-preact'
-import { random } from '../engine/core'
+import { levels } from './levels'
+import { random, type Level } from '../engine/core'
 import { bank, check, scramble, type Card } from '../engine/scroll/bank'
 import { draw, observe, needsWork, area, type Track } from '../engine/scroll/model'
 import { facts } from '../engine/scroll/recall'
-import { useBook } from './scroll/store'
+import { useBook, levelPool, type Session } from './scroll/store'
 import { gcseByCode } from './maths-genie'
 import { prerequisites } from './prerequisites'
 import { href, site } from './sections'
@@ -297,7 +298,50 @@ function cardEdges(el: HTMLElement) {
   }
 }
 
-export function ScrollRevision({ recall, board }: { recall: boolean; board: ExamBoard }) {
+function LevelPicker({ level }: { level?: Level }) {
+  const [open, setOpen] = useState(false)
+  const root = useRef<HTMLDivElement>(null)
+  const button = useRef<HTMLButtonElement>(null)
+  useEffect(() => {
+    if (!open) return
+    const outside = (event: Event) => {
+      if (!root.current?.contains(event.target as Node)) setOpen(false)
+    }
+    document.addEventListener('pointerdown', outside)
+    document.addEventListener('focusin', outside)
+    return () => {
+      document.removeEventListener('pointerdown', outside)
+      document.removeEventListener('focusin', outside)
+    }
+  }, [open])
+  return (
+    <div class="sr-level" ref={root} onKeyDown={e => {
+      if (open && e.key === 'Escape') {
+        setOpen(false)
+        button.current?.focus()
+      }
+    }}>
+      <button ref={button} aria-expanded={open}
+        aria-label={level === undefined ? 'Set level' : 'Set level, Grades ' + levels[level].grades}
+        class={level !== undefined ? 'selected' : ''} onClick={() => setOpen(!open)}>
+        {level === undefined ? 'Set level' : 'Grades ' + levels[level].grades}
+        <ChevronDown size={15} />
+      </button>
+      {open && (
+        <div class="sr-level-list">
+          {levels.map(({ name, grades }, i) => (
+            <a key={name} href={href('scroll') + '?level=' + i}
+              aria-current={level === i ? 'page' : undefined} onClick={() => setOpen(false)}>
+              {name}<small>Grades {grades}</small>
+            </a>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
+
+export function ScrollRevision({ recall, board, level }: { recall: boolean; board: ExamBoard; level?: Level }) {
   const { book, temporary, save, reset } = useBook()
   const lastWheel = useRef(-1000)
   const wheelDistance = useRef(0)
@@ -305,7 +349,13 @@ export function ScrollRevision({ recall, board }: { recall: boolean; board: Exam
   const [turned, setTurned] = useState(false)
   const [choose, setChoose] = useState(false)
   const track: Track = recall ? (book.tier ?? 'Foundation') : 'feed'
-  const session = book[track]
+  // Keep each feed's place independently, but learn from all practice answers.
+  const session = level === undefined ? book[track] : { ...book.levels?.[level], model: book.feed.model }
+  function saveSession(updated: Session) {
+    if (level === undefined) return save({ ...book, [track]: updated })
+    const { model, ...position } = updated
+    save({ ...book, feed: { ...book.feed, model }, levels: { ...book.levels, [level]: position } })
+  }
   const { model, history = [], back = 0 } = session
   const { current, result } = back ? history[history.length - back] : session
   const picking = recall && (choose || !book.tier)
@@ -316,7 +366,9 @@ export function ScrollRevision({ recall, board }: { recall: boolean; board: Exam
   const canGoBack = back < history.length
   const [edges, setEdges] = useState({ top: true, bottom: true })
   const next = useRef<HTMLButtonElement>(null)
-  const d = current ?? draw(model, track, book.salt, Date.now(), prerequisites)
+  const nextDraw = () => draw(model, track, book.salt, Date.now(), prerequisites,
+    level === undefined ? undefined : levelPool(level))
+  const d = current ?? nextDraw()
   const item = bank.find((f) => f.id === d.id)
   const fact = recall ? facts.find((f) => f.id === d.id) : undefined
   const card = fact ?? item!.make(d.seed)
@@ -359,7 +411,7 @@ export function ScrollRevision({ recall, board }: { recall: boolean; board: Exam
     if (panel.current) panel.current.scrollTop = 0
   }, [id, picking])
   useEffect(() => {
-    if (!current && !picking) save({ ...book, [track]: { ...session, current: d } })
+    if (!current && !picking) saveSession({ ...session, current: d })
   }, [track, picking, book.salt])
   useEffect(() => {
     if (!result || picking) return
@@ -393,7 +445,7 @@ export function ScrollRevision({ recall, board }: { recall: boolean; board: Exam
     const patch = back
       ? { history: history.map((e, i) => (i === history.length - back ? entry : e)) }
       : entry
-    save({ ...book, [track]: { ...session, ...patch, model: updated } })
+    saveSession({ ...session, ...patch, model: updated })
     setBad(false)
     if (back) requestAnimationFrame(showFeedback)
   }
@@ -406,15 +458,12 @@ export function ScrollRevision({ recall, board }: { recall: boolean; board: Exam
     if (!back && step > 0) draft.current = null
     direction.current = step
     if (back || step < 0) {
-      save({ ...book, [track]: { ...session, back: back - step } })
+      saveSession({ ...session, back: back - step })
     } else {
-      save({
-        ...book,
-        [track]: {
-          model,
-          history: [...history.slice(-99), { current: d, result }],
-          current: draw(model, track, book.salt, Date.now(), prerequisites),
-        },
+      saveSession({
+        model,
+        history: [...history.slice(-99), { current: d, result }],
+        current: nextDraw(),
       })
     }
     clear()
@@ -429,7 +478,7 @@ export function ScrollRevision({ recall, board }: { recall: boolean; board: Exam
     <div
       class="sr-app"
       onKeyDown={(e) => {
-        if (picking || (e.target as Element).closest('dialog')) return
+        if (picking || (e.target as Element).closest('dialog, .sr-level')) return
         if (e.key === 'PageUp' || e.key === 'PageDown') {
           e.preventDefault()
           if (!e.repeat) move(e.key === 'PageDown' ? 1 : -1)
@@ -458,10 +507,11 @@ export function ScrollRevision({ recall, board }: { recall: boolean; board: Exam
         <Invite />
       </div>
       <nav class="sr-tabs" aria-label="Revision feed">
-        <a href={href('scroll')} aria-current={!recall ? 'page' : undefined}>
+        <a href={href('scroll')} aria-current={!recall && level === undefined ? 'page' : undefined}>
           <Layers size={17} />
           For You
         </a>
+        <LevelPicker level={level} />
         <a href={href('recall')} aria-current={recall ? 'page' : undefined}>
           <BookOpen size={17} />
           Formula Recall
@@ -755,7 +805,7 @@ export function ScrollRevision({ recall, board }: { recall: boolean; board: Exam
                 class="sr-latest"
                 onClick={() => {
                   direction.current = 1
-                  save({ ...book, [track]: { ...session, back: 0 } })
+                  saveSession({ ...session, back: 0 })
                 }}
               >
                 Latest <ArrowRight size={16} />
