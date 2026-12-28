@@ -14,13 +14,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#ffffff" />
     <script>
-      // Set the colour scheme before first paint, even on a slow connection.
+      // Resolve the system preference before first paint unless the user chose a theme.
       (() => {
-        let theme = 'light'
+        let theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
         try {
-          if (localStorage.getItem('spawnpointmaths.theme') === 'dark') theme = 'dark'
+          const saved = localStorage.getItem('spawnpointmaths.theme')
+          if (saved === 'light' || saved === 'dark') theme = saved
         } catch {
-          // Private browsing can disable storage.
+          // Use the system preference when storage is unavailable.
         }
         document.documentElement.dataset.theme = theme
       })()

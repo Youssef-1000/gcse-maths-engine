@@ -272,7 +272,7 @@ test('only Higher Plus adds Spicy Questions and every level recommends the daily
   page,
 }) => {
   const level = page.getByLabel('Practice level')
-  await expect(page.locator('nav a')).toHaveText(['Home', 'Topics', 'Exam papers', 'Scroll Revision', 'Revision plan'])
+  await expect(page.locator('nav a')).toHaveText(['Home', 'Topics', 'Exam papers', 'Revision plan'])
   for (let i = 0; i < 4; i++) {
     await page.locator('.level').nth(i).click()
     await expect(page.getByRole('heading', { name: 'What are you looking for today?' })).toBeVisible()
@@ -289,7 +289,7 @@ test('only Higher Plus adds Spicy Questions and every level recommends the daily
     const bottom = await exam.boundingBox()
     expect(bottom!.width).toBeCloseTo(grid!.width, 0)
     expect(bottom!.y + bottom!.height).toBeCloseTo(grid!.y + grid!.height, 0)
-    await expect(page.locator('nav a')).toHaveText(['Home', 'Dashboard', 'Topics', 'Exam papers', 'Scroll Revision', 'Revision plan'])
+    await expect(page.locator('nav a')).toHaveText(['Home', 'Dashboard', 'Topics', 'Exam papers', 'Revision plan'])
     const recommended = page.getByRole('link', { name: /Recommended/ })
     await expect(recommended).toBeVisible()
     await expect(recommended).toHaveAttribute('href', './daily-warm-up/')
@@ -989,13 +989,16 @@ test('Foundation Plus compares both tiers and opens a single Higher question wit
   await expect(badges).toHaveText('0%')
 })
 
-test('light mode is the default on a dark device and an explicit choice survives reloads', async ({
+test('theme follows the device until an explicit choice is saved', async ({
   page,
 }) => {
   const root = page.locator('html')
   const browserColour = page.locator('meta[name="theme-color"]')
   await page.emulateMedia({ colorScheme: 'dark' })
+  await expect(root).toHaveCSS('color-scheme', 'dark')
   await page.reload()
+  await expect(root).toHaveCSS('color-scheme', 'dark')
+  await page.emulateMedia({ colorScheme: 'light' })
   await expect(root).toHaveCSS('color-scheme', 'light')
   await page.getByRole('button', { name: 'Switch to dark mode' }).click()
   await page.locator('.level').first().click()

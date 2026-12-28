@@ -1,4 +1,4 @@
-import { resources } from './resources.ts'
+import { providerHomepage, resources } from './resources.ts'
 import { pmt } from './model-answers.ts'
 
 type Destination = (typeof resources)[number]['type']
@@ -72,7 +72,7 @@ export const websites = directory.flatMap((entry) => {
     const target = urlFor(type)
     return target ? [{ label, url: target }] : []
   })
-  return [{ ...entry, url, shortcuts }]
+  return [{ ...entry, url, homepage: providerHomepage(entry.provider, url), shortcuts }]
 })
 
 export const categories = [...new Set(websites.flatMap((entry) => entry.categories))]

@@ -29,7 +29,6 @@ function Header({ route, chosen }: { route: string; chosen: boolean }) {
     ...(chosen || route === 'dashboard' ? [['dashboard', 'Dashboard'] as [Section, string]] : []),
     ['topics', 'Topics'],
     ['exam', 'Exam papers'],
-    ['scroll', 'Scroll Revision'],
     ['plan', 'Revision plan'],
   ]
   const section = route === 'topic' || route === 'search' ? 'topics' : route === 'question' ? 'exam' : route

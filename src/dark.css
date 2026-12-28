@@ -34,13 +34,10 @@
   .grades { font-weight: 520 }
   .panel { box-shadow: 0 3px 10px #10294307 }
 
-  .scene, .welcome img {
+  .welcome img {
     filter: saturate(1.25);
     opacity: .65;
   }
-  .scene { mask-image: linear-gradient(#0005, #000 88%) }
-  /* Keep the summit flag visible above the horizon. */
-  .tone3 .scene { mask-image: linear-gradient(#000b, #000 85%) }
   @media (max-width: 700px) {
     .welcome img { mask-image: linear-gradient(#000a, #000 85%) }
   }

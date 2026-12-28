@@ -62,6 +62,12 @@
   font-size: 12px;
   color: #89f8d6;
 }
+.rp-start .button {
+  margin-top: 20px;
+  color: #092c29;
+  background: #89f8d6;
+}
+.rp-start .button:hover { background: #b7ffea }
 .rp-columns {
   display: grid;
   grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);

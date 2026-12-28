@@ -25,6 +25,32 @@ export function RevisionPlan({ study }: { study: Study }) {
   const { book, temporary, reset } = useBook()
   const [showAll, setShowAll] = useState(false)
   const m = book.feed.model
+  if (!m.count) {
+    return (
+      <div class="wrap rp">
+        <div class="rp-banner rp-start">
+          <div>
+            <small>My revision plan</small>
+            <h1>Where should I start?</h1>
+            <p>
+              Answer a few questions in Scroll Revision. We’ll use your answers to suggest
+              topics to practise and exam questions with worked solutions.
+            </p>
+            <a class="button" href={href('scroll')}>
+              Try Scroll Revision <ArrowRight size={18} />
+            </a>
+          </div>
+        </div>
+        <p>
+          Already have a topic in mind? <a class="text-button" href={href('topics')}>Browse topics</a>
+        </p>
+        {temporary && <p role="status">Storage unavailable. Your plan lasts for this visit.</p>}
+        {(book.Foundation.model.count > 0 || book.Higher.model.count > 0 || book.selectedLevel !== undefined) && (
+          <Reset reset={reset} />
+        )}
+      </div>
+    )
+  }
   const { weak, strengths, check, emerging, level } = plan(m)
   const practice = study.chosen ? study.level : 1
   const tier = practice > 1 ? 'Higher' : 'Foundation'
@@ -78,21 +104,18 @@ export function RevisionPlan({ study }: { study: Study }) {
           <ArrowLeft size={17} />
           Back to For You
         </a>
-        {!!m.count && (
-          <button onClick={() => window.print()}>
-            <Printer size={17} />
-            Print / Save PDF
-          </button>
-        )}
+        <button onClick={() => window.print()}>
+          <Printer size={17} />
+          Print / Save PDF
+        </button>
       </div>
       <div class="rp-banner">
         <div>
           <small>Scroll Revision</small>
           <h1>My revision plan</h1>
           <p>
-            {!m.count
-              ? 'Answer a few questions anywhere, then come back here for your first study session.'
-              : 'Your answers point to these topics. Explore the methods, practice questions and worked solutions whenever you’re ready.'}
+            Your answers point to these topics. Explore the methods, practice questions and worked
+            solutions whenever you’re ready.
           </p>
         </div>
       </div>
@@ -107,18 +130,6 @@ export function RevisionPlan({ study }: { study: Study }) {
           <div class="rp-heading">
             <h2>Where to focus</h2>
           </div>
-          {!m.count && (
-            <div class="rp-card">
-              <h3>Let’s find a starting point</h3>
-              <p>
-                No level to choose. Try a few GCSE questions on the bus, before an exam or when a whole
-                worksheet feels too much. Each answer helps us choose a useful next step.
-              </p>
-              <a class="button" href={href('scroll')}>
-                Start Scrolling <ArrowRight size={17} />
-              </a>
-            </div>
-          )}
           {suggestions.map(({ code, s, hint, pre, pack, topic, q }) => (
             <article key={code} class="rp-card">
               <small>
