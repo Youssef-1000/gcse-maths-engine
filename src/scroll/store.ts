@@ -21,6 +21,7 @@ function validatePosition(s: Position, pool: readonly { id: string }[]) {
 }
 
 export type Book = Record<Track, Session> & {
+  selectedLevel?: Level
   levels?: Partial<Record<Level, Position>>
   salt: number
   tier?: Exclude<Track, 'feed'>
@@ -47,6 +48,7 @@ function read() {
       const book = JSON.parse(raw) as Book
       if (!Number.isSafeInteger(book.salt) || !['Foundation', 'Higher', undefined].includes(book.tier))
         throw Error()
+      if (![0, 1, 2, 3].includes(book.selectedLevel!)) delete book.selectedLevel
       // Retire the old checklist without discarding learning history.
       Reflect.deleteProperty(book, 'tasks')
       for (const track of ['feed', 'Foundation', 'Higher'] as const) {
