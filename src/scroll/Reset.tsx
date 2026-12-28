@@ -19,7 +19,7 @@ export function Reset({ reset, compact = false }: { reset: () => void; compact?:
         <p>
           This clears your Scroll Revision answers, personalised plan, both Formula Recall histories
           and automatic level estimate on this browser. Your exam board, manually chosen level and
-          daily games stay as they are.
+          daily maths challenges stay as they are.
         </p>
         <div class="sr-reset">
           <button onClick={() => dialog.current?.close()}>Cancel</button>

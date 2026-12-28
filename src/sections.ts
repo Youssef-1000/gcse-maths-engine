@@ -22,18 +22,18 @@ const sections = {
   ],
   connections: [
     'connections/',
-    'Maths Connections – Daily GCSE maths puzzle',
+    'Maths Connections – Daily maths challenge',
     'Spot four hidden maths connections in sixteen tiles. Play the daily Foundation and Higher puzzles, compare streaks and discover the maths behind each group.',
   ],
   gauntlet: [
     'gauntlet/',
-    'Grade 9 Gauntlet – Daily GCSE maths game',
-    '9 levels. 3 lives. Can you reach Grade 9? Play a free daily non-calculator GCSE maths game, compare results with friends and review worked solutions.',
+    'Grade 9 Gauntlet – Daily maths challenge',
+    '9 levels. 3 lives. Can you reach Grade 9? Try a free daily non-calculator GCSE maths challenge, compare results with friends and review worked solutions.',
   ],
   forge: [
     'equation-forge/',
-    'Equation Forge – Daily GCSE maths game',
-    'Can you turn a story into an equation? Play the free daily GCSE maths puzzle, with hints and worked solutions.',
+    'Equation Forge – Daily maths challenge',
+    'Can you turn a story into an equation? Try the free daily GCSE maths challenge, with hints and worked solutions.',
   ],
   websites: [
     'recommended-websites/',
@@ -131,12 +131,12 @@ export function metadata(page: Page) {
   const url = site + page.path
   const shareTitle = home ? 'SpawnPoint Maths | Free GCSE Maths revision' : title
   const shareDescription = home
-    ? 'Try Scroll Revision, get a personalised revision plan, play daily maths games and practise with past papers and worked solutions.'
+    ? 'Try Scroll Revision, get a personalised revision plan, take on daily maths challenges and practise with past papers and worked solutions.'
     : page.description
   const image = site + (game ? page.path.slice(0, -1) + '-share.png' : 'spawnpoint-maths-share.jpg')
   const imageAlt = game
     ? title
-    : 'SpawnPoint Maths – Free GCSE Maths revision with personalised practice, daily maths games, past papers and solutions.'
+    : 'SpawnPoint Maths – Free GCSE Maths revision with personalised practice, daily maths challenges, past papers and solutions.'
   return {
     title,
     url,

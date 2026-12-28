@@ -11,6 +11,7 @@ Start with the [local setup](README.md#run-locally). Use a focused branch and in
 
 ## Site changes
 
+- Refer to Grade 9 Gauntlet, Maths Connections and Equation Forge collectively as “daily maths challenges” in site copy and link previews.
 - Keep the engine free of web dependencies. Avoid new dependencies without an explanation.
 - Make each path usable by keyboard and at small widths. Include screenshots for layout changes and check reduced motion and colour contrast.
 - Preserve anonymous access. Avoid collecting student data, even in test fixtures and screenshots.

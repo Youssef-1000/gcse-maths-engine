@@ -97,7 +97,7 @@ export function Home({ study }: { study: Study }) {
       <section class="wrap beta-games" aria-labelledby="daily-game-title">
         <div>
           <h2 id="daily-game-title">We need your help</h2>
-          <p>We’re testing new daily games. Try them out and help us decide which ones to keep.</p>
+          <p>We’re testing new daily maths challenges. Try them out and help us decide which ones to keep.</p>
         </div>
         <a href={href('gauntlet')}>
           <span class="game-invite">Play </span>

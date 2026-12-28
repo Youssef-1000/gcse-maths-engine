@@ -418,7 +418,7 @@ function Board({
             </p>
             <p>
               Some tiles fit several patterns. Look for four groups that use every tile once. “One away!”
-              means three tiles belong together. The fourth mistake ends your game.
+              means three tiles belong together. The fourth mistake ends your challenge.
             </p>
             <p>
               Foundation is aimed at around grade 5. Higher adds harder algebra, graphs and exact values.

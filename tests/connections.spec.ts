@@ -129,7 +129,7 @@ test('Maths Connections UK midnight, alternate date and no storage', async ({ pa
   expect(await page.locator('.mc-tile').allTextContents()).not.toEqual(previous)
 })
 
-test('Maths Connections day 2 starts fresh across all three daily games', async ({ page }) => {
+test('Maths Connections day 2 starts fresh across all three daily maths challenges', async ({ page }) => {
   await page.clock.setFixedTime(new Date('2026-12-28T00:00:01Z'))
   await page.goto(game + '?level=higher')
   await expect(page.locator('.mc-title p')).toHaveText('Daily #2')

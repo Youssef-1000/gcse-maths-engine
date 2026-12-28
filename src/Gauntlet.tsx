@@ -32,7 +32,7 @@ export function Gauntlet() {
 }
 
 const dialogs = {
-  settings: 'Game settings', stats: 'Your Gauntlet', review: 'Worked solutions',
+  settings: 'Challenge settings', stats: 'Your Gauntlet', review: 'Worked solutions',
   map: 'Your journey',
 }
 type Dialog = keyof typeof dialogs
@@ -221,7 +221,7 @@ function DailyGame({ date }: { date: string }) {
             <div class="g-reveal" key={grade}>
               {won && <img src={crown} class="g-crown" alt="" />}
               <span>{won ? '9/9 grades completed' : 'Grade ' + grade}</span>
-              <strong>{won ? 'Gauntlet conquered' : phase === 'fall' ? 'Game over' : worlds[grade - 1]}</strong>
+              <strong>{won ? 'Gauntlet conquered' : phase === 'fall' ? 'Challenge over' : worlds[grade - 1]}</strong>
             </div>
           ) : <Challenge key={grade} q={question} previous={run.misses[grade - 1]} phase={phase}
             last={last} draft={run.draft} invalid={invalid} onSubmit={submit} onEdit={edit}

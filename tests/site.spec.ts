@@ -82,7 +82,7 @@ test('homepage link previews include the site artwork and current features', asy
     'SpawnPoint Maths',
   )
   for (const selector of ['property="og:description"', 'name="twitter:description"']) {
-    await expect(page.locator(`meta[${selector}]`)).toHaveAttribute('content', /Scroll Revision.*games.*past papers/)
+    await expect(page.locator(`meta[${selector}]`)).toHaveAttribute('content', /Scroll Revision.*daily maths challenges.*past papers/)
   }
   await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute('content', 'summary_large_image')
   const image = 'https://spawnpointmaths.com/spawnpoint-maths-share.jpg'

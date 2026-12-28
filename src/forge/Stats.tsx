@@ -15,7 +15,7 @@ export function Stats({ book, reset }: { book: Book; reset: () => void }) {
         <div><b>{daily.longest}</b>Best streak</div>
         <div><b>{daily.dates.filter(date => !book.days[date].misses[2]).length}</b>First-try models</div>
       </div>
-      <h3>Tries per game</h3>
+      <h3>Tries per challenge</h3>
       <p>Four tries means you got each stage in one.</p>
       {daily.distribution.map((n, i) => <div class="ef-bar" key={i}>
         <span>{4 + i}{i === 4 && '+'}</span>
@@ -30,7 +30,7 @@ export function Stats({ book, reset }: { book: Book; reset: () => void }) {
           </p>)}
         </details>
       )}
-      <p>Saved on this browser only. Totals include completed games.</p>
+      <p>Saved on this browser only. Totals include completed challenges.</p>
       {confirm ? (
         <>
           <p>Clear daily statistics and history? Today’s progress and result will stay on this device.</p>
@@ -39,7 +39,7 @@ export function Stats({ book, reset }: { book: Book; reset: () => void }) {
             <button class="ef-quiet" onClick={() => setConfirm(false)}>Cancel</button>
           </div>
         </>
-      ) : <button class="text-button" onClick={() => setConfirm(true)}>Reset game statistics</button>}
+      ) : <button class="text-button" onClick={() => setConfirm(true)}>Reset challenge statistics</button>}
     </div>
   )
 }
