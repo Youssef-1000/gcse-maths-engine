@@ -69,7 +69,7 @@ test('the GA4 tag is configured once per document and stays in place during navi
   await check()
 })
 
-test('site title and link previews use the updated name and slogan', async ({ page }) => {
+test('homepage link previews include the site artwork and current features', async ({ page }) => {
   await expect(page).toHaveTitle('SpawnPoint Maths')
   await expect(page.locator('.brand')).toHaveText('SpawnPoint Maths')
   const footer = page.getByRole('contentinfo')
@@ -82,8 +82,24 @@ test('site title and link previews use the updated name and slogan', async ({ pa
     'SpawnPoint Maths',
   )
   for (const selector of ['property="og:description"', 'name="twitter:description"']) {
-    await expect(page.locator(`meta[${selector}]`)).toHaveAttribute('content', 'Start here.')
+    await expect(page.locator(`meta[${selector}]`)).toHaveAttribute('content', /Scroll Revision.*games.*past papers/)
   }
+  await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute('content', 'summary_large_image')
+  const image = 'https://spawnpointmaths.com/spawnpoint-maths-share.jpg'
+  for (const selector of ['property="og:image"', 'name="twitter:image"']) {
+    await expect(page.locator(`meta[${selector}]`)).toHaveAttribute('content', image)
+  }
+  // Social crawlers need the preview in the original response, before hydration.
+  const html = await (await page.request.get('./')).text()
+  expect(html).toContain(`property="og:image" content="${image}"`)
+  expect(html).toContain(`name="twitter:image" content="${image}"`)
+  const size = await page.evaluate(async () => {
+    const preview = new Image()
+    preview.src = './spawnpoint-maths-share.jpg'
+    await preview.decode()
+    return [preview.naturalWidth, preview.naturalHeight]
+  })
+  expect(size).toEqual([1200, 630])
 })
 
 // Keep browser checks independent of the portrait host and use the source photo's aspect ratio.

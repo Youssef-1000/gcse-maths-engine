@@ -34,6 +34,8 @@ test('Equation Forge daily from home, coaching, alternate model, resume, sharing
   await expect(page).toHaveURL(/\/gcse-maths-engine\/equation-forge\/$/)
   await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', 'https://spawnpointmaths.com/equation-forge/')
   await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /equation-forge-share.png/)
+  await expect(page.locator('meta[name="twitter:image"]')).toHaveAttribute('content', /equation-forge-share.png/)
+  await expect(page.locator('meta[property="og:image:type"]')).toHaveAttribute('content', 'image/png')
   await expect(page.locator('.ef-story')).toContainText('Daily #1')
   await audit(page)
   await button(page, '24').click()

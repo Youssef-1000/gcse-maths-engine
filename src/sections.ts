@@ -129,6 +129,14 @@ export function metadata(page: Page) {
   const game = page.key === 'forge' || page.key === 'gauntlet' || page.key === 'connections'
   const title = page.title + (home ? '' : ' | SpawnPoint Maths')
   const url = site + page.path
+  const shareTitle = home ? 'SpawnPoint Maths | Free GCSE Maths revision' : title
+  const shareDescription = home
+    ? 'Try Scroll Revision, get a personalised revision plan, play daily maths games and practise with past papers and worked solutions.'
+    : page.description
+  const image = site + (game ? page.path.slice(0, -1) + '-share.png' : 'spawnpoint-maths-share.jpg')
+  const imageAlt = game
+    ? title
+    : 'SpawnPoint Maths – Free GCSE Maths revision with personalised practice, daily maths games, past papers and solutions.'
   return {
     title,
     url,
@@ -146,15 +154,18 @@ export function metadata(page: Page) {
           creator: { '@id': 'https://youssefmaths.com/#person' },
         }).replaceAll('<', '\\u003c')
       : '',
-    image: game ? site + page.path.slice(0, -1) + '-share.png' : '',
     tags: {
-      'twitter:card': game ? 'summary_large_image' : 'summary',
       description: page.description,
       'og:url': url,
-      'og:title': home ? "Don't know where to begin?" : title,
-      'og:description': home ? 'Start here.' : page.description,
-      'twitter:title': home ? "Don't know where to begin?" : title,
-      'twitter:description': home ? 'Start here.' : page.description,
+      'og:title': shareTitle,
+      'og:description': shareDescription,
+      'og:image': image,
+      'og:image:type': game ? 'image/png' : 'image/jpeg',
+      'og:image:alt': imageAlt,
+      'twitter:title': shareTitle,
+      'twitter:description': shareDescription,
+      'twitter:image': image,
+      'twitter:image:alt': imageAlt,
     },
   }
 }
