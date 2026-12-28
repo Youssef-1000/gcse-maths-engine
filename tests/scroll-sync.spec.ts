@@ -84,7 +84,7 @@ test('Scroll Revision follows a drag, cancels cleanly and accepts a short flick'
   expect(offsets.contained).toBe(true)
   expect(offsets.drag).toContain('-')
   expect(offsets.released).toBe('')
-  await expect(page.locator('.sr-prev')).toBeDisabled()
+  await expect(page.locator('.sr-prev')).toBeHidden()
   await card.evaluate(el => {
     const point = (clientY: number) => new Touch({ identifier: 1, target: el, clientX: 120, clientY })
     el.dispatchEvent(new TouchEvent('touchstart', { touches: [point(400)], bubbles: true }))
@@ -92,7 +92,7 @@ test('Scroll Revision follows a drag, cancels cleanly and accepts a short flick'
   })
   await expect(page.locator('.sr-prev')).toBeEnabled()
   await page.locator('.sr-prev').click()
-  await expect(page.locator('.sr-prev')).toBeDisabled()
+  await expect(page.locator('.sr-prev')).toBeHidden()
 })
 
 test('Scroll Revision applies a new estimate in the same tab and keeps a home choice on reset', async ({ page }) => {

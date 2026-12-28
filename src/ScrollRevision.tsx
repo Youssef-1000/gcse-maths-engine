@@ -1,5 +1,5 @@
 import { Reset } from './scroll/Reset'
-import { useEffect, useRef, useState } from 'preact/hooks'
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
 import {
   ArrowRight,
   ArrowUpRight,
@@ -290,6 +290,13 @@ function Symbols({ text }: { text: string }) {
     </>
   )
 }
+function cardEdges(el: HTMLElement) {
+  return {
+    top: el.scrollTop <= 2,
+    bottom: el.scrollHeight - el.clientHeight - el.scrollTop <= 3,
+  }
+}
+
 export function ScrollRevision({ recall, board }: { recall: boolean; board: ExamBoard }) {
   const { book, temporary, save, reset } = useBook()
   const lastWheel = useRef(-1000)
@@ -306,6 +313,8 @@ export function ScrollRevision({ recall, board }: { recall: boolean; board: Exam
   const [remember, setRemember] = useState(false)
   const start = useRef<{ x: number; y: number; time: number; bottom: boolean; top: boolean } | null>(null)
   const panel = useRef<HTMLDivElement>(null)
+  const canGoBack = back < history.length
+  const [edges, setEdges] = useState({ top: true, bottom: true })
   const next = useRef<HTMLButtonElement>(null)
   const d = current ?? draw(model, track, book.salt, Date.now(), prerequisites)
   const item = bank.find((f) => f.id === d.id)
@@ -319,6 +328,23 @@ export function ScrollRevision({ recall, board }: { recall: boolean; board: Exam
   const preview = fact?.visual && !remember && !result
   const weak = !recall && signal && needsWork(signal)
   const id = [book.salt, track, d.id, d.seed, back].join('-')
+  useLayoutEffect(() => {
+    const el = panel.current
+    if (!el || picking) return
+    const update = () => {
+      const bounds = cardEdges(el)
+      setEdges(prev => prev.top === bounds.top && prev.bottom === bounds.bottom ? prev : bounds)
+    }
+    update()
+    const observer = new ResizeObserver(update)
+    observer.observe(el)
+    for (const child of el.children) observer.observe(child)
+    el.addEventListener('scroll', update)
+    return () => {
+      observer.disconnect()
+      el.removeEventListener('scroll', update)
+    }
+  }, [id, picking, !!result, turned, remember, bad])
   // Keep an in-progress answer when briefly looking back.
   const draft = useRef<{ seed: number; text: string } | null>(null)
   const flash = fact?.flash
@@ -372,7 +398,7 @@ export function ScrollRevision({ recall, board }: { recall: boolean; board: Exam
     if (back) requestAnimationFrame(showFeedback)
   }
   function move(step: 1 | -1) {
-    if (picking || (step > 0 ? !result : back === history.length)) return
+    if (picking || (step > 0 ? !result : !canGoBack)) return
     if (!back && step < 0) {
       const text = panel.current?.querySelector('input')?.value
       draft.current = text ? { seed: d.seed, text } : null
@@ -447,16 +473,15 @@ export function ScrollRevision({ recall, board }: { recall: boolean; board: Exam
           const t = e.touches[0],
             el = panel.current!
           releaseDrag()
-          start.current =
-            !picking && !!result && e.touches.length === 1 && !(e.target as Element).closest('input,dialog,[draggable=true]')
-              ? {
-                  time: e.timeStamp,
-                  x: t.clientX,
-                  y: t.clientY,
-                  top: el.scrollTop <= 2,
-                  bottom: el.scrollHeight - el.clientHeight - el.scrollTop <= 3,
-                }
-              : null
+          if (picking || e.touches.length !== 1 || (e.target as Element).closest('input,dialog,[draggable=true]')) return
+          const bounds = cardEdges(el)
+          start.current = {
+            time: e.timeStamp,
+            x: t.clientX,
+            y: t.clientY,
+            top: canGoBack && bounds.top,
+            bottom: !!result && bounds.bottom,
+          }
         }}
         onTouchMove={(e) => {
           const s = start.current
@@ -466,10 +491,11 @@ export function ScrollRevision({ recall, board }: { recall: boolean; board: Exam
           const dy = s.y - t.clientY
           if (Math.abs(t.clientX - s.x) > Math.max(12, Math.abs(dy))) return releaseDrag()
           // Leave native scrolling alone unless the gesture began at the relevant edge.
-          const allowed = dy > 0 ? s.bottom : s.top && back < history.length
+          if (dy > 0 ? !s.bottom : !s.top) return releaseDrag()
+          if (e.cancelable) e.preventDefault()
           // The card itself scrolls. Its frame stays unclipped during an edge drag.
           const travel = Math.min(84, Math.max(0, (e.currentTarget.clientHeight - card.offsetHeight) / 2 - 8))
-          const offset = allowed && travel ? -travel * Math.tanh(dy / (travel * 1.6)) : 0
+          const offset = travel ? -travel * Math.tanh(dy / (travel * 1.6)) : 0
           card.style.transition = 'none'
           card.style.translate = '0 ' + offset + 'px'
         }}
@@ -485,7 +511,7 @@ export function ScrollRevision({ recall, board }: { recall: boolean; board: Exam
           const threshold = Math.min(72, Math.max(48, panel.current!.clientHeight * 0.12))
           const flick = distance >= 30 && distance / duration >= 0.45
           if (distance <= Math.abs(s.x - t.clientX) * 1.4 || (!flick && distance < threshold)) return
-          if (dy > 0 ? !s.bottom : !s.top || back === history.length) return
+          if (dy > 0 ? !s.bottom : !s.top) return
           if (e.cancelable) e.preventDefault()
           move(dy > 0 ? 1 : -1)
         }}
@@ -512,15 +538,20 @@ export function ScrollRevision({ recall, board }: { recall: boolean; board: Exam
       >
         {!picking && (
           <div class="sr-cue">
-            <button
-              ref={next}
-              disabled={!result}
-              aria-label={back ? 'Forward' : 'Next question'}
-              title={result ? 'Swipe up or tap to advance' : 'Answer first or choose “I’m not sure”'}
-              onClick={() => move(1)}
-            >
-              <ChevronsUp size={32} />
-            </button>
+            {result ? (
+              <button
+                ref={next}
+                aria-label={back ? 'Forward' : 'Next question'}
+                title={edges.bottom ? 'Swipe up or tap to advance' : 'Tap to advance'}
+                onClick={() => move(1)}
+              >
+                {edges.bottom ? <ChevronsUp size={32} /> : 'Next'}
+              </button>
+            ) : (
+              <span class="sr-hint">
+                {flash && turned ? 'Rate your recall to continue' : 'Answer to swipe up'}
+              </span>
+            )}
           </div>
         )}
         <div class="sr-frame">
@@ -709,19 +740,19 @@ export function ScrollRevision({ recall, board }: { recall: boolean; board: Exam
         </div>
         {!picking && (
           <div class="sr-cue">
-            <button
-              class="sr-prev"
-              disabled={back === history.length}
-              aria-label="Back"
-              title={result ? 'Swipe down or tap to go back' : 'Tap to review previous answers'}
-              onClick={() => move(-1)}
-            >
-              <ChevronsDown size={32} />
-            </button>
-            {!!back && (
+            {canGoBack && (
+              <button
+                class="sr-prev"
+                aria-label="Back"
+                title={edges.top ? 'Swipe down or tap to go back' : 'Tap to go back'}
+                onClick={() => move(-1)}
+              >
+                {edges.top ? <ChevronsDown size={32} /> : 'Back'}
+              </button>
+            )}
+            {!!back && result && (
               <button
                 class="sr-latest"
-                disabled={!result}
                 onClick={() => {
                   direction.current = 1
                   save({ ...book, [track]: { ...session, back: 0 } })

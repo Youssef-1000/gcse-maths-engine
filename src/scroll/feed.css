@@ -543,9 +543,13 @@ main:has(.sr-app) {
 .sr-back {
   --enter: -34px;
 }
-.sr-cue button:disabled {
-  opacity: 0.74;
-  cursor: default;
+.sr-hint {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--surface) 85%, transparent);
+  border-radius: 20px;
+  padding: 4px 12px;
+  font-size: 13px;
+  font-weight: 650;
 }
 .sr-rate {
   display: flex;
