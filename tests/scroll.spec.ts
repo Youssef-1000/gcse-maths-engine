@@ -41,11 +41,8 @@ test('Scroll Revision starts without setup, saves feedback, shares a clean link 
     Object.defineProperty(navigator, 'share', { value: undefined })
   })
   await expect(page.getByText('Find my level')).toHaveCount(0)
-  expect(
-    await page
-      .locator('.sr-invite')
-      .evaluate((el) => !!el.nextElementSibling?.classList.contains('home')),
-  ).toBe(true)
+  await expect(page.locator('.levels .level')).toHaveCount(4)
+  await expect(page.locator('.levels + .sr-invite')).toBeVisible()
   await page.getByText('Start Scrolling').click()
   await expect(page.locator('.sr-plot')).toBeVisible()
   await expect(page.locator('.sr-app')).not.toContainText(/grade|streak|rating/i)

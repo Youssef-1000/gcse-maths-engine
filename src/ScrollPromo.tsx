@@ -4,7 +4,7 @@ import './scroll/promo.css'
 
 export function ScrollPromo() {
   return (
-    <section class="wrap sr-invite" aria-label="Scroll Revision">
+    <section class="sr-invite" aria-label="Scroll Revision">
       <div class="sr-ad">
         <div class="sr-caption">
           <span aria-hidden="true" class="sr-pages" /> Scroll Revision
