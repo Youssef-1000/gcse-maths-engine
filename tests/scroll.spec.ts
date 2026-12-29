@@ -440,6 +440,91 @@ test('Scroll Revision skips a fixed level and an unrevealed formula independentl
   expect(saved.levels![2]).toEqual({ ...fixed, back: 0 })
 })
 
+test('The graph, choices and reveal control fit when browser bars or rotation change the space', async ({ page }) => {
+  await seed(page, book())
+  await page.goto(pageURL)
+  const card = page.locator('.sr-viewport')
+  await expect(card.locator('.sr-plot')).toBeVisible()
+  await page.evaluate(() => document.fonts.ready)
+  for (const [width, height] of [
+    [392, 640], [375, 667], [320, 568], [390, 844], [430, 740],
+    [540, 690], [768, 1024], [640, 360], [844, 390], [1366, 768],
+  ]) {
+    await page.setViewportSize({ width, height })
+    await expect.poll(() => card.evaluate(el =>
+      Math.max(el.scrollHeight - el.clientHeight, el.scrollWidth - el.clientWidth),
+    ), { message: `Card overflow at ${width} × ${height}` }).toBeLessThanOrEqual(1)
+    for (const selector of ['.sr-type', '.sr-show', '.sr-skip', '.sr-planlink']) {
+      await expect(page.locator(selector)).toBeInViewport({ ratio: 0.99 })
+    }
+  }
+})
+
+test('A panning software keyboard keeps the maths keys and Check visible without losing the draft', async ({ page }) => {
+  const b = book()
+  b.feed.current = { id: 'g5-trig', seed: 42 }
+  await seed(page, b)
+  await page.setViewportSize({ width: 392, height: 640 })
+  await page.goto(pageURL)
+  const field = page.getByLabel('Your answer')
+  await expect(field).toBeVisible()
+  await page.evaluate(() => document.fonts.ready)
+  await expect(page.locator('.sr-show')).toBeInViewport({ ratio: 0.99 })
+  await field.fill('2')
+  // iOS can move and resize the visual viewport without resizing the document.
+  const keyboard = (height: number, offsetTop: number) => page.evaluate(([h, y]) => {
+    const viewport = window.visualViewport!
+    Object.defineProperties(viewport, {
+      height: { value: h, configurable: true },
+      offsetTop: { value: y, configurable: true },
+    })
+    viewport.dispatchEvent(new Event('resize'))
+    viewport.dispatchEvent(new Event('scroll'))
+  }, [height, offsetTop])
+  for (const [height, offset] of [[335, 64], [260, 120]]) {
+    await keyboard(height, offset)
+    await expect(page.locator('.sr-planlink')).toBeHidden()
+    await expect.poll(() => page.locator('.sr-input').evaluate((form, [h, y]) => {
+      const card = form.closest('.sr-viewport')!.getBoundingClientRect()
+      const box = form.getBoundingClientRect()
+      return box.top >= Math.max(y, card.top) && box.bottom <= Math.min(y + h, card.bottom)
+    }, [height, offset])).toBe(true)
+  }
+  await btn(page, '.').click()
+  await expect(field).toHaveValue('2.')
+  await keyboard(640, 0)
+  await expect(page.locator('.sr-planlink')).toBeInViewport({ ratio: 0.99 })
+  await expect(field).toHaveValue('2.')
+  await field.fill('26')
+  await keyboard(300, 80)
+  await expect(page.locator('.sr-tabs')).toBeHidden()
+  await btn(page, 'Check answer').click()
+  await keyboard(640, 0)
+  await expect(page.locator('.sr-feedback strong')).toBeInViewport({ ratio: 0.99 })
+  await expect(page.locator('.sr-tabs')).toBeVisible()
+  expect((await read(page)).feed.model.count).toBe(1)
+})
+
+test('Formula Recall remains usable when the keyboard resizes the whole browser', async ({ page }) => {
+  const b = book()
+  b.tier = 'Foundation'
+  b.Foundation.current = { id: 'triangle', seed: 1 }
+  await seed(page, b)
+  await page.setViewportSize({ width: 320, height: 568 })
+  await page.goto(pageURL + 'formula-recall/')
+  const field = page.getByLabel('Your answer')
+  await field.fill('bh')
+  await page.setViewportSize({ width: 320, height: 312 })
+  await expect(page.locator('.sr-input')).toBeInViewport({ ratio: 0.99 })
+  await btn(page, '/').click()
+  await field.press('2')
+  await expect(field).toHaveValue('bh/2')
+  await field.press('Enter')
+  await page.setViewportSize({ width: 320, height: 568 })
+  await expect(page.locator('.sr-correct')).toBeVisible()
+  await expect(page.locator('.sr-tabs')).toBeVisible()
+})
+
 test('Short screens fit the graph choices and show the answer above long feedback', async ({ page }) => {
   await seed(page, book())
   await page.setViewportSize({ width: 320, height: 568 })
