@@ -9,6 +9,7 @@ import {
   ChevronsDown,
   Map,
   Lightbulb,
+  LockKeyhole,
   Share2,
   X,
   Layers,
@@ -794,6 +795,7 @@ export function ScrollRevision({ recall, board, level: requested }: { recall: bo
                 ) : (
                   !turned && (
                     <button class="sr-show" onClick={() => answer('')}>
+                      <Lightbulb size={17} aria-hidden="true" />
                       I’m not sure · Show me
                     </button>
                   )
@@ -815,6 +817,7 @@ export function ScrollRevision({ recall, board, level: requested }: { recall: bo
               </button>
             ) : (
               <span class="sr-hint">
+                <LockKeyhole size={13} aria-hidden="true" />
                 {flash && turned ? 'Rate your recall to continue' : 'Answer to swipe up'}
               </span>
             )}
