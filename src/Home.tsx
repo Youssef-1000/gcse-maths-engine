@@ -45,7 +45,6 @@ export function Home({ study }: { study: Study }) {
         </div>
         <ResourceMap />
       </div>
-      <ScrollPromo />
       <section class="wrap home">
         <div class="row">
           <h2>What level are you?</h2>
@@ -71,6 +70,7 @@ export function Home({ study }: { study: Study }) {
             </a>
           ))}
         </div>
+        <ScrollPromo />
         <HomeScreen />
         <ExamCountdown study={study} />
         <Modal dialogRef={info} title="How levels work">

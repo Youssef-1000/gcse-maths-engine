@@ -260,7 +260,7 @@ dialog::backdrop { background: #10294365 }
   .hero h1 { font-size: 7.1vw; line-height: 1.2 }
   .hero p { max-width: 96%; font-size: 15px; margin-top: 14px }
   .home { padding-top: 16px }
-  .home h2 { font-size: 5.5vw }
+  .home > .row h2 { font-size: 5.5vw }
   .level { --pad: 14px; padding-top: var(--pad); height: clamp(148px, 40vw, 170px); border-radius: 15px }
   .level .round { width: 28px; height: 28px; bottom: 11px; right: 11px }
   .round svg { width: 17px }
