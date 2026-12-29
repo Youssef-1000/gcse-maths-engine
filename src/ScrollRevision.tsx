@@ -29,6 +29,7 @@ import { Diagram } from './gauntlet/Diagram'
 import { CopyLink } from './CopyLink'
 import { Modal } from './Modal'
 import { HomeLink, ThemeButton } from './SiteControls'
+import { useFeedViewport } from './scroll/viewport'
 import './scroll/feed.css'
 
 function Plot({ graph: g }: { graph: NonNullable<Card['graph']> }) {
@@ -57,7 +58,7 @@ function Plot({ graph: g }: { graph: NonNullable<Card['graph']> }) {
         pts.map((a) => '(' + a.join(', ') + ')').join(', ')
       }
     >
-      <g font-size="11" fill="currentColor" text-anchor="middle" font-weight="650">
+      <g font-size="13" fill="currentColor" text-anchor="middle" font-weight="650">
         {Array.from({ length: 9 }, (_, i) => (
           <g key={i}>
             <path d={'M42 ' + y(i) + 'H290 M' + x(i) + ' 29V149'} stroke="currentColor" opacity=".16" />
@@ -244,7 +245,7 @@ function Input({
           autoCapitalize="none"
           spellcheck={false}
           enterKeyHint="done"
-          placeholder={formula ? 'Type your formula' : 'Your answer'}
+          placeholder={formula ? 'Formula' : 'Answer'}
           ref={input}
           maxLength={72}
           value={value}
@@ -278,6 +279,9 @@ function Input({
             {k}
           </button>
         ))}
+        {!formula && !card.answer.includes('n') && (
+          <p class="sr-exact">Fractions don’t need simplifying.</p>
+        )}
       </div>
     </form>
   )
@@ -342,6 +346,7 @@ function LevelPicker({ level }: { level: Level }) {
 }
 
 export function ScrollRevision({ recall, board, level: requested }: { recall: boolean; board: ExamBoard; level?: Level | 'set' }) {
+  const viewport = useFeedViewport()
   const { book, temporary, save, reset } = useBook()
   const level = requested === 'set' ? book.selectedLevel : requested
   const choosingLevel = requested === 'set' && level === undefined
@@ -364,7 +369,11 @@ export function ScrollRevision({ recall, board, level: requested }: { recall: bo
   const outcome = picking || !result?.value ? undefined : result.hit ? 'correct' : 'incorrect'
   const [bad, setBad] = useState(false)
   const [remember, setRemember] = useState(false)
-  const start = useRef<{ x: number; y: number; time: number; bottom: boolean; top: boolean } | null>(null)
+  const start = useRef<{
+    x: number; y: number; time: number
+    bottom: boolean; top: boolean
+    above: number; below: number
+  } | null>(null)
   const panel = useRef<HTMLDivElement>(null)
   const canGoBack = back < history.length
   const [edges, setEdges] = useState({ top: true, bottom: true })
@@ -411,7 +420,6 @@ export function ScrollRevision({ recall, board, level: requested }: { recall: bo
     if (drafts.current.size > 100) drafts.current.delete(drafts.current.keys().next().value!)
   }
   const flash = fact?.flash
-  const fraction = !options && !fact?.accept && !fact?.pieces && !flash && !card.answer.includes('n')
   const clear = () => {
     setBad(false)
     setRemember(false)
@@ -498,6 +506,7 @@ export function ScrollRevision({ recall, board, level: requested }: { recall: bo
   }
   return (
     <div
+      ref={viewport}
       class="sr-app"
       data-outcome={outcome}
       onKeyDown={(e) => {
@@ -552,12 +561,16 @@ export function ScrollRevision({ recall, board, level: requested }: { recall: bo
           releaseDrag()
           if (picking || e.touches.length !== 1 || (e.target as Element).closest('input,dialog,[draggable=true]')) return
           const bounds = cardEdges(el)
+          const deck = e.currentTarget.getBoundingClientRect()
+          const card = el.getBoundingClientRect()
           start.current = {
             time: e.timeStamp,
             x: t.clientX,
             y: t.clientY,
             top: canGoBack && bounds.top,
             bottom: bounds.bottom,
+            above: card.top - deck.top,
+            below: deck.bottom - card.bottom,
           }
         }}
         onTouchMove={(e) => {
@@ -571,7 +584,8 @@ export function ScrollRevision({ recall, board, level: requested }: { recall: bo
           if (dy > 0 ? !s.bottom : !s.top) return releaseDrag()
           if (e.cancelable) e.preventDefault()
           // The card itself scrolls. Its frame stays unclipped during an edge drag.
-          const travel = Math.min(84, Math.max(0, (e.currentTarget.clientHeight - card.offsetHeight) / 2 - 8))
+          const space = dy > 0 ? s.above : s.below
+          const travel = Math.min(84, Math.max(0, space - 5))
           const offset = travel ? -travel * Math.tanh(dy / (travel * 1.6)) : 0
           card.style.transition = 'none'
           card.style.translate = '0 ' + offset + 'px'
@@ -772,7 +786,6 @@ export function ScrollRevision({ recall, board, level: requested }: { recall: bo
                         submit={answer}
                         formula={!!fact?.accept}
                       />
-                      {fraction && <p class="sr-exact">Fractions don’t need simplifying.</p>}
                       {card.answer.includes('n') && !fact && (
                         <p class="sr-exact">Equivalent expressions in n count. No need to simplify.</p>
                       )}
