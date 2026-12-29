@@ -459,9 +459,14 @@ export function ScrollRevision({ recall, board, level: requested }: { recall: bo
       : entry
     saveSession({ ...session, ...patch, model: updated })
     setBad(false)
-    // Only shake on an actual attempt, never on reveal, reload or history navigation.
-    if (value && !hit && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      panel.current?.animate(
+    // Trigger once on submission, never on a reveal, skip or replay.
+    if (value && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      try {
+        navigator.vibrate?.(hit ? 24 : [35, 60, 35])
+      } catch {
+        // A browser can expose vibration but block its use. Keep visual feedback.
+      }
+      if (!hit) panel.current?.animate(
         [0, -5, 5, -3, 3, 0].map(x => ({ transform: 'translateX(' + x + 'px)' })),
         { duration: 300, easing: 'ease-out' },
       )
