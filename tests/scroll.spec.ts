@@ -538,3 +538,54 @@ test('Set level offers four bounded feeds with separate positions and shared pro
   expect(before.feed.model.count).toBe(4)
   expect(before.feed.current?.id).toBe('journey')
 })
+
+test('Scroll Revision vibrates once for correct and twice for incorrect, only on new attempts', async ({ page }) => {
+  await seed(page, book())
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'vibrate', {
+      value: (pattern: number | number[]) => {
+        const calls = JSON.parse(sessionStorage.getItem('pulses') ?? '[]')
+        sessionStorage.setItem('pulses', JSON.stringify([...calls, pattern]))
+        return true
+      },
+    })
+  })
+  const pulses = () => page.evaluate(() => JSON.parse(sessionStorage.getItem('pulses') ?? '[]'))
+  await page.goto(pageURL)
+  await page.locator('.sr-options button').first().click()
+  expect(await pulses()).toEqual([24])
+  await btn(page, 'Next question').click()
+  await page.getByLabel('Your answer').fill('7')
+  await btn(page, 'Check answer').click()
+  expect(await pulses()).toEqual([24, [35, 60, 35]])
+  await page.reload()
+  await btn(page, 'Back').click()
+  await btn(page, 'Forward').click()
+  await btn(page, 'Next question').click()
+  await btn(page, 'Skip question').click()
+  await page.locator('.sr-show').click()
+  expect(await pulses()).toEqual([24, [35, 60, 35]])
+})
+
+test('Scroll Revision supports reduced motion and browsers that block vibration', async ({ page }) => {
+  await seed(page, book())
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'vibrate', {
+      value: () => {
+        sessionStorage.setItem('attempted', 'yes')
+        throw new Error('Not supported')
+      },
+    })
+  })
+  await page.goto(pageURL)
+  await page.locator('.sr-options button').first().click()
+  expect(await page.evaluate(() => sessionStorage.getItem('attempted'))).toBeNull()
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await btn(page, 'Next question').click()
+  await page.getByLabel('Your answer').fill('7')
+  await btn(page, 'Check answer').click()
+  await expect(page.locator('.sr-feedback')).toContainText('Answer')
+  expect(await page.evaluate(() => sessionStorage.getItem('attempted'))).toBe('yes')
+  expect((await read(page)).feed.model.count).toBe(2)
+})

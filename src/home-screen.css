@@ -1,0 +1,57 @@
+.home-install, .install-preview, .install-guide li {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+.home-install {
+  width: 100%;
+  margin-bottom: 24px;
+  padding: 13px 16px;
+  text-align: left;
+  background: linear-gradient(110deg, var(--light), var(--surface));
+  border: 1px solid color-mix(in srgb, var(--teal) 24%, var(--line));
+  border-radius: 18px;
+  font-weight: 750;
+}
+.home-install:is(:hover, :focus-visible) { border-color: var(--teal) }
+.home-install img, .install-preview img {
+  background: white;
+  padding: 5px;
+  object-fit: contain;
+  border-radius: 23%;
+  box-shadow: 0 2px 8px #10294321;
+}
+.home-install small, .install-preview p {
+  display: block;
+  margin-top: 2px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--body);
+}
+.home-install > svg { margin-left: auto; color: var(--teal) }
+.install-preview { margin: 22px 0 }
+.install-platform {
+  display: flex;
+  padding: 4px;
+  border-radius: 14px;
+  background: var(--canvas);
+}
+.install-platform button {
+  flex: 1;
+  min-height: 42px;
+  border-radius: 11px;
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--body);
+}
+.install-platform button[aria-pressed=true] { background: var(--teal); color: var(--on-teal) }
+.install-guide ol { margin: 10px 0 0; padding: 0 }
+.install-guide li { padding: 14px 0; line-height: 1.5; overflow-wrap: anywhere }
+.install-guide li + li { border-top: 1px solid var(--line) }
+.install-guide li:last-child { padding-bottom: 0 }
+.install-guide li svg { color: var(--teal); width: 22px }
+@media (max-width: 480px) {
+  .home-install { gap: 10px; padding: 12px }
+  .home-install small { font-size: 13px }
+  .install-guide li { font-size: 15px }
+}

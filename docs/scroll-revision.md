@@ -20,7 +20,7 @@ Swipe down at the top or tap Back to revisit previous questions. Skipped questio
 
 Long questions scroll inside `.sr-viewport`. A wheel gesture scrolls the content before moving between cards. Chevrons appear only at an edge where that swipe is available. Short, fast flicks turn a card. The card follows an edge drag and springs back on cancellation.
 
-Both feeds share the same Liquid Silk background at every difficulty. A correct answer tints the silk green. A wrong attempt tints it red and briefly shakes the card. Reviewing an answer restores its colour without replaying the shake. Reduced motion keeps the card and reflections still.
+Both feeds share the same Liquid Silk background at every difficulty. A correct answer tints the silk green. A wrong attempt tints it red and briefly shakes the card. Reviewing an answer restores its colour without replaying the shake. On browsers with vibration support, a correct answer gives one short tap and a wrong attempt gives two. Skips, solution reveals and history navigation never vibrate. Reduced motion disables vibration and keeps the card and reflections still. The visual indicators work independently of device support.
 
 ## Evidence and recommendations
 

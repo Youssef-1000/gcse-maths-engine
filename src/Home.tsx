@@ -1,3 +1,4 @@
+import { HomeScreen } from './HomeScreen'
 import { ExamCountdown } from './ExamCountdown'
 import type { Study } from './state'
 import { href } from './sections'
@@ -70,6 +71,7 @@ export function Home({ study }: { study: Study }) {
             </a>
           ))}
         </div>
+        <HomeScreen />
         <ExamCountdown study={study} />
         <Modal dialogRef={info} title="How levels work">
           <p>
