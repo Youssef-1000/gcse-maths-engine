@@ -23,8 +23,9 @@ export function useFeedViewport() {
       app.toggleAttribute('data-keyboard', keyboard)
       app.style.height = normalZoom && inset > 1 ? Math.floor(height) + 'px' : ''
       app.style.marginTop = normalZoom && viewport && viewport.offsetTop > 0 ? viewport.offsetTop + 'px' : ''
-      if (!keyboard || !input) return
+      if (!normalZoom || !input) return
 
+      // Also handle a resized desktop window, where there may be no keyboard inset.
       // Scroll just the question, keeping Check and the maths keys with the field.
       const card = input.closest<HTMLElement>('.sr-viewport')!
       const bounds = card.getBoundingClientRect()
