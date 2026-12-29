@@ -35,6 +35,30 @@ main:has(.sr-app) {
 [data-theme='dark'] .sr-silk {
   background: linear-gradient(146deg, #595df566, transparent 28% 70%, #fc466a66), #100d29;
 }
+/* Tint the existing moving silk, retaining the highlights and shadows of each fold. */
+.sr-silk::before,
+.sr-silk::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  opacity: 0;
+  mix-blend-mode: color;
+}
+.sr-silk::before {
+  background: linear-gradient(132deg, #0abf92, #49e98b 40%, #06c983 74%, #6dffd2);
+}
+.sr-silk::after {
+  background: linear-gradient(145deg, #ff8ca2, #ff907b 56%, #fb7094);
+}
+[data-theme='dark'] .sr-silk::after {
+  background: linear-gradient(145deg, #a67990, #ffa292 48%, #bd8195);
+}
+[data-outcome='correct'] .sr-silk::before { opacity: 1 }
+[data-outcome='incorrect'] .sr-silk::after { opacity: .94 }
+@media (prefers-reduced-motion: no-preference) {
+  .sr-silk::before, .sr-silk::after { transition: opacity .3s ease }
+}
 /* Opposing folds share a shape, with the lower one reflected and out of phase. */
 .sr-reflection {
   position: absolute;
@@ -132,7 +156,7 @@ main:has(.sr-app) {
   letter-spacing: -0.055em;
 }
 .sr-bar h1 span {
-  color: var(--teal);
+  color: color-mix(in srgb, var(--teal) 78%, var(--ink));
 }
 .sr-bar .site-home {
   color: var(--ink);
@@ -207,9 +231,12 @@ main:has(.sr-app) {
 }
 @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
   .sr-window {
-    background: color-mix(in srgb, var(--surface) 83%, transparent);
-    -webkit-backdrop-filter: blur(25px);
-    backdrop-filter: blur(25px);
+    background:
+      linear-gradient(135deg, #ffffff12, transparent 35% 75%, #ffffff09),
+      color-mix(in srgb, var(--surface) 70%, transparent);
+    -webkit-backdrop-filter: blur(30px) saturate(125%);
+    backdrop-filter: blur(30px) saturate(125%);
+    box-shadow: inset 0 1px #ffffff85, inset 0 -1px #ffffff26, 0 18px 40px #09083b33;
   }
 }
 .sr-type {
@@ -344,7 +371,6 @@ main:has(.sr-app) {
 }
 .sr-options .sr-wrong {
   border-color: #d77455;
-  animation: srNo 0.28s;
 }
 .sr-options .sr-right b {
   background: var(--teal);
@@ -411,6 +437,9 @@ main:has(.sr-app) {
   animation: srIn 0.24s;
   overflow-wrap: anywhere;
 }
+[data-outcome='incorrect'] .sr-feedback {
+  background: color-mix(in srgb, #ff827e 16%, var(--surface));
+}
 .sr-feedback.sr-correct {
   background: var(--light);
 }
@@ -476,14 +505,6 @@ main:has(.sr-app) {
     transform: scale(1.04);
   }
 }
-@keyframes srNo {
-  30% {
-    transform: translateX(-3px);
-  }
-  70% {
-    transform: translateX(3px);
-  }
-}
 @media (max-width: 420px), (max-height: 770px) {
   .sr-app {
     gap: 9px;
@@ -544,14 +565,15 @@ main:has(.sr-app) {
 .sr-back {
   --enter: -34px;
 }
-.sr-hint {
-  color: var(--ink);
-  background: color-mix(in srgb, var(--surface) 85%, transparent);
-  border-radius: 20px;
-  padding: 4px 12px;
-  font-size: 13px;
-  font-weight: 650;
+.sr-cue .sr-skip {
+  gap: 5px;
+  padding-inline: 16px;
+  border-radius: 24px;
+  background: color-mix(in srgb, var(--surface) 80%, transparent);
+  font-size: 14px;
+  font-weight: 700;
 }
+.sr-cue .sr-skip:is(:hover, :focus-visible) { background: var(--surface) }
 .sr-rate {
   display: flex;
   gap: 10px;
@@ -713,7 +735,7 @@ main:has(.sr-app) {
 @media (max-height: 625px) {
   .sr-frame { padding-block: 1px }
   .sr-label { padding-block: 3px }
-  .sr-cue svg { height: 26px }
+  .sr-cue button:not(.sr-skip) svg { height: 26px }
   .sr-window { padding: 9px 12px; gap: 4px; border-radius: 24px }
   .sr-app .sr-show { min-height: 36px }
   .sr-window h2 { font-size: 18px }
