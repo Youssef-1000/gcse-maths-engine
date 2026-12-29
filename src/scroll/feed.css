@@ -14,6 +14,9 @@ main:has(.sr-app) {
   isolation: isolate;
 }
 .sr-app {
+  --ink: #101114;
+  --body: #3e4046;
+  color: var(--ink);
   width: min(100%, 606px);
   height: 100%;
   margin-inline: auto;
@@ -39,18 +42,19 @@ main:has(.sr-app) {
 [data-theme='dark'] .sr-silk {
   background: linear-gradient(145deg, #344274, #192b4c 44%, #292744 70%, #613752);
 }
+/* Keep the moving silk independent of the monochrome card and controls. */
 [data-theme='dark'] .sr-app {
-  --surface: #293855;
-  --canvas: #1e2c48;
-  --page: #394c6b;
-  --ink: #f8faff;
-  --body: #d8e4f5;
-  --teal: #81f1da;
-  --on-teal: #103733;
-  --light: #214957;
-  --line: #506785;
-  --control: #91a7bf;
-  --card-shadow: inset 0 1px #ffffff24, 0 3px 10px #07102730;
+  --surface: #111113;
+  --canvas: #060608;
+  --page: #101012;
+  --ink: #f7f7fa;
+  --body: #c8c9cf;
+  --teal: #f4f5f8;
+  --on-teal: #080809;
+  --light: #303034;
+  --line: #37373c;
+  --control: #818187;
+  --card-shadow: inset 0 1px #ffffff42, 0 2px 8px #0009;
 }
 /* Tint the existing moving silk, retaining the highlights and shadows of each fold. */
 .sr-silk::before,
@@ -172,11 +176,9 @@ main:has(.sr-app) {
   padding-inline: 6px;
 }
 .sr-bar h1 {
+  margin-right: auto;
   font-size: 23px;
   letter-spacing: -0.055em;
-}
-.sr-bar h1 span {
-  color: color-mix(in srgb, var(--teal) 78%, var(--ink));
 }
 .sr-bar .site-home {
   color: var(--ink);
@@ -184,9 +186,6 @@ main:has(.sr-app) {
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 22px;
-}
-.sr-bar h1 {
-  margin-right: auto;
 }
 .sr-round {
   justify-content: center;
@@ -226,8 +225,16 @@ main:has(.sr-app) {
 }
 .sr-tabs > a[aria-current], .sr-level {
   background: var(--page);
-  color: var(--teal);
+  color: var(--ink);
   box-shadow: var(--card-shadow);
+}
+[data-theme='dark'] .sr-app .sr-tabs {
+  background: #0e0e10ed;
+  border-color: #ffffff1c;
+}
+[data-theme='dark'] :is(.sr-tabs > a[aria-current], .sr-level, .sr-app .sr-show) {
+  background: var(--teal);
+  color: var(--on-teal);
 }
 .sr-window > * { flex-shrink: 0 }
 .sr-window {
@@ -261,12 +268,11 @@ main:has(.sr-app) {
     box-shadow: inset 0 1px #ffffff85, inset 0 -1px #ffffff26, 0 18px 40px #09083b33;
   }
   [data-theme='dark'] .sr-window {
-    background: linear-gradient(140deg, #647ca33d, #23345545 48%, #8b78b52e), #172741b8;
-    backdrop-filter: blur(30px) saturate(108%);
-  }
-  [data-theme='dark'] .sr-options button:enabled {
-    background: linear-gradient(135deg, #ffffff0f, transparent), #30415edd;
-    box-shadow: inset 0 1px #ffffff15;
+    background: linear-gradient(143deg, #252629e0, #111114ed 55%, #151518db);
+    border-color: #ffffff36;
+    -webkit-backdrop-filter: blur(26px) saturate(40%);
+    backdrop-filter: blur(26px) saturate(40%);
+    box-shadow: inset 0 1px #ffffff19, 0 18px 44px #0006;
   }
 }
 .sr-type {
@@ -282,7 +288,7 @@ main:has(.sr-app) {
   border-radius: 38px;
   background: var(--light);
   padding: 7px 10px;
-  color: var(--teal);
+  color: var(--ink);
   font-weight: 820;
   align-self: start;
 }
@@ -365,12 +371,17 @@ main:has(.sr-app) {
   letter-spacing: -0.015em;
   line-height: 1.25;
 }
+[data-theme='dark'] .sr-options button:enabled {
+  background: linear-gradient(140deg, #25262a, #1a1a1d);
+  border-color: #424247;
+  box-shadow: inset 0 1px #ffffff0d;
+}
 .sr-options.sr-wide button {
   min-height: 49px;
   font-size: 16px;
 }
 .sr-options b {
-  color: var(--teal);
+  color: var(--ink);
   background: var(--light);
   border-radius: 50%;
   flex-shrink: 0;
@@ -395,6 +406,11 @@ main:has(.sr-app) {
     background: var(--light);
   }
 }
+/* Preserve green feedback independently of the neutral action buttons. */
+[data-theme='dark'] :is(.sr-options .sr-right, .sr-feedback.sr-correct) {
+  --teal: #81f1da;
+  --light: #123630;
+}
 .sr-options .sr-right {
   background: var(--light);
   color: var(--teal);
@@ -414,7 +430,7 @@ main:has(.sr-app) {
 }
 .sr-app .sr-show {
   align-self: center;
-  color: var(--teal);
+  color: var(--ink);
   background: var(--light);
   border-radius: 30px;
   padding: 6px 19px;
@@ -498,13 +514,13 @@ main:has(.sr-app) {
   font-size: 13px;
 }
 .sr-sheet a {
-  color: var(--teal);
+  color: var(--ink);
   font-weight: 700;
   text-decoration: underline;
 }
 .sr-pick small {
   display: block;
-  color: var(--teal);
+  color: var(--ink);
   margin-top: 3px;
   font-size: 14px;
   font-weight: 650;
@@ -611,6 +627,10 @@ main:has(.sr-app) {
   font-size: 14px;
   font-weight: 700;
 }
+[data-theme='dark'] .sr-cue button {
+  background: #101012ed;
+  box-shadow: inset 0 0 0 1px #ffffff24;
+}
 .sr-cue .sr-skip:is(:hover, :focus-visible) { background: var(--surface) }
 .sr-rate {
   display: flex;
@@ -626,7 +646,7 @@ main:has(.sr-app) {
   font-weight: 720;
 }
 .sr-rate button:first-child {
-  color: var(--teal);
+  color: var(--ink);
   background: var(--light);
 }
 .sr-exact {
@@ -639,7 +659,7 @@ main:has(.sr-app) {
 }
 .sr-flash .sr-maths {
   padding: 30px 12px;
-  color: var(--teal);
+  color: var(--ink);
   background: var(--light);
   animation: srIn 0.24s;
 }
@@ -748,15 +768,17 @@ main:has(.sr-app) {
   font-size: clamp(13px, 4vw, 16px);
   letter-spacing: -.015em;
 }
+[data-theme='dark'] .sr-planlink {
+  background:
+    linear-gradient(var(--surface), var(--surface)) padding-box,
+    linear-gradient(135deg, #75777c, #fff 42%, #44454b 78%, #8c8e90) border-box;
+  box-shadow: 0 0 16px #ffffff24;
+}
 .sr-planlink small {
   display: block;
   margin-top: 2px;
   font-size: 13px;
   font-weight: 650;
-}
-.sr-planlink small,
-.sr-planlink svg {
-  color: var(--teal);
 }
 .sr-planlink svg:last-child {
   margin-left: auto;
@@ -829,8 +851,8 @@ main:has(.sr-app) {
   object-fit: cover;
   border-radius: 11px;
 }
-.sr-choose-level small { display: block; font-size: 14px; color: var(--teal) }
-.sr-choose-level svg { margin-left: auto; color: var(--teal) }
+.sr-choose-level small { display: block; font-size: 14px; color: var(--body) }
+.sr-choose-level svg { margin-left: auto }
 @media (max-height: 725px), (max-width: 360px) {
   .sr-choose-level a { padding: 7px; gap: 8px; font-size: 15px }
 }
@@ -859,7 +881,7 @@ main:has(.sr-app) {
 .sr-level-list small { color: var(--body); font-size: 13px }
 .sr-level-list a:is(:hover, :focus-visible, [aria-current]) {
   background: var(--light);
-  color: var(--teal);
+  color: var(--ink);
 }
 @media (max-width: 480px), (max-height: 420px) {
   .sr-tabs > a svg { display: none }

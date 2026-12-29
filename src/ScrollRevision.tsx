@@ -523,9 +523,7 @@ export function ScrollRevision({ recall, board, level: requested }: { recall: bo
       </div>
       <div class="sr-bar">
         <HomeLink />
-        <h1>
-          Scroll <span>Revision</span>
-        </h1>
+        <h1>Scroll Revision</h1>
         <Reset
           compact
           reset={() => {
