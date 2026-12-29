@@ -14,7 +14,13 @@ Fixed levels share the For You estimate and revision plan. Selecting a feed leav
 
 ## Navigating the feed
 
-The question scrolls inside `.sr-viewport`. Submit an answer or choose “I’m not sure” to reveal the feedback. Then swipe up at the lower edge to advance. Flashcards can also be revealed and self-rated. Swipe down at the top or tap Back to review earlier cards, even with a draft in progress. Chevrons appear only at an edge where that swipe is available. A wheel gesture scrolls a long card before moving between cards. Back, Forward, Current, Page Up and Page Down also work. A new answer to a skipped card counts once. Previously answered cards are read-only. Short, fast flicks also turn a card. The card follows an edge drag and springs back on cancellation unless reduced motion is enabled. Tap the lower double chevron to advance or the upper one to go back. Both feeds share an animated Liquid Silk background at every difficulty. Reduced motion keeps the reflections still.
+On an unanswered card, tap **Skip** or swipe up at the bottom to move on without viewing the solution. A skip advances the question order and leaves the level estimate, answer count and topic evidence unchanged. “I’m not sure” still shows the method and records a retrieval miss. Formula Recall also lets you reveal and rate a flashcard.
+
+Swipe down at the top or tap Back to revisit previous questions. Skipped questions can be answered once. Completed questions are read-only. Text drafts stay in memory while you move between cards in the same feed. Forward and Current return you to later cards. Page Up, Page Down and the mouse wheel also work.
+
+Long questions scroll inside `.sr-viewport`. A wheel gesture scrolls the content before moving between cards. Chevrons appear only at an edge where that swipe is available. Short, fast flicks turn a card. The card follows an edge drag and springs back on cancellation.
+
+Both feeds share the same Liquid Silk background at every difficulty. A correct answer tints the silk green. A wrong attempt tints it red and briefly shakes the card. Reviewing an answer restores its colour without replaying the shake. Reduced motion keeps the card and reflections still.
 
 ## Evidence and recommendations
 

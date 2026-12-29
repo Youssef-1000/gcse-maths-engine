@@ -6,7 +6,7 @@ SpawnPoint Maths is a free, independent GCSE maths revision site and an open-sou
 
 ## First release
 
-- **[Scroll Revision](docs/scroll-revision.md)** at `/scroll-revision/` opens a GCSE question immediately. Swipe up to move on or down to revisit a card. For You adapts across 76 topics. Formula Recall helps students remember facts missing from the reviewed sheets, with separate Foundation and Higher histories. **My plan** suggests topics with prerequisites, Maths Genie practice, Edexcel exam questions and a print / PDF option.
+- **[Scroll Revision](docs/scroll-revision.md)** at `/scroll-revision/` opens a GCSE question immediately. Swipe up or tap **Skip** to move on without revealing the answer or changing your level estimate. Swipe down to revisit a card. For You adapts across 76 topics. Formula Recall helps students remember facts missing from the reviewed sheets, with separate Foundation and Higher histories. **My plan** suggests topics with prerequisites, Maths Genie practice, Edexcel exam questions and a print / PDF option.
 
 - **[Grade 9 Gauntlet](docs/grade-9-gauntlet.md)** at `/gauntlet/` gives everyone the same nine daily non-calculator challenges. Solve each one to unlock its successor, then review worked solutions and revisit the topics you found hard.
 

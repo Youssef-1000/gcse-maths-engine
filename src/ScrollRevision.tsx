@@ -7,7 +7,7 @@ import {
   Check,
   ChevronDown,
   ChevronsDown,
-  Map,
+  Map as MapIcon,
   Lightbulb,
   Share2,
   X,
@@ -361,6 +361,7 @@ export function ScrollRevision({ recall, board, level: requested }: { recall: bo
   const { model, history = [], back = 0 } = session
   const { current, result } = back ? history[history.length - back] : session
   const picking = choosingLevel || (recall && (choose || !book.tier))
+  const outcome = picking || !result?.value ? undefined : result.hit ? 'correct' : 'incorrect'
   const [bad, setBad] = useState(false)
   const [remember, setRemember] = useState(false)
   const start = useRef<{ x: number; y: number; time: number; bottom: boolean; top: boolean } | null>(null)
@@ -368,7 +369,7 @@ export function ScrollRevision({ recall, board, level: requested }: { recall: bo
   const canGoBack = back < history.length
   const [edges, setEdges] = useState({ top: true, bottom: true })
   const next = useRef<HTMLButtonElement>(null)
-  const nextDraw = () => draw(model, track, book.salt, Date.now(), prerequisites,
+  const nextDraw = (state = model) => draw(state, track, book.salt, Date.now(), prerequisites,
     level === undefined ? undefined : levelPool(level))
   const d = current ?? nextDraw()
   const item = bank.find((f) => f.id === d.id)
@@ -381,7 +382,8 @@ export function ScrollRevision({ recall, board, level: requested }: { recall: bo
   const signal = model.seen[recall ? d.id : code]
   const preview = fact?.visual && !remember && !result
   const weak = !recall && signal && needsWork(signal)
-  const id = [book.salt, track, d.id, d.seed, back].join('-')
+  const cardKey = [book.salt, track, d.id, d.seed].join('-')
+  const id = cardKey + '-' + back
   useLayoutEffect(() => {
     const el = panel.current
     if (!el || picking) return
@@ -399,8 +401,15 @@ export function ScrollRevision({ recall, board, level: requested }: { recall: bo
       el.removeEventListener('scroll', update)
     }
   }, [id, picking, !!result, turned, remember, bad])
-  // Keep an in-progress answer when briefly looking back.
-  const draft = useRef<{ seed: number; text: string } | null>(null)
+  // Keep unfinished inputs in memory while navigating the last 100 cards.
+  const drafts = useRef(new Map<string, string>())
+  function rememberDraft() {
+    const text = panel.current?.querySelector('input')?.value
+    drafts.current.delete(cardKey)
+    if (!text) return
+    drafts.current.set(cardKey, text)
+    if (drafts.current.size > 100) drafts.current.delete(drafts.current.keys().next().value!)
+  }
   const flash = fact?.flash
   const fraction = !options && !fact?.accept && !fact?.pieces && !flash && !card.answer.includes('n')
   const clear = () => {
@@ -444,29 +453,34 @@ export function ScrollRevision({ recall, board, level: requested }: { recall: bo
     const hit = verdict === 'correct'
     const updated = observe(model, track, d, hit, Date.now())
     const entry = { current: d, result: { value, hit } }
-    // Older histories can contain unanswered cards. Mark them only once.
+    // A skipped card can be answered later without changing the current question.
     const patch = back
       ? { history: history.map((e, i) => (i === history.length - back ? entry : e)) }
       : entry
     saveSession({ ...session, ...patch, model: updated })
     setBad(false)
+    // Only shake on an actual attempt, never on reveal, reload or history navigation.
+    if (value && !hit && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      panel.current?.animate(
+        [0, -5, 5, -3, 3, 0].map(x => ({ transform: 'translateX(' + x + 'px)' })),
+        { duration: 300, easing: 'ease-out' },
+      )
+    }
     if (back) requestAnimationFrame(showFeedback)
   }
   function move(step: 1 | -1) {
-    if (picking || (step > 0 ? !result : !canGoBack)) return
-    if (!back && step < 0) {
-      const text = panel.current?.querySelector('input')?.value
-      draft.current = text ? { seed: d.seed, text } : null
-    }
-    if (!back && step > 0) draft.current = null
+    if (picking || (step < 0 && !canGoBack)) return
+    rememberDraft()
     direction.current = step
     if (back || step < 0) {
       saveSession({ ...session, back: back - step })
     } else {
+      // Skips advance the scheduler without adding any evidence to the level estimate.
+      const advanced = result ? model : observe(model, track, d, null, Date.now())
       saveSession({
-        model,
+        model: advanced,
         history: [...history.slice(-99), { current: d, result }],
-        current: nextDraw(),
+        current: nextDraw(advanced),
       })
     }
     clear()
@@ -480,6 +494,7 @@ export function ScrollRevision({ recall, board, level: requested }: { recall: bo
   return (
     <div
       class="sr-app"
+      data-outcome={outcome}
       onKeyDown={(e) => {
         if (picking || (e.target as Element).closest('dialog, .sr-level')) return
         if (e.key === 'PageUp' || e.key === 'PageDown') {
@@ -501,7 +516,7 @@ export function ScrollRevision({ recall, board, level: requested }: { recall: bo
           compact
           reset={() => {
             setChoose(false)
-            draft.current = null
+            drafts.current.clear()
             clear()
             reset()
           }}
@@ -537,7 +552,7 @@ export function ScrollRevision({ recall, board, level: requested }: { recall: bo
             x: t.clientX,
             y: t.clientY,
             top: canGoBack && bounds.top,
-            bottom: !!result && bounds.bottom,
+            bottom: bounds.bottom,
           }
         }}
         onTouchMove={(e) => {
@@ -747,7 +762,7 @@ export function ScrollRevision({ recall, board, level: requested }: { recall: bo
                   ) : (
                     <>
                       <Input
-                        initial={!back && draft.current?.seed === d.seed ? draft.current.text : ''}
+                        initial={drafts.current.get(cardKey) ?? ''}
                         card={card}
                         submit={answer}
                         formula={!!fact?.accept}
@@ -814,14 +829,20 @@ export function ScrollRevision({ recall, board, level: requested }: { recall: bo
                 {edges.bottom ? <ChevronsDown size={32} /> : 'Next'}
               </button>
             ) : (
-              <span class="sr-hint">
-                {flash && turned ? 'Rate your recall to continue' : 'Answer to swipe up'}
-              </span>
+              <button
+                class="sr-skip"
+                aria-label="Skip question"
+                title={edges.bottom ? 'Swipe up or tap to skip without an answer' : 'Skip without an answer'}
+                onClick={() => move(1)}
+              >
+                Skip {edges.bottom && <ChevronsDown size={19} aria-hidden="true" />}
+              </button>
             )}
-            {!!back && result && (
+            {!!back && (
               <button
                 class="sr-current"
                 onClick={() => {
+                  rememberDraft()
                   direction.current = 1
                   saveSession({ ...session, back: 0 })
                 }}
@@ -834,7 +855,7 @@ export function ScrollRevision({ recall, board, level: requested }: { recall: bo
       </div>
       {!recall && (
         <a class="sr-planlink" href={href('plan')}>
-          <Map size={23} />
+          <MapIcon size={23} />
           <span>
             Ready to sit down and revise?
             <small>Open my revision plan</small>
