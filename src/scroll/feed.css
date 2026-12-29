@@ -40,7 +40,10 @@ main:has(.sr-app) {
   background: linear-gradient(146deg, #595df555, transparent 28% 70%, #fc466a55), #dee8ff;
 }
 [data-theme='dark'] .sr-silk {
-  background: linear-gradient(145deg, #344274, #192b4c 44%, #292744 70%, #613752);
+  background:
+    radial-gradient(ellipse at 12% 36%, #10183a, transparent 45%),
+    radial-gradient(ellipse at 90% 70%, #240f2c, transparent 46%),
+    #040509;
 }
 /* Keep the moving silk independent of the monochrome card and controls. */
 [data-theme='dark'] .sr-app {
@@ -87,7 +90,6 @@ main:has(.sr-app) {
   opacity: .62;
   filter: hue-rotate(-38deg) blur(6px);
 }
-[data-theme='dark'] .sr-reflection { opacity: .68 }
 .sr-reflection + .sr-reflection {
   rotate: 180deg;
   filter: hue-rotate(65deg) blur(5px);
@@ -107,6 +109,31 @@ main:has(.sr-app) {
   top: 20%;
   rotate: 20deg;
   background: linear-gradient(185deg, #ffc786 3%, #ff657b 6%, #cc33ca 10%, #641add 17%, transparent 25%);
+}
+/* Fade the colour into black on the inside of each curved fold. */
+[data-theme='dark'] .sr-reflection {
+  opacity: .78;
+  filter: blur(5px);
+}
+[data-theme='dark'] .sr-reflection::before,
+[data-theme='dark'] .sr-reflection::after {
+  -webkit-mask-image: var(--fold);
+  mask-image: var(--fold);
+}
+[data-theme='dark'] .sr-reflection::before {
+  inset: 10% -22% -66% -12%;
+  background: linear-gradient(105deg, #14dfed 22%, #2154ff 40%, #8934fa 62%, #ff4488 72%, #ffad42 81%);
+  --fold: radial-gradient(ellipse closest-side, transparent 77%, #0003 84%, #000a 95%, #000 98%, transparent);
+  box-shadow: none;
+}
+[data-theme='dark'] .sr-reflection::after {
+  inset: 13% -5% -32% -26%;
+  background: linear-gradient(90deg, #ff6948 19%, #dc216f 44%, #8034ef 65%, #266fff 76%, #14dfed 90%);
+  --fold: radial-gradient(ellipse closest-side, transparent 69%, #0002 82%, #0008 95%, transparent);
+}
+@media (orientation: landscape) {
+  [data-theme='dark'] .sr-reflection::before { top: 15%; rotate: -9deg }
+  [data-theme='dark'] .sr-reflection::after { top: 17%; rotate: 12deg }
 }
 @media (prefers-reduced-motion: no-preference) {
   .sr-reflection { animation: srDrift 15s ease-in-out infinite alternate }
