@@ -418,15 +418,24 @@ test('keyboard, level help, search and independent study', async ({ page, isMobi
   await expect(page.getByText('Skip to content')).toBeFocused()
   await page.keyboard.press('Enter')
   await page.keyboard.press('Tab')
-  await expect(page.getByRole('link', { name: 'Start Scrolling' })).toBeFocused()
-  await page.keyboard.press('Tab')
-  await expect(page.getByRole('link', { name: 'My plan' })).toBeFocused()
-  await page.keyboard.press('Tab')
-  await expect(page.getByRole('button', { name: 'How levels work' })).toBeFocused()
+  const help = page.getByRole('button', { name: 'How levels work' })
+  await expect(help).toBeFocused()
   await page.keyboard.press('Enter')
   await expect(page.getByRole('dialog')).toBeVisible()
   await page.keyboard.press('Escape')
   await expect(page.getByRole('dialog')).not.toBeVisible()
+  await expect(help).toBeFocused()
+  for (const name of [
+    /^Foundation Grades/,
+    /^Foundation Plus Grades/,
+    /^Higher Grades/,
+    /^Higher Plus Grades/,
+    'Start Scrolling',
+    'My plan',
+  ]) {
+    await page.keyboard.press('Tab')
+    await expect(page.getByRole('link', { name })).toBeFocused()
+  }
   if (isMobile) {
     await page.getByLabel('Menu').click()
     await page.keyboard.press('Tab')
