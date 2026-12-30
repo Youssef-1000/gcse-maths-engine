@@ -113,7 +113,7 @@ export function Visual({ card, hideDiagram, preview }: {
       {card.scatter && <Scatter {...card.scatter} />}
       {card.graph && <Plot graph={card.graph} />}
       {card.diagram && !hideDiagram && <Diagram diagram={card.diagram} preview={preview} />}
-      {card.formula && <div class="sr-maths"><Symbols text={card.formula} /></div>}
+      {!preview && card.formula && <div class="sr-maths"><Symbols text={card.formula} /></div>}
     </>
   )
 }
