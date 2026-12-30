@@ -772,7 +772,7 @@ test('The visual feed previews the next draw and hints are ungraded', async ({ p
   await page.goto(pageURL)
   await expect(page.locator('.sr-viewport .sr-plot')).toHaveAccessibleName(/positive correlation/)
   await expect(page.locator('.sr-viewport .sr-art > button')).toHaveCount(1)
-  for (const [width, height] of [[667, 375], [320, 568]]) {
+  for (const [width, height] of [[720, 340], [640, 360], [667, 375], [320, 568]]) {
     await page.setViewportSize({ width, height })
     await expect(page.locator('.sr-show')).toBeInViewport({ ratio: 0.99 })
   }

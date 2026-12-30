@@ -645,7 +645,10 @@ main:has(.sr-app) {
   .sr-plot { height: 46cqh }
   .sr-content { margin: 0; padding: 5px 10px; gap: 5px }
   .sr-window h2 { font-size: 17px }
-  .sr-options:not(.sr-wide) { grid-template-columns: 1fr 1fr }
+  .sr-options:not(.sr-wide), [data-layout=figure] .sr-options { grid-template-columns: 1fr 1fr; column-gap: 8px }
+  .sr-options:not(.sr-wide) button:nth-child(2), [data-layout=figure] .sr-options button:nth-child(2) {
+    border-top: 1px solid var(--line);
+  }
   .sr-options button { min-height: 36px; padding-block: 3px; font-size: 14px }
   .sr-help button { min-height: 36px }
 }
@@ -689,7 +692,7 @@ main:has(.sr-app) {
 [data-layout=equation] .sr-maths { font-size: clamp(24px, min(8vw, 5.2cqh), 42px); text-wrap: balance }
 .sr-feedback .sr-more { display: inline; font-weight: 740; color: var(--teal); text-decoration: underline }
 .sr-input button.sr-dismiss { display: none }
-@container deck (max-height: 625px) {
+@container deck (max-height: 650px) {
   [data-layout=text] .sr-art { padding-block: 10px 34px; gap: 12px }
   [data-layout=text] #sr-question { font-size: clamp(19px, 6.3vw, 23px) }
   [data-layout=text] .sr-content { gap: 10px; padding-bottom: 6px }
@@ -700,7 +703,8 @@ main:has(.sr-app) {
   [data-layout=text] #sr-question { font-size: 18px }
   [data-layout=figure]:has(.sr-wide) .sr-content { gap: 3px }
   [data-layout=figure]:has(.sr-wide) .sr-type { display: none }
-  .sr-wide button { line-height: 1.14; gap: 8px }
+  .sr-wide button { line-height: 1.15; gap: 8px }
+  [data-layout=figure] .sr-wide button { min-height: 46px }
   .sr-build > div { margin-block: 5px }
   .sr-build button:not(.sr-go) { min-height: 37px; padding: 6px }
   .sr-build p { font-size: 14px; line-height: 1.25 }
