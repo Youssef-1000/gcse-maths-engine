@@ -815,7 +815,7 @@ export function ScrollRevision({ recall, board, level: requested }: { recall: bo
                   onClick={() => move(1)}
                 >
                   <span>Up next <i /> {nextTopic}</span>
-                  <span>{cue}{atBottom && <ChevronsUp size={21} />}</span>
+                  <span class="sr-cue">{cue}{atBottom && <ChevronsUp size={21} />}</span>
                   <span class="sr-hidden">{action}</span>
                 </button>
               </div>
