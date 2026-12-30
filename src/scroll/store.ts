@@ -1,5 +1,4 @@
-import type { Level } from '../../engine/core.ts'
-import { gradeLevel } from '../maths-genie.ts'
+import { gradeLevel, type Level } from '../../engine/core.ts'
 import { storageKey, publishBook } from './sync.ts'
 import { useState, useEffect } from 'preact/hooks'
 import { bank } from '../../engine/scroll/bank.ts'

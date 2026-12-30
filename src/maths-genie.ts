@@ -1,4 +1,5 @@
-import type { Level } from '../engine/index.ts'
+import { gradeLevel, type Level } from '../engine/core.ts'
+export { gradeLevel }
 
 // Public link metadata only. Codes and grade groups follow Maths Genie's GCSE
 // directory. The first two values in each booklet are the exact PDF paths.
@@ -177,9 +178,6 @@ export type GenieTopic = (typeof genieTopics)[number]
 
 export const grades = [1, 2, 3, 4, 5, 6, 7, 8]
 export const gradeLabel = (grade: number) => grade === 8 ? 'Grade 8/9' : 'Grade ' + grade
-export function gradeLevel(grade: number): Level {
-  return grade <= 3 ? 0 : grade <= 5 ? 1 : grade <= 7 ? 2 : 3
-}
 
 // Start at the recommended grades and continue upwards before wrapping.
 // At the top level the next nearest grades are all below the student.

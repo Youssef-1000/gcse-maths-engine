@@ -175,7 +175,7 @@ function drawing(d: DiagramData) {
   }
 }
 
-export function Diagram({ diagram }: { diagram: DiagramData }) {
+export function Diagram({ diagram, preview }: { diagram: DiagramData; preview?: boolean }) {
   const ref = useRef<HTMLDialogElement>(null)
   const { label, height, art } = drawing(diagram)
   const sketch = ['rectangle', 'triangle', 'tangent', 'vector', 'corner', 'circle'].includes(diagram.kind)
@@ -189,6 +189,7 @@ export function Diagram({ diagram }: { diagram: DiagramData }) {
       {sketch && <text x={below ? 250 : 44} y={below ? height - 9 : 15} font-size="12" fill="var(--body)">Not to scale</text>}
     </svg>
   )
+  if (preview) return <div class="g-diagram">{svg(false)}</div>
   return <>
     <div class="g-diagram">
       {svg(false)}

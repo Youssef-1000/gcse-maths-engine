@@ -9,6 +9,10 @@ export const topics = [
 export type Topic = (typeof topics)[number]
 export type Level = 0 | 1 | 2 | 3
 
+export function gradeLevel(grade: number): Level {
+  return grade <= 3 ? 0 : grade <= 5 ? 1 : grade <= 7 ? 2 : 3
+}
+
 export type Question = {
   topic: Topic
   level: Level

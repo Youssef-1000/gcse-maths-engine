@@ -5,7 +5,7 @@
 | Route | Purpose |
 | --- | --- |
 | `/scroll-revision/` | For You opens on a distance–time graph. No level, board or account is required. Share always sends this public URL. |
-| `/scroll-revision/?level=set` | First visit shows all four levels. The middle tab remembers the choice on this browser. Use the arrow beside the level name to change it. |
+| `/scroll-revision/?level=set` | First visit shows all four levels. The feed menu remembers the choice on this browser. Use the arrow beside the level name to change it. |
 | `/scroll-revision/?level=0` through `?level=3` | Set level limits questions by difficulty to Foundation (1–3), Foundation Plus (4–5), Higher (6–7) or Higher Plus (8–9). Each level remembers its current card and history. Select For You to return to adaptive practice. |
 | `/scroll-revision/formula-recall/` | Choose Foundation or Higher. Change tier from the question card. Each has its own review history. |
 | `/scroll-revision/plan/` | Reopen via My plan on the homepage. Browse topic suggestions, explore linked resources and use Print / Save PDF. Saving a file uses the device print dialog. |
@@ -14,19 +14,23 @@ Fixed levels share the For You estimate and revision plan. Selecting a feed leav
 
 ## Navigating the feed
 
-On an unanswered card, tap **Skip** or swipe up at the bottom to move on without viewing the solution. A skip advances the question order and leaves the level estimate, answer count and topic evidence unchanged. “I’m not sure” still shows the method and records a retrieval miss. Formula Recall also lets you reveal and rate a flashcard.
+Use the feed name at the top to switch between For You, your chosen level and Formula Recall. The same menu contains Share and Reset. The map opens the revision plan from practice. The site logo links home.
 
-Swipe down at the top or tap Back to revisit previous questions. Skipped questions can be answered once. Completed questions are read-only. Text drafts stay in memory while you move between cards in the same feed. Forward and Current return you to later cards. Page Up, Page Down and the mouse wheel also work.
+Tap the **book** on the Liquid Silk background to explore the current topic. The teaching note is available immediately. The topic guide, practice questions or lesson and related skills load on demand. These links open in another tab so the draft stays in place. **Get a hint** shows the teaching note without marking an attempt.
 
-Long questions scroll inside `.sr-viewport`. A wheel gesture scrolls the content before moving between cards. Chevrons appear only at an edge where that swipe is available. Short, fast flicks turn a card. The card follows an edge drag and springs back on cancellation.
+<img src="screenshots/visual-feed.png" width="280" alt="Full-screen distance–time graph with a book button and a preview of the next question"> <img src="screenshots/visual-explore.png" width="280" alt="Explore panel with the graph guide, practice questions and related skills">
 
-The card adapts to the space left by the header, navigation and plan link. On short landscape screens the graph, diagram or expression sits beside the answer controls. While a phone keyboard is open, the feed makes space by hiding the tabs and plan link. The answer and maths keys follow the visible area. Pinch zoom stays under browser control.
+Tap **Up next** or swipe up at the bottom to skip without viewing the solution. The preview uses the question that a skip would bring up. An answer can change that prediction. Skipping advances the question order and leaves the level estimate, answer count and topic evidence unchanged. **Show answer** shows the method and records a retrieval miss. Formula Recall also lets you reveal and rate a flashcard.
+
+Swipe down at the top or tap Back to revisit previous questions. Skipped questions can be answered once. Completed questions are read-only. Text drafts stay in memory while you move between questions in the same feed. Current returns you to the latest question. Page Up, Page Down and the mouse wheel also work.
+
+Long questions scroll inside `.sr-viewport`. A wheel gesture scrolls the content before moving between questions. The preview shows a swipe cue only at the bottom. On short landscape screens the graph, diagram or expression sits beside the answer controls. When the phone keyboard opens, the feed hides the mode menu, plan link and preview to make room for the answer and maths keys. Pinch zoom stays under browser control.
 
 Both feeds share the same Liquid Silk background at every difficulty. A correct answer tints the silk green. A wrong attempt tints it red and briefly shakes the card. Reviewing an answer restores its colour without replaying the shake. On browsers with vibration support, a correct answer gives one short tap and a wrong attempt gives two. Skips, solution reveals and history navigation never vibrate. Reduced motion disables vibration and keeps the card and reflections still. The visual indicators work independently of device support.
 
 ## Evidence and recommendations
 
-`engine/scroll/model.ts` makes decisions locally. Find the question by stable ID and seed. “I’m not sure” shows the method and records a miss. Invalid input can be corrected. A multiple-choice success carries 0.55 of the weight of typed success. Do not interpret a single answer as mastery.
+`engine/scroll/model.ts` makes decisions locally. Find the question by stable ID and seed. **Show answer** shows the method and records a miss. Invalid input can be corrected. A multiple-choice success carries 0.55 of the weight of typed success. Do not interpret a single answer as mastery.
 
 - A bounded Elo-style update uses the residual between observed and expected success. Expectation is logistic with a scale of 3.25 difficulty steps. Gains decrease with accumulated evidence. Six separate strand ratings borrow from the global rating while evidence is sparse.
 - Per-topic weighted successes and attempts decay by 0.89 on each observation. Mastery starts with one success and one miss as a prior. Confidence increases with effective sample size. Two recent misses can flag a priority. Repeated success, sufficient weight and smoothed mastery over 0.64 are needed for a strength.

@@ -13,6 +13,7 @@ export type Card = {
   options?: string[]
   feedback?: Record<string, string>
   diagram?: DiagramData
+  scatter?: { x: string; y: string }
   graph?: { rise: number; run: number; flat: boolean }
   accept?: (value: string) => 'invalid' | 'correct' | 'wrong'
 }
@@ -355,7 +356,7 @@ export const bank: Item[] = [
     const [x, y] = p(0, 1)
       ? ['time spent revising', 'test score']
       : ['hours of sunshine', 'ice cream sales']
-    return choice(
+    const card = choice(
       'A scatter graph of ' +
         x +
         ' against ' +
@@ -369,6 +370,7 @@ export const bank: Item[] = [
       ],
       'Correlation describes a tendency. It cannot establish cause or a constant ratio.',
     )
+    return { ...card, scatter: { x, y } }
   }),
   item('median', '2.14', 3, error, (p) => {
     const a = p(3, 18)
