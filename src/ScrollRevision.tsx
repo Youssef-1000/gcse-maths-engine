@@ -10,6 +10,7 @@ import {
   ArrowLeft,
   Map as MapIcon,
   Lightbulb,
+  KeyboardOff,
   Share2,
   X,
   Layers,
@@ -163,10 +164,15 @@ function Input({
 }: {
   initial: string
   card: Card
-  submit: (v: string) => void
+  submit: (v: string) => boolean
   formula: boolean
 }) {
   const [value, set] = useState(initial)
+  const [invalid, setInvalid] = useState(false)
+  function change(text: string) {
+    setInvalid(false)
+    set(text)
+  }
   const input = useRef<HTMLInputElement>(null)
   const keys = formula ? ['π', '²', '³', '/', '×'] : ['−', '/', '.']
   return (
@@ -174,12 +180,17 @@ function Input({
       class="sr-input"
       onSubmit={(e) => {
         e.preventDefault()
-        if (value.trim()) submit(value)
+        if (value.trim() && !submit(value)) {
+          setInvalid(true)
+          input.current?.focus({ preventScroll: true })
+        }
       }}
     >
       <div>
         <input
           aria-label="Your answer"
+          aria-invalid={invalid}
+          aria-describedby={invalid ? 'sr-error' : undefined}
           autoComplete="off"
           autoCapitalize="none"
           spellcheck={false}
@@ -189,10 +200,10 @@ function Input({
           maxLength={72}
           value={value}
           inputMode={formula || card.answer.includes('n') ? 'text' : 'decimal'}
-          onInput={(e) => set(e.currentTarget.value)}
+          onInput={(e) => change(e.currentTarget.value)}
         />
         {card.unit && <b>{card.unit}</b>}
-        <button aria-label="Check answer" disabled={!value.trim()} class="sr-go">
+        <button onPointerDown={(e) => e.preventDefault()} aria-label="Check answer" disabled={!value.trim()} class="sr-go">
           <Check size={17} />
           Check
         </button>
@@ -202,7 +213,7 @@ function Input({
           <button
             key={k}
             type="button"
-            onMouseDown={(e) => e.preventDefault()}
+            onPointerDown={(e) => e.preventDefault()}
             onClick={() => {
               const el = input.current!
               el.setRangeText(
@@ -211,17 +222,28 @@ function Input({
                 el.selectionEnd ?? value.length,
                 'end',
               )
-              set(el.value)
+              change(el.value)
               el.focus()
             }}
           >
             {k}
           </button>
         ))}
+        <button type="button" class="sr-dismiss" aria-label="Hide keyboard"
+          onClick={() => input.current?.blur()}>
+          <KeyboardOff size={19} />
+        </button>
         {!formula && !card.answer.includes('n') && (
           <p class="sr-exact">Fractions don’t need simplifying.</p>
         )}
       </div>
+      {invalid && (
+        <p id="sr-error" role="alert">
+          {formula || card.answer.includes('n')
+            ? 'Check the letters and symbols in your expression.'
+            : 'Use a number or a fraction such as 3/4.'}
+        </p>
+      )}
     </form>
   )
 }
@@ -317,7 +339,6 @@ export function ScrollRevision({ recall, board, level: requested }: { recall: bo
   const { current, result } = back ? history[history.length - back] : session
   const picking = choosingLevel || (recall && (choose || !book.tier))
   const outcome = picking || !result?.value ? undefined : result.hit ? 'correct' : 'incorrect'
-  const [bad, setBad] = useState(false)
   const [remember, setRemember] = useState(false)
   const start = useRef<{
     x: number; y: number; time: number
@@ -347,6 +368,27 @@ export function ScrollRevision({ recall, board, level: requested }: { recall: bo
   const options = fact?.options ? scramble(fact.options, random(d.seed)) : card.options
   const signal = model.seen[recall ? d.id : code]
   const preview = fact?.visual && !remember && !result
+  const flash = fact?.flash
+  const hideDiagram = !!fact?.visual && !preview && !result
+  const textOnly = !card.graph && !card.scatter && !card.formula && (!card.diagram || hideDiagram)
+  const prompt = (
+    <>
+      <div class="sr-type">
+        <span class="sr-label">{flash ? 'From memory' : recall ? 'Recall' : area(code)}</span>
+        {recall ? (
+          <button onClick={() => setChoose(true)}>
+            {track} <ChevronDown size={16} />
+          </button>
+        ) : (
+          <span>{item!.kind}</span>
+        )}
+      </div>
+      <h2 id="sr-question">
+        {card.prompt.split(/(?<=\. )(?=[^.!?]+\?$)/).map((part, i) =>
+          i ? <strong key={i}>{part}</strong> : part)}
+      </h2>
+    </>
+  )
   const weak = !recall && signal && needsWork(signal)
   const cardKey = [book.salt, track, d.id, d.seed].join('-')
   const id = cardKey + '-' + back
@@ -369,7 +411,7 @@ export function ScrollRevision({ recall, board, level: requested }: { recall: bo
       observer.disconnect()
       el.removeEventListener('scroll', update)
     }
-  }, [id, picking, !!result, turned, remember, bad])
+  }, [id, picking, !!result, turned, remember])
   // Keep unfinished inputs in memory while navigating the last 100 cards.
   const drafts = useRef(new Map<string, string>())
   function rememberDraft() {
@@ -379,9 +421,7 @@ export function ScrollRevision({ recall, board, level: requested }: { recall: bo
     drafts.current.set(cardKey, text)
     if (drafts.current.size > 100) drafts.current.delete(drafts.current.keys().next().value!)
   }
-  const flash = fact?.flash
   const clear = () => {
-    setBad(false)
     setRemember(false)
     setTurned(false)
     setHint(false)
@@ -410,7 +450,7 @@ export function ScrollRevision({ recall, board, level: requested }: { recall: bo
     view.scrollTop += feedback.getBoundingClientRect().top - view.getBoundingClientRect().top - 8
   }
   function answer(value: string) {
-    if (result || picking) return
+    if (result || picking) return false
     const verdict = !value
       ? 'wrong'
       : fact?.pieces || flash
@@ -418,10 +458,7 @@ export function ScrollRevision({ recall, board, level: requested }: { recall: bo
           ? 'correct'
           : 'wrong'
         : check(card, value)
-    if (verdict === 'invalid') {
-      setBad(true)
-      return
-    }
+    if (verdict === 'invalid') return false
     const hit = verdict === 'correct'
     const updated = observe(model, track, d, hit, Date.now())
     const entry = { current: d, result: { value, hit } }
@@ -430,7 +467,6 @@ export function ScrollRevision({ recall, board, level: requested }: { recall: bo
       ? { history: history.map((e, i) => (i === history.length - back ? entry : e)) }
       : entry
     saveSession({ ...session, ...patch, model: updated })
-    setBad(false)
     // Trigger once on submission, never on a reveal, skip or replay.
     if (value && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       try {
@@ -444,9 +480,10 @@ export function ScrollRevision({ recall, board, level: requested }: { recall: bo
       )
     }
     if (back) requestAnimationFrame(showFeedback)
+    return true
   }
   function move(step: 1 | -1) {
-    if (picking || (step < 0 && !canGoBack)) return
+    if (viewport.current?.hasAttribute('data-keyboard') || picking || (step < 0 && !canGoBack)) return
     rememberDraft()
     const deck = page.current!.parentElement!
     if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -524,7 +561,8 @@ export function ScrollRevision({ recall, board, level: requested }: { recall: bo
           const t = e.touches[0],
             el = panel.current!
           releaseDrag()
-          if (picking || e.touches.length !== 1 || (e.target as Element).closest('input,dialog,[draggable=true]')) return
+          if (picking || viewport.current?.hasAttribute('data-keyboard')) return
+          if (e.touches.length !== 1 || (e.target as Element).closest('input,dialog,[draggable=true]')) return
           const bounds = cardEdges(el)
           start.current = {
             time: e.timeStamp,
@@ -614,7 +652,6 @@ export function ScrollRevision({ recall, board, level: requested }: { recall: bo
                     save({ ...book, tier: t })
                     setChoose(false)
                     setRemember(false)
-                    setBad(false)
                   }}
                 >
                   <span>
@@ -639,28 +676,17 @@ export function ScrollRevision({ recall, board, level: requested }: { recall: bo
                 ref={panel}
                 tabIndex={-1}
                 class="sr-window sr-viewport"
+                data-layout={textOnly ? 'text' : card.formula ? 'equation' : 'figure'}
                 key={id}
                 aria-labelledby="sr-question"
               >
                 <div class="sr-art">
-                  <Visual card={card} hideDiagram={!!fact?.visual && !preview && !result} />
+                  <Visual card={card} hideDiagram={hideDiagram} />
+                  {textOnly && prompt}
                   <Explore code={code} />
                 </div>
                 <div class="sr-content">
-                  <div class="sr-type">
-                    <span class="sr-label">{flash ? 'From memory' : recall ? 'Recall' : area(code)}</span>
-                    {recall ? (
-                      <button onClick={() => setChoose(true)}>
-                        {track} <ChevronDown size={16} />
-                      </button>
-                    ) : (
-                      <span>{item!.kind}</span>
-                    )}
-                  </div>
-                  <h2 id="sr-question">
-                    {card.prompt.split(/(?<=\. )(?=[^.!?]+\?$)/).map((part, i) =>
-                      i ? <strong key={i}>{part}</strong> : part)}
-                  </h2>
+                  {!textOnly && prompt}
                   {card.note && !result && <p class="sr-note">{card.note}</p>}
                   {flash ? (
                     !result && (
@@ -736,13 +762,6 @@ export function ScrollRevision({ recall, board, level: requested }: { recall: bo
                       </>
                     ))
                   )}
-                  {bad && (
-                    <p role="alert">
-                      {fact?.accept || card.answer.includes('n')
-                        ? 'Check the letters and symbols in your expression.'
-                        : 'Use a number or a fraction such as 3/4.'}
-                    </p>
-                  )}
                   {result ? (
                     <div class={'sr-feedback' + (result.hit ? ' sr-correct' : '')} role="status">
                       <strong>
@@ -762,9 +781,9 @@ export function ScrollRevision({ recall, board, level: requested }: { recall: bo
                       )}
                       <p>{card.feedback?.[result.value] ?? card.reason}</p>
                       {weak && !result.hit && (
-                        <p>
-                          This topic is in your revision plan. Tap the book to explore it now.
-                        </p>
+                        <div class="sr-resume">
+                          This topic is in your revision plan. <Explore code={code} inline />
+                        </div>
                       )}
                       {fact && <Sheet board={board} tier={track} />}
                     </div>

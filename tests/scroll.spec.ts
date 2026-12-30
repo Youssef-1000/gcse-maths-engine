@@ -462,6 +462,76 @@ test('The graph, choices and reveal control fit when browser bars or rotation ch
   }
 })
 
+// Simulate browsers that pan and resize the visual viewport independently of the document.
+async function keyboard(page: Page, height: number, offsetTop = 0) {
+  await page.evaluate(([h, y]) => {
+    const viewport = window.visualViewport!
+    Object.defineProperties(viewport, {
+      height: { value: h, configurable: true },
+      offsetTop: { value: y, configurable: true },
+    })
+    viewport.dispatchEvent(new Event('resize'))
+    viewport.dispatchEvent(new Event('scroll'))
+  }, [height, offsetTop])
+}
+
+async function expectReadable(page: Page) {
+  await expect.poll(() => page.locator('.sr-viewport').evaluate(card => {
+    const { offsetTop, height } = window.visualViewport!
+    const form = card.querySelector('.sr-input')!.getBoundingClientRect()
+    const parts = card.querySelectorAll('#sr-question, .g-diagram, .sr-maths')
+    return form.bottom <= offsetTop + height + 1 && form.top >= offsetTop &&
+      Array.from(parts).every(el => {
+        const box = el.getBoundingClientRect()
+        return box.height > 0 && box.top >= offsetTop && box.bottom <= form.top + 1
+      })
+  })).toBe(true)
+}
+
+test('Text questions use the artwork space and dismissing the keyboard keeps the draft', async ({ page }) => {
+  const b = book()
+  b.feed.current = { id: 'g4-bus-times', seed: 42 }
+  await seed(page, b)
+  await page.setViewportSize({ width: 320, height: 568 })
+  await page.goto(pageURL)
+  const field = page.getByLabel('Your answer')
+  await expect(page.locator('.sr-art #sr-question')).toBeInViewport({ ratio: 1 })
+  await expect(page.locator('.sr-show')).toBeInViewport({ ratio: 1 })
+  await field.fill('12')
+  await keyboard(page, 251, 100)
+  await expectReadable(page)
+  await field.press('PageDown')
+  await btn(page, 'Hide keyboard').click()
+  await expect(field).not.toBeFocused()
+  await keyboard(page, 568)
+  await expect(page.locator('.sr-planlink')).toBeVisible()
+  await expect(field).toHaveValue('12')
+  await expect(page.locator('#sr-question')).toBeInViewport({ ratio: 1 })
+  expect((await read(page)).feed.model.turn).toBe(0)
+})
+
+test('Rotating with an open keyboard keeps the table, prompt and validation visible', async ({ page }) => {
+  const b = book()
+  b.feed.current = { id: 'g3-clubs', seed: 45 }
+  await seed(page, b)
+  await page.setViewportSize({ width: 667, height: 375 })
+  await page.goto(pageURL)
+  const field = page.getByLabel('Your answer')
+  await field.fill('1/0')
+  await keyboard(page, 170)
+  await expectReadable(page)
+  await page.setViewportSize({ width: 320, height: 568 })
+  await keyboard(page, 251)
+  await field.press('Enter')
+  await expect(page.getByRole('alert')).toBeVisible()
+  await expectReadable(page)
+  await field.fill('10')
+  await expect(page.getByRole('alert')).toHaveCount(0)
+  await btn(page, 'Check answer').click()
+  await keyboard(page, 568)
+  await expect(page.locator('.sr-correct strong')).toBeInViewport({ ratio: 1 })
+})
+
 test('A panning software keyboard keeps the maths keys and Check visible without losing the draft', async ({ page }) => {
   const b = book()
   b.feed.current = { id: 'g5-trig', seed: 42 }
@@ -473,35 +543,21 @@ test('A panning software keyboard keeps the maths keys and Check visible without
   await page.evaluate(() => document.fonts.ready)
   await expect(page.locator('.sr-show')).toBeInViewport({ ratio: 0.99 })
   await field.fill('2')
-  // iOS can move and resize the visual viewport without resizing the document.
-  const keyboard = (height: number, offsetTop: number) => page.evaluate(([h, y]) => {
-    const viewport = window.visualViewport!
-    Object.defineProperties(viewport, {
-      height: { value: h, configurable: true },
-      offsetTop: { value: y, configurable: true },
-    })
-    viewport.dispatchEvent(new Event('resize'))
-    viewport.dispatchEvent(new Event('scroll'))
-  }, [height, offsetTop])
   for (const [height, offset] of [[335, 64], [260, 120]]) {
-    await keyboard(height, offset)
+    await keyboard(page, height, offset)
     await expect(page.locator('.sr-planlink')).toBeHidden()
-    await expect.poll(() => page.locator('.sr-input').evaluate((form, [h, y]) => {
-      const card = form.closest('.sr-viewport')!.getBoundingClientRect()
-      const box = form.getBoundingClientRect()
-      return box.top >= Math.max(y, card.top) && box.bottom <= Math.min(y + h, card.bottom)
-    }, [height, offset])).toBe(true)
+    await expectReadable(page)
   }
   await btn(page, '.').click()
   await expect(field).toHaveValue('2.')
-  await keyboard(640, 0)
+  await keyboard(page, 640, 0)
   await expect(page.locator('.sr-planlink')).toBeInViewport({ ratio: 0.99 })
   await expect(field).toHaveValue('2.')
   await field.fill('26')
-  await keyboard(300, 80)
+  await keyboard(page, 300, 80)
   await expect(page.locator('.sr-tabs')).toBeHidden()
   await btn(page, 'Check answer').click()
-  await keyboard(640, 0)
+  await keyboard(page, 640, 0)
   await expect(page.locator('.sr-feedback strong')).toBeInViewport({ ratio: 0.99 })
   await expect(page.locator('.sr-tabs')).toBeVisible()
   expect((await read(page)).feed.model.count).toBe(1)
@@ -518,6 +574,9 @@ test('Formula Recall remains usable when the keyboard resizes the whole browser'
   await field.fill('bh')
   await page.setViewportSize({ width: 320, height: 312 })
   await expect(page.locator('.sr-input')).toBeInViewport({ ratio: 0.99 })
+  await expectReadable(page)
+  await expect(btn(page, 'Hide keyboard')).toBeVisible()
+  expect(await page.locator('.sr-input > div + div').evaluate(el => el.clientHeight)).toBeLessThan(50)
   await btn(page, '/').click()
   await field.press('2')
   await expect(field).toHaveValue('bh/2')
@@ -713,6 +772,10 @@ test('The visual feed previews the next draw and hints are ungraded', async ({ p
   await page.goto(pageURL)
   await expect(page.locator('.sr-viewport .sr-plot')).toHaveAccessibleName(/positive correlation/)
   await expect(page.locator('.sr-viewport .sr-art > button')).toHaveCount(1)
+  for (const [width, height] of [[667, 375], [320, 568]]) {
+    await page.setViewportSize({ width, height })
+    await expect(page.locator('.sr-show')).toBeInViewport({ ratio: 0.99 })
+  }
   await btn(page, 'Get a hint').click()
   await expect(page.locator('.sr-hint')).toBeInViewport()
   await btn(page, 'Hide hint').click()
