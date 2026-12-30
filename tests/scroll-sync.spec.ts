@@ -48,6 +48,7 @@ test('Scroll Revision syncs practice across tabs, respects fixed levels and resu
   await page.reload()
   await expect(picker).toHaveValue('auto')
   await other.goto('./scroll-revision/')
+  await other.locator('.sr-mode').click()
   await other.getByRole('button', { name: 'Reset Scroll Revision' }).click()
   await other.getByRole('button', { name: 'Reset and start fresh' }).click()
   await expect(picker).toHaveValue('0')
@@ -56,7 +57,7 @@ test('Scroll Revision syncs practice across tabs, respects fixed levels and resu
 test('Scroll Revision follows a drag, cancels cleanly and accepts a short flick', async ({ page }) => {
   await page.route('https://www.googletagmanager.com/**', (route) => route.abort())
   await page.goto('./scroll-revision/')
-  const card = page.locator('.sr-window')
+  const card = page.locator('.sr-page')
   await expect(card).toBeVisible()
   await page.locator('.sr-show').click()
   await expect(page.locator('.sr-feedback')).toBeVisible()
@@ -71,8 +72,8 @@ test('Scroll Revision follows a drag, cancels cleanly and accepts a short flick'
     const drag = (el as HTMLElement).style.translate
     const rect = el.getBoundingClientRect()
     const deck = el.closest('.sr-deck')!.getBoundingClientRect()
-    const contained = rect.top >= deck.top && rect.bottom <= deck.bottom &&
-      getComputedStyle(el.parentElement!).overflow === 'visible'
+    const contained = rect.top < deck.top && rect.bottom < deck.bottom &&
+      getComputedStyle(el.parentElement!).overflow === 'clip'
     send('touchcancel', 120, 360)
     const released = (el as HTMLElement).style.translate
     send('touchstart', 120, 400)
@@ -115,6 +116,7 @@ test('Scroll Revision applies a new estimate in the same tab and keeps a home ch
   await expect(page.locator('.welcome strong')).toContainText('Higher ·')
   await picker.selectOption('1')
   await page.goto('./scroll-revision/')
+  await page.locator('.sr-mode').click()
   await page.getByRole('button', { name: 'Reset Scroll Revision' }).click()
   await page.getByRole('button', { name: 'Reset and start fresh' }).click()
   await page.goto('./dashboard/')
