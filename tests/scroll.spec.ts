@@ -385,6 +385,40 @@ test('Scroll Revision skips without showing solutions or changing the level', as
   expect(resumed.history![0].result?.hit).toBe(true)
 })
 
+test('Answer colours stay on the current question and leave the preview neutral', async ({ page }) => {
+  const tints = (selector: string) => page.locator(selector + ' .sr-silk').evaluate(el =>
+    ['::before', '::after'].map(layer => Number(getComputedStyle(el, layer).opacity)))
+  for (const correct of [true, false]) {
+    await seed(page, book())
+    await page.goto(pageURL)
+    const choices = page.locator('.sr-options button')
+    await (correct ? choices.first() : choices.last()).click()
+    await expect.poll(() => tints('.sr-viewport')).toEqual(correct ? [1, 0] : [0, 0.94])
+    expect(await tints('.sr-preview')).toEqual([0, 0])
+    await expect(page.locator('.sr-cue svg')).toHaveCSS('animation-name', 'none')
+    await btn(page, 'Next question').click()
+    await expect(btn(page, 'Skip question')).toBeVisible()
+    expect(await tints('.sr-viewport')).toEqual([0, 0])
+  }
+})
+
+test('The swipe arrow gives a brief delayed hint only after feedback', async ({ page }) => {
+  await seed(page, book())
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto(pageURL)
+  const arrow = page.locator('.sr-cue svg')
+  await expect(arrow).toHaveCSS('animation-name', 'none')
+  await page.locator('.sr-options button').first().click()
+  await expect(arrow).toHaveCSS('animation-name', 'srNudgeUp')
+  await expect(arrow).toHaveCSS('animation-iteration-count', '2')
+  await expect(arrow).toHaveCSS('animation-delay', '1.5s')
+  await btn(page, 'Next question').click()
+  await expect(btn(page, 'Skip question')).toBeVisible()
+  await expect(arrow).toHaveCSS('animation-name', 'none')
+  await page.locator('.sr-show').click()
+  await expect(arrow).toHaveCSS('animation-name', 'srNudgeUp')
+})
+
 test('Scroll Revision distinguishes a wrong attempt from revealing a solution', async ({ page }) => {
   await seed(page, book())
   await page.goto(pageURL)
