@@ -94,7 +94,7 @@ test('first revision plan invites practice and shows recommendations after an an
   await expect(page.getByRole('button', { name: 'Reset Scroll Revision' })).toHaveCount(0)
   await start.click()
   const tabs = page.locator('.sr-tabs')
-  await expect(tabs.getByRole('button', { name: 'For You' })).toHaveAttribute('aria-expanded', 'false')
+  await expect(tabs.getByRole('link', { name: 'For You' })).toHaveAttribute('aria-current', 'page')
   await page.locator('.sr-show').click()
   await page.locator('.sr-planlink').click()
   await expect(page.locator('.rp-list article').first()).toBeVisible()
