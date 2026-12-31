@@ -176,8 +176,11 @@ function Input({
                 el.selectionEnd ?? value.length,
                 'end',
               )
-              change(el.value)
-              el.focus()
+              el.focus({ preventScroll: true })
+              // Run the same validation and viewport checks as native typing.
+              el.dispatchEvent(new Event('input', { bubbles: true }))
+              // setRangeText does not reliably reveal the new caret on mobile.
+              if (el.selectionEnd === el.value.length) el.scrollLeft = el.scrollWidth
             }}
           >
             {k}
