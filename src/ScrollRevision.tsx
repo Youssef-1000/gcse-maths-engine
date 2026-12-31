@@ -499,7 +499,7 @@ export function ScrollRevision({ recall, board, level: requested }: { recall: bo
             saveSession({ ...session, back: 0 })
           }}>Current</button>
         )}
-        <div class="sr-tabs" onClick={e => {
+        <div class="sr-tabs" data-level={level !== undefined || book.selectedLevel !== undefined ? '' : undefined} onClick={e => {
           // Tapping the active feed shouldn't reload it and discard a draft.
           if ((e.target as Element).closest('a[aria-current]') && !e.ctrlKey && !e.metaKey) e.preventDefault()
         }}>
