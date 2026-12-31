@@ -239,8 +239,8 @@ main:has(.sr-app) {
   font-weight: 700;
   color: var(--teal);
 }
-@media (max-width: 420px) {
-  .sr-current + .sr-tabs { font-size: clamp(11px, 3.3vw, 13px); margin-inline: 0 }
+@media (max-width: 480px) {
+  .sr-current + .sr-tabs { font-size: clamp(11px, 3.3vw, 14px); margin-inline: 0 }
   .sr-current + .sr-tabs > * { padding-inline: 2px }
 }
 @media (max-width: 355px) {

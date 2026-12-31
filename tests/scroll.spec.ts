@@ -677,7 +677,7 @@ test('The feed toolbar fits one row and adds Current beside Home only in history
   await expect(controls).toHaveCount(8)
   await expect(controls.nth(1)).toHaveAccessibleName('Current')
   await page.evaluate(() => document.fonts.ready)
-  for (const width of [320, 360, 375, 390, 430, 610]) {
+  for (const width of [320, 360, 375, 390, 430, 480, 481, 610]) {
     await page.setViewportSize({ width, height: 740 })
     expect(await bar.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
     const rects = await controls.evaluateAll(items => items.map(el => el.getBoundingClientRect()))
