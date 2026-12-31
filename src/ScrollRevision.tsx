@@ -3,18 +3,14 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/ho
 import {
   ArrowRight,
   ArrowUpRight,
-  BookOpen,
   Check,
   ChevronDown,
   Eye,
-  ArrowLeft,
+  House,
   Map as MapIcon,
   Lightbulb,
   KeyboardOff,
-  Share2,
   X,
-  Layers,
-  ChartNoAxesCombined,
   ChevronsUp,
   GripVertical,
 } from 'lucide-preact'
@@ -24,55 +20,13 @@ import { check, scramble, type Card } from '../engine/scroll/bank'
 import { draw, observe, needsWork, area, type Track } from '../engine/scroll/model'
 import { useBook, levelPool, type Session } from './scroll/store'
 import { prerequisites } from './prerequisites'
-import { href, site } from './sections'
+import { href } from './sections'
 import type { ExamBoard } from './timetables'
 import { question, Visual } from './scroll/Visual'
-import { CopyLink } from './CopyLink'
-import { Modal } from './Modal'
-import mark from './assets/mark.svg'
 import { Explore } from './scroll/Explore'
 import { ThemeButton } from './SiteControls'
 import { useFeedViewport } from './scroll/viewport'
 import './scroll/feed.css'
-
-function Invite() {
-  const ref = useRef<HTMLDialogElement>(null)
-  async function share() {
-    if (navigator.share)
-      try {
-        await navigator.share({
-          title: 'Scroll Revision',
-          text: 'Try a few GCSE maths questions with me on SpawnPoint Maths.',
-          url: site + 'scroll-revision/',
-        })
-        return
-      } catch (e) {
-        if (e instanceof Error && e.name === 'AbortError') return
-      }
-    if (!ref.current?.open) ref.current?.showModal()
-  }
-  return (
-    <>
-      <button
-        class="sr-round"
-        onClick={() => ref.current?.showModal()}
-        aria-label="Share Scroll Revision"
-      >
-        <Share2 size={19} /> Share Scroll Revision
-      </button>
-      <Modal title="Invite a friend" dialogRef={ref}>
-        <p>Share For You. Your answers and revision plan stay on this device.</p>
-        {typeof navigator.share === 'function' && (
-          <button class="sr-go" onClick={share}>
-            <Share2 size={18} />
-            Share invitation
-          </button>
-        )}
-        <CopyLink path="scroll-revision/" />
-      </Modal>
-    </>
-  )
-}
 
 function Sheet({ board, tier }: { board: ExamBoard; tier: string }) {
   const aqa = board === 'aqa'
@@ -256,10 +210,7 @@ function cardEdges(el: HTMLElement) {
 
 const levelHref = (level?: number) => href('scroll') + '?level=' + (level ?? 'set')
 
-function FeedMenu({ level, recall, selected, choosing, reset }: {
-  level?: Level; recall: boolean; selected?: Level; choosing: boolean; reset: () => void
-}) {
-  const label = recall ? 'Formula Recall' : choosing ? 'Set level' : level === undefined ? 'For You' : levels[level].name
+function LevelMenu({ level }: { level: Level }) {
   const [open, setOpen] = useState(false)
   const root = useRef<HTMLDivElement>(null)
   const button = useRef<HTMLButtonElement>(null)
@@ -276,41 +227,25 @@ function FeedMenu({ level, recall, selected, choosing, reset }: {
     }
   }, [open])
   return (
-    <div class="sr-tabs" ref={root} onKeyDown={e => {
-      if (open && e.key === 'Escape' && !(e.target as Element).closest('dialog')) {
+    <div class="sr-level" aria-current="page" ref={root} onKeyDown={e => {
+      if (open && e.key === 'Escape') {
         setOpen(false)
         button.current?.focus()
       }
     }}>
       <button class="sr-mode" aria-expanded={open} ref={button}
-        aria-label={level === undefined ? undefined : 'Change level · ' + levels[level].name}
+        aria-label={'Change level · ' + levels[level].name}
         onClick={() => setOpen(!open)}>
-        <span>{label}</span>
-        <ChevronDown size={16} />
+        <span>{levels[level].name}</span>
+        <ChevronDown size={14} />
       </button>
       {open && (
-        <div role="navigation" aria-label="Revision feed" class="sr-menu">
-          <a href={href('scroll')} aria-current={!recall && !choosing && level === undefined ? 'page' : undefined}>
-            <Layers size={18} /> For You
-          </a>
-          {level === undefined ? (
-            <a href={levelHref(selected)} aria-current={choosing ? 'page' : undefined}>
-              <ChartNoAxesCombined size={18} />{selected === undefined ? 'Set level' : levels[selected].name}
+        <div class="sr-level-list" role="group" aria-label="Choose level">
+          {levels.map(({ name, grades }, i) => (
+            <a key={name} href={levelHref(i)} onClick={() => setOpen(false)} aria-current={level === i ? 'page' : undefined}>
+              {name}<small>Grades {grades}</small>
             </a>
-          ) : (
-            <div class="sr-level-list">
-              {levels.map(({ name, grades }, i) => (
-                <a key={name} href={levelHref(i)} aria-current={level === i ? 'page' : undefined}>
-                  {name}<small>Grades {grades}</small>
-                </a>
-              ))}
-            </div>
-          )}
-          <a href={href('recall')} aria-current={recall ? 'page' : undefined}>
-            <BookOpen size={18} /> Formula Recall
-          </a>
-          <Invite />
-          <Reset reset={() => { setOpen(false); reset() }} />
+          ))}
         </div>
       )}
     </div>
@@ -342,8 +277,9 @@ export function ScrollRevision({ recall, board, level: requested }: { recall: bo
   const [remember, setRemember] = useState(false)
   const start = useRef<{
     x: number; y: number; time: number
-    bottom: boolean; top: boolean
+    bottom: boolean; top: boolean; height: number; offset: number
   } | null>(null)
+  const slide = useRef<ViewTransition | null>(null)
   const focusOnMove = useRef(false)
   const page = useRef<HTMLDivElement>(null)
   const panel = useRef<HTMLDivElement>(null)
@@ -482,15 +418,41 @@ export function ScrollRevision({ recall, board, level: requested }: { recall: bo
     if (back) requestAnimationFrame(showFeedback)
     return true
   }
-  function move(step: 1 | -1) {
-    if (viewport.current?.hasAttribute('data-keyboard') || picking || (step < 0 && !canGoBack)) return
+  function move(step: 1 | -1, offset = 0) {
+    if (viewport.current?.hasAttribute('data-keyboard') || picking || (step < 0 && !canGoBack)) {
+      return releaseDrag()
+    }
     rememberDraft()
-    const deck = page.current!.parentElement!
-    if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      deck.dataset.slide = step === 1 ? 'forward' : 'back'
-      const transition = document.startViewTransition(() => advance(step))
-      transition.finished.finally(() => delete deck.dataset.slide)
-    } else advance(step)
+    const card = page.current!
+    const deck = card.parentElement!
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return advance(step)
+    if (!document.startViewTransition) {
+      advance(step)
+      requestAnimationFrame(() => page.current?.animate(
+        [{ transform: 'translateY(' + step * 12 + '%)' }, { transform: 'none' }],
+        { duration: 200, easing: 'ease-out' },
+      ))
+      return
+    }
+    // Keep the outgoing page at the release point. The incoming page meets its
+    // preview there, so dragging further leaves less of the slide to animate.
+    if (slide.current) {
+      // Reversing before the first frame rejects the previous ready promise.
+      slide.current.ready.catch(() => {})
+      slide.current.skipTransition()
+    }
+    const travel = card.clientHeight - (step > 0 ? next.current!.clientHeight : 0)
+    const root = document.documentElement.style
+    root.setProperty('--sr-travel', (step * travel + offset) + 'px')
+    deck.dataset.slide = ''
+    const transition = document.startViewTransition(() => advance(step))
+    slide.current = transition
+    transition.finished.finally(() => {
+      if (slide.current !== transition) return
+      slide.current = null
+      delete deck.dataset.slide
+      root.removeProperty('--sr-travel')
+    })
   }
   function advance(step: 1 | -1) {
     focusOnMove.current = true
@@ -525,34 +487,42 @@ export function ScrollRevision({ recall, board, level: requested }: { recall: bo
         }
       }}
     >
-      <div class="sr-bar">
-        <h1><a href="./" class="site-home" title="Home" aria-label="Scroll Revision · Home">
-          <img src={mark} alt="" /><span>Scroll Revision</span>
-        </a></h1>
-        {!picking && canGoBack && (
-          <button class="sr-prev" aria-label="Back" title="Previous question" onClick={() => move(-1)}>
-            <ArrowLeft size={19} />
-          </button>
-        )}
+      <h1 class="sr-hidden">Scroll Revision</h1>
+      <div role="navigation" class="sr-bar" aria-label="Scroll Revision">
+        <a href="./" class="site-home sr-round" title="Home" aria-label="Home">
+          <House size={20} />
+        </a>
         {!picking && !!back && (
-          <button class="sr-current" onClick={() => {
+          <button class="sr-current" title="Return to the current question" onClick={() => {
             rememberDraft()
             focusOnMove.current = true
             saveSession({ ...session, back: 0 })
-          }}>Current <ArrowRight size={15} /></button>
+          }}>Current</button>
         )}
-        <FeedMenu level={level} choosing={choosingLevel} selected={book.selectedLevel} recall={recall} reset={() => {
+        <div class="sr-tabs" onClick={e => {
+          // Tapping the active feed shouldn't reload it and discard a draft.
+          if ((e.target as Element).closest('a[aria-current]') && !e.ctrlKey && !e.metaKey) e.preventDefault()
+        }}>
+          <a href={href('scroll')} aria-current={!recall && !choosingLevel && level === undefined ? 'page' : undefined}>
+            For You
+          </a>
+          {level === undefined ? (
+            <a href={levelHref(book.selectedLevel)} aria-current={choosingLevel ? 'page' : undefined}>
+              {book.selectedLevel === undefined ? 'Set level' : levels[book.selectedLevel].name}
+            </a>
+          ) : <LevelMenu level={level} />}
+          <a href={href('recall')} aria-current={recall ? 'page' : undefined}>Formula Recall</a>
+        </div>
+        <Reset compact reset={() => {
           setChoose(false)
           drafts.current.clear()
           clear()
           reset()
         }} />
-        {!recall && (
-          <a class="sr-planlink" href={href('plan')} title="Ready to sit down and revise? Open my revision plan"
-            aria-label="Ready to sit down and revise? Open my revision plan">
-            <MapIcon size={20} />
-          </a>
-        )}
+        <a class="sr-round sr-planlink" href={href('plan')} title="Ready to sit down and revise? Open my revision plan"
+          aria-label="Ready to sit down and revise? Open my revision plan">
+          <MapIcon size={20} />
+        </a>
         <ThemeButton className="sr-round" />
       </div>
       <div
@@ -565,6 +535,8 @@ export function ScrollRevision({ recall, board, level: requested }: { recall: bo
           if (e.touches.length !== 1 || (e.target as Element).closest('input,dialog,[draggable=true]')) return
           const bounds = cardEdges(el)
           start.current = {
+            height: page.current!.clientHeight,
+            offset: 0,
             time: e.timeStamp,
             x: t.clientX,
             y: t.clientY,
@@ -578,33 +550,34 @@ export function ScrollRevision({ recall, board, level: requested }: { recall: bo
           const card = page.current
           if (!s || !card || !t) return
           const dy = s.y - t.clientY
+          if (Math.abs(dy) < 3 && !s.offset) return
           if (Math.abs(t.clientX - s.x) > Math.max(12, Math.abs(dy))) return releaseDrag()
           // Leave native scrolling alone unless the gesture began at the relevant edge.
           if (dy > 0 ? !s.bottom : !s.top) return releaseDrag()
           if (e.cancelable) e.preventDefault()
-          const travel = card.clientHeight * (dy > 0 ? 0.23 : 0.15)
-          const offset = -travel * Math.tanh(dy / travel)
+          const travel = s.height * (dy > 0 ? 0.23 : 0.15)
+          s.offset = -travel * Math.tanh(dy / travel)
           card.style.transition = 'none'
-          card.style.translate = '0 ' + offset + 'px'
+          card.style.translate = '0 ' + s.offset + 'px'
         }}
         onTouchCancel={releaseDrag}
         onTouchEnd={(e) => {
           const s = start.current
           const t = e.changedTouches[0]
-          releaseDrag()
-          if (!s || !t) return
+          start.current = null
+          if (!s || !t) return releaseDrag()
           const dy = s.y - t.clientY
           const distance = Math.abs(dy)
           const duration = Math.max(1, e.timeStamp - s.time)
           const threshold = Math.min(72, Math.max(48, panel.current!.clientHeight * 0.12))
           const flick = distance >= 30 && distance / duration >= 0.45
-          if (distance <= Math.abs(s.x - t.clientX) * 1.4 || (!flick && distance < threshold)) return
-          if (dy > 0 ? !s.bottom : !s.top) return
+          if (distance <= Math.abs(s.x - t.clientX) * 1.4 || (!flick && distance < threshold)) return releaseDrag()
+          if (dy > 0 ? !s.bottom : !s.top) return releaseDrag()
           if (e.cancelable) e.preventDefault()
-          move(dy > 0 ? 1 : -1)
+          move(dy > 0 ? 1 : -1, s.offset)
         }}
         onWheel={(e) => {
-          if (e.ctrlKey || picking || (e.target as Element).closest('dialog')) return
+          if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY) || picking || (e.target as Element).closest('dialog')) return
           const v = panel.current!,
             dy = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? v.clientHeight : 1)
           // A single gesture can scroll long content OR turn a page, never both.

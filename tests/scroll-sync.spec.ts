@@ -48,7 +48,6 @@ test('Scroll Revision syncs practice across tabs, respects fixed levels and resu
   await page.reload()
   await expect(picker).toHaveValue('auto')
   await other.goto('./scroll-revision/')
-  await other.locator('.sr-mode').click()
   await other.getByRole('button', { name: 'Reset Scroll Revision' }).click()
   await other.getByRole('button', { name: 'Reset and start fresh' }).click()
   await expect(picker).toHaveValue('0')
@@ -85,15 +84,23 @@ test('Scroll Revision follows a drag, cancels cleanly and accepts a short flick'
   expect(offsets.contained).toBe(true)
   expect(offsets.drag).toContain('-')
   expect(offsets.released).toBe('')
-  await expect(page.locator('.sr-prev')).toBeHidden()
-  await card.evaluate(el => {
+  await expect(page.locator('.sr-feedback')).toBeVisible()
+  const flick = await card.evaluate(el => {
     const point = (clientY: number) => new Touch({ identifier: 1, target: el, clientX: 120, clientY })
     el.dispatchEvent(new TouchEvent('touchstart', { touches: [point(400)], bubbles: true }))
+    el.dispatchEvent(new TouchEvent('touchmove', { touches: [point(365)], bubbles: true }))
+    const before = (el as HTMLElement).style.translate
     el.dispatchEvent(new TouchEvent('touchend', { changedTouches: [point(362)], bubbles: true }))
+    return { before, after: (el as HTMLElement).style.translate }
   })
-  await expect(page.locator('.sr-prev')).toBeEnabled()
-  await page.locator('.sr-prev').click()
-  await expect(page.locator('.sr-prev')).toBeHidden()
+  expect(flick.before).toContain('-')
+  expect(flick.after).toBe(flick.before)
+  await expect(page.locator('.sr-feedback')).toBeHidden()
+  await expect(card).toHaveCSS('translate', 'none')
+  await expect(page.locator('.sr-deck')).not.toHaveAttribute('data-slide')
+  await page.locator('.sr-viewport').press('PageUp')
+  await expect(page.locator('.sr-current')).toBeVisible()
+  await expect(page.locator('.sr-feedback')).toBeVisible()
 })
 
 test('Scroll Revision applies a new estimate in the same tab and keeps a home choice on reset', async ({ page }) => {
@@ -116,7 +123,6 @@ test('Scroll Revision applies a new estimate in the same tab and keeps a home ch
   await expect(page.locator('.welcome strong')).toContainText('Higher ·')
   await picker.selectOption('1')
   await page.goto('./scroll-revision/')
-  await page.locator('.sr-mode').click()
   await page.getByRole('button', { name: 'Reset Scroll Revision' }).click()
   await page.getByRole('button', { name: 'Reset and start fresh' }).click()
   await page.goto('./dashboard/')
