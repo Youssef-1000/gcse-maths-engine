@@ -600,6 +600,49 @@ test('A panning software keyboard keeps the maths keys and Check visible without
   expect((await read(page)).feed.model.count).toBe(1)
 })
 
+test('A full-window keyboard resize on a tablet keeps the answer in view', async ({ page }) => {
+  const b = book()
+  b.feed.current = { id: 'g4-bus-times', seed: 42 }
+  await seed(page, b)
+  await page.setViewportSize({ width: 768, height: 1024 })
+  await page.goto(pageURL)
+  const field = page.getByLabel('Your answer')
+  await field.fill('1')
+  await page.setViewportSize({ width: 768, height: 580 })
+  await expect(btn(page, 'Hide keyboard')).toBeVisible()
+  await field.press('2')
+  await expectReadable(page)
+  await page.setViewportSize({ width: 768, height: 1024 })
+  await expect(page.locator('.sr-tabs')).toBeVisible()
+  await expect(field).toHaveValue('12')
+})
+
+test('Typing after a scroll reveals the field even with validation in a tiny viewport', async ({ page }) => {
+  const b = book()
+  b.feed.current = { id: 'g4-bus-times', seed: 42 }
+  await seed(page, b)
+  await page.setViewportSize({ width: 320, height: 568 })
+  await page.goto(pageURL)
+  const field = page.getByLabel('Your answer')
+  await field.fill('1/0')
+  await keyboard(page, 115, 138)
+  await field.press('Enter')
+  await expect(page.getByRole('alert')).toBeVisible()
+  const visible = () => field.evaluate(el => {
+    const box = el.getBoundingClientRect()
+    const { offsetTop, height } = window.visualViewport!
+    return box.top >= offsetTop && box.bottom <= offsetTop + height &&
+      document.elementFromPoint(box.left + 10, box.top + 5) === el
+  })
+  await expect.poll(visible).toBe(true)
+  await page.locator('.sr-input').evaluate(form => { form.scrollTop = form.scrollHeight })
+  await field.press('2')
+  await expect.poll(visible).toBe(true)
+  await expect(field).toHaveValue('1/02')
+  await keyboard(page, 290, 56)
+  await expect.poll(visible).toBe(true)
+})
+
 test('Formula Recall remains usable when the keyboard resizes the whole browser', async ({ page }) => {
   const b = book()
   b.tier = 'Foundation'
@@ -614,6 +657,11 @@ test('Formula Recall remains usable when the keyboard resizes the whole browser'
   await expectReadable(page)
   await expect(btn(page, 'Hide keyboard')).toBeVisible()
   expect(await page.locator('.sr-input > div + div').evaluate(el => el.clientHeight)).toBeLessThan(50)
+  await field.fill('bh'.repeat(24))
+  await btn(page, '/').click()
+  await expect.poll(() => field.evaluate(el => el.scrollWidth - el.clientWidth - el.scrollLeft))
+    .toBeLessThanOrEqual(1)
+  await field.fill('bh')
   await btn(page, '/').click()
   await field.press('2')
   await expect(field).toHaveValue('bh/2')

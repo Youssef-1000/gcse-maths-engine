@@ -770,7 +770,13 @@ main:has(.sr-app) {
 [data-keyboard] [data-layout=equation] .sr-maths { font-size: clamp(19px, 8cqh, 28px) }
 [data-keyboard] .sr-input {
   position: sticky;
+  z-index: 1;
+  top: 0;
   bottom: 0;
+  flex-shrink: 0;
+  max-height: 100%;
+  overflow-y: auto;
+  overflow-anchor: none;
   background: var(--surface);
   padding: 9px var(--pad);
 }
@@ -780,6 +786,7 @@ main:has(.sr-app) {
 @container deck (max-height: 300px) {
   [data-keyboard] .sr-input input, [data-keyboard] .sr-input .sr-go { min-height: 40px; padding-block: 6px }
   [data-keyboard] .sr-input > div + div { margin-top: 6px }
+  [data-keyboard] .sr-input { padding-block: 5px }
   [data-keyboard] .sr-input > div + div button { min-height: 37px; padding: 4px }
 }
 @container deck (min-width: 490px) and (max-height: 300px) {
